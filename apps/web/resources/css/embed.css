@@ -1,0 +1,18 @@
+/* Yerleştirilen oynatıcı çerçeveyi tamamen doldurur */
+#embed .plyr {
+    height: 100%;
+}
+
+#embed video {
+    object-fit: contain;
+}
+
+/* Oynarken kontroller gizlenince başlık da gizlenir */
+#embed .embed-title {
+    transition: opacity 0.2s ease-out;
+}
+
+#embed:has(.plyr--playing.plyr--hide-controls) .embed-title {
+    opacity: 0;
+    pointer-events: none;
+}

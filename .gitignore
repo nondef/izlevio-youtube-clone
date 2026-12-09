@@ -1,0 +1,17 @@
+# Depo geneli; her uygulamanın kendi .gitignore dosyası da vardır (apps/web, apps/admin, services/transcoder)
+
+# Editörler
+/.idea
+/.fleet
+/.vscode
+/.zed
+/.cursor
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+/TODO.md
+
+/TODO.md

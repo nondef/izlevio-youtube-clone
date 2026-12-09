@@ -1,0 +1,112 @@
+# Site: her pod'da nginx (80) ve PHP-FPM (9000) yan yana çalışır; nginx PHP isteklerini
+# 127.0.0.1:9000'e iletir. Migration'lar pod açılmadan önce initContainer'da çalışır
+# (--isolated: aynı anda açılan pod'lardan yalnızca biri çalıştırır).
+#
+# Ayarlar: .env dosyası web-dotenv Secret'ından bağlanır; web-env (konteyner içi adresler) ve
+# web-urls (overlay'deki herkese açık adresler) ondan önceliklidir.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app.kubernetes.io/name: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web
+    spec:
+      securityContext:
+        fsGroup: 33
+      initContainers:
+        - name: migrate
+          image: izlevio/web
+          imagePullPolicy: IfNotPresent
+          command: ["php", "artisan", "migrate", "--force", "--isolated", "--no-interaction"]
+          envFrom: &env
+            - configMapRef:
+                name: web-env
+            - configMapRef:
+                name: web-urls
+          volumeMounts: &mounts
+            - name: dotenv
+              mountPath: /var/www/html/.env
+              subPath: .env
+              readOnly: true
+            - name: storage-app
+              mountPath: /var/www/html/storage/app
+      containers:
+        - name: php-fpm
+          image: izlevio/web
+          imagePullPolicy: IfNotPresent
+          envFrom: *env
+          volumeMounts: *mounts
+          ports:
+            - name: fastcgi
+              containerPort: 9000
+          readinessProbe:
+            tcpSocket:
+              port: fastcgi
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: fastcgi
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+        - name: nginx
+          image: izlevio/web-nginx
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PHP_FPM_ADDR
+              value: 127.0.0.1:9000
+          ports:
+            - name: http
+              containerPort: 80
+          volumeMounts:
+            # Yerel disk kipinde (MEDIA_DISK=public) yüklenen dosyalar /storage altından verilir
+            - name: storage-app
+              mountPath: /var/www/html/storage/app
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /up
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: dotenv
+          secret:
+            secretName: web-dotenv
+        # Varsayılan kipte dosyalar S3'te (SeaweedFS); burası yalnızca geçici dosyalar için
+        - name: storage-app
+          emptyDir: {}

@@ -1,0 +1,119 @@
+# Nesne depolama (S3 uyumlu, SeaweedFS). "uploads" bucket'ı ham videolar için (yalnızca anahtarla),
+# "videos" HLS çıktısı için (yalnızca anahtarla; dosyaları Laravel görme iznini denetleyerek verir),
+# "media" resimler için (herkese açık okunur). Erişim anahtarları transcoder-env
+# Secret'ından (services/transcoder/.env) okunur. Tarayıcı gateway'deki media.<alan adı> üzerinden ulaşır.
+apiVersion: v1
+kind: Service
+metadata:
+  name: storage
+spec:
+  # Headless değil: adres pod hazır olmadan da çözülür (gateway açılırken bu adı arar)
+  selector:
+    app.kubernetes.io/name: storage
+  # Yalnızca S3 (anahtarla korunur). Filer (8888), master ve volume API'lerinde kimlik doğrulama yoktur;
+  # Service'e eklenirse cluster'daki her pod ham videoları okuyup silebilir. Göz atmak için pod'a
+  # doğrudan bağlanın: kubectl -n izlevio port-forward pod/storage-0 8888
+  ports:
+    - name: s3
+      port: 8333
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: storage
+spec:
+  serviceName: storage
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: storage
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: storage
+    spec:
+      containers:
+        - name: seaweedfs
+          image: chrislusf/seaweedfs:4.48
+          envFrom:
+            - secretRef:
+                name: transcoder-env
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              cat > /etc/seaweedfs/s3.json <<JSON
+              {
+                "identities": [
+                  {
+                    "name": "app",
+                    "credentials": [{"accessKey": "$S3_ACCESS_KEY", "secretKey": "$S3_SECRET_KEY"}],
+                    "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+                  },
+                  {"name": "anonymous", "actions": ["Read:${S3_MEDIA_BUCKET:-media}"]}
+                ]
+              }
+              JSON
+              exec weed server -dir=/data -ip.bind=0.0.0.0 -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json \
+                -s3.autoCreateBucket -s3.allowedOrigins="${S3_ALLOWED_ORIGINS:-*}" \
+                -master.volumeSizeLimitMB=1024 -volume.max=200
+          ports:
+            - name: s3
+              containerPort: 8333
+            - name: filer
+              containerPort: 8888
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: s3
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: s3
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 20Gi
+---
+# Pod IP'si üzerinden de yalnızca S3'e, yalnızca onu kullanan pod'lar ulaşır. Kimliksiz filer, master ve
+# volume portları (8888, 9333, 8080...) cluster içinden kapalıdır; port-forward bundan etkilenmez.
+# Not: NetworkPolicy'yi ancak destekleyen bir ağ eklentisi (Calico, Cilium, k3s'in varsayılanı) uygular.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: storage
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: storage
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values: [web, web-reverb, web-queue, web-events, web-scheduler, transcoder, gateway]
+      ports:
+        - port: 8333
+    # SeaweedFS bileşenleri (master, volume, filer, s3) aynı pod'da birbirine pod IP'siyle bağlanır
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: storage

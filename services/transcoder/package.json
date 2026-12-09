@@ -1,0 +1,21 @@
+{
+  "name": "video-transcoder",
+  "version": "2.0.0",
+  "description": "Redis kuyruğundan aldığı videoları FFmpeg ile HLS'e dönüştüren ve sonucu imzalı webhook ile bildiren hafif servis.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1146.0",
+    "@aws-sdk/s3-request-presigner": "^3.1146.0",
+    "fastify": "^5.12.5",
+    "redis": "^5.12.1"
+  }
+}

@@ -1,0 +1,16 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+# Yük testi: üretilen deneme videoları ve veritabanından alınan kullanıcılar
+/fixtures/
+/users.json
+
+# k6: veritabanından alınan veriler ve sonuç raporları
+/k6/data.json
+/k6/results/

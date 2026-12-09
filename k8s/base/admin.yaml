@@ -1,0 +1,114 @@
+# Panel: her pod'da nginx (80) ve PHP-FPM (9000) yan yana. Panelin kendi sqlite veritabanı
+# (yöneticiler, oturumlar) kalıcı diskte durduğu için tek kopya çalışır (StatefulSet).
+#
+# Ayarlar: .env dosyası admin-dotenv Secret'ından bağlanır; admin-env ve admin-urls ondan önceliklidir.
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin
+spec:
+  selector:
+    app.kubernetes.io/name: admin
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: admin
+spec:
+  serviceName: admin
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: admin
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: admin
+    spec:
+      securityContext:
+        fsGroup: 33
+      initContainers:
+        # Bazı depolama sınıfları fsGroup'u uygulamaz; veritabanı klasörü PHP'nin kullanıcısına (www-data) verilir
+        - name: data-permissions
+          image: busybox:1.37
+          command: ["sh", "-c", "chown 33:33 /var/www/data"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/www/data
+      containers:
+        - name: php-fpm
+          image: izlevio/admin
+          imagePullPolicy: IfNotPresent
+          # sqlite dosyası yoksa oluşturulur, panelin migration'ları çalışır, sonra FPM açılır
+          command: ["sh", "-c", "touch \"$DB_DATABASE\" && php artisan migrate --force --no-interaction && exec php-fpm"]
+          envFrom:
+            - configMapRef:
+                name: admin-env
+            - configMapRef:
+                name: admin-urls
+          volumeMounts:
+            - name: dotenv
+              mountPath: /var/www/html/.env
+              subPath: .env
+              readOnly: true
+            - name: data
+              mountPath: /var/www/data
+          ports:
+            - name: fastcgi
+              containerPort: 9000
+          readinessProbe:
+            tcpSocket:
+              port: fastcgi
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: fastcgi
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+        - name: nginx
+          image: izlevio/admin-nginx
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: PHP_FPM_ADDR
+              value: 127.0.0.1:9000
+          ports:
+            - name: http
+              containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /up
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      volumes:
+        - name: dotenv
+          secret:
+            secretName: admin-dotenv
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

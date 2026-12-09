@@ -1,0 +1,53 @@
+# Yerel cluster (Docker Desktop Kubernetes). Uygulamak için: ./run.sh k8s:up
+#
+# İmajlar yerelde derlenir (./run.sh k8s:build) ve "k8s" etiketini taşır; Reverb adresi
+# (ws.izlevio.localhost:8088) sitenin arayüzüne derleme sırasında gömülür.
+#
+# Gateway bilgisayarda 8088 portunda. Değiştirirken hepsi birlikte değişir: aşağıdaki adresler ve
+# Service portu, gateway.conf'taki yönlendirme, run.sh'teki K8S_PORT.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: izlevio
+
+resources:
+  - ../../base
+
+images:
+  - name: izlevio/web
+    newTag: k8s
+  - name: izlevio/web-nginx
+    newTag: k8s
+  - name: izlevio/admin
+    newTag: k8s
+  - name: izlevio/admin-nginx
+    newTag: k8s
+  - name: izlevio/transcoder
+    newTag: k8s
+
+patches:
+  # 80'i çoğu zaman yerel sunucular (Herd, IIS...) tutar
+  - target:
+      kind: Service
+      name: gateway
+    patch: |
+      - op: replace
+        path: /spec/ports/0/port
+        value: 8088
+
+configMapGenerator:
+  # Alan adına göre yönlendirme (k8s/base/gateway.yaml)
+  - name: gateway-conf
+    files:
+      - default.conf=gateway.conf
+  # Tarayıcının gördüğü adresler; .env'dekilerden önceliklidir
+  - name: web-urls
+    literals:
+      - APP_URL=http://izlevio.localhost:8088
+      # Tarayıcıya verilen imzalı yükleme adresleri ve medya dosyaları gateway üzerinden
+      - S3_PUBLIC_ENDPOINT=http://media.izlevio.localhost:8088
+      - S3_MEDIA_URL=http://media.izlevio.localhost:8088/media
+  - name: admin-urls
+    literals:
+      - APP_URL=http://admin.izlevio.localhost:8088
+      - SITE_URL=http://izlevio.localhost:8088

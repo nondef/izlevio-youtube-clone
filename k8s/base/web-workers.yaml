@@ -1,0 +1,188 @@
+# Sitenin arka plan süreçleri: aynı imaj (izlevio/web), farklı komutlar.
+#   web-reverb     WebSocket sunucusu (tarayıcı gateway'deki ws.<alan adı> üzerinden bağlanır)
+#   web-queue      Laravel kuyruğu
+#   web-events     Dönüştürme servisinin olaylarını (ilerleme, bitti...) okur
+#   web-scheduler  Zamanlanmış görevler (tek kopya olmalı)
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-reverb
+spec:
+  selector:
+    app.kubernetes.io/name: web-reverb
+  ports:
+    - name: ws
+      port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-reverb
+spec:
+  # Birden fazla kopya için .env'de REVERB_SCALING_ENABLED=true gerekir
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web-reverb
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web-reverb
+    spec:
+      containers:
+        - name: reverb
+          image: izlevio/web
+          imagePullPolicy: IfNotPresent
+          command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+          envFrom:
+            - configMapRef:
+                name: web-env
+            - configMapRef:
+                name: web-urls
+          volumeMounts:
+            - name: dotenv
+              mountPath: /var/www/html/.env
+              subPath: .env
+              readOnly: true
+          ports:
+            - name: ws
+              containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: ws
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: dotenv
+          secret:
+            secretName: web-dotenv
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-queue
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web-queue
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web-queue
+    spec:
+      # Yarım kalan iş bitsin diye queue:work'e süre tanınır
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: queue
+          image: izlevio/web
+          imagePullPolicy: IfNotPresent
+          command: ["php", "artisan", "queue:work", "--tries=3"]
+          envFrom:
+            - configMapRef:
+                name: web-env
+            - configMapRef:
+                name: web-urls
+          volumeMounts:
+            - name: dotenv
+              mountPath: /var/www/html/.env
+              subPath: .env
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: dotenv
+          secret:
+            secretName: web-dotenv
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-events
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web-events
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web-events
+    spec:
+      containers:
+        - name: events
+          image: izlevio/web
+          imagePullPolicy: IfNotPresent
+          command: ["php", "artisan", "transcoder:listen"]
+          envFrom:
+            - configMapRef:
+                name: web-env
+            - configMapRef:
+                name: web-urls
+          volumeMounts:
+            - name: dotenv
+              mountPath: /var/www/html/.env
+              subPath: .env
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: dotenv
+          secret:
+            secretName: web-dotenv
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-scheduler
+spec:
+  # Görevler iki kez çalışmasın diye her zaman tek kopya
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: web-scheduler
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: web-scheduler
+    spec:
+      containers:
+        - name: scheduler
+          image: izlevio/web
+          imagePullPolicy: IfNotPresent
+          command: ["php", "artisan", "schedule:work"]
+          envFrom:
+            - configMapRef:
+                name: web-env
+            - configMapRef:
+                name: web-urls
+          volumeMounts:
+            - name: dotenv
+              mountPath: /var/www/html/.env
+              subPath: .env
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: dotenv
+          secret:
+            secretName: web-dotenv

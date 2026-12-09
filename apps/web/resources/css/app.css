@@ -1,0 +1,853 @@
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Tasarım değişkenleri. Bileşenler doğrudan renk (gray-900, red-600 ...) yerine
+  bu anlamsal isimleri kullanır; açık/koyu tema yalnızca değerleri değiştirir.
+*/
+:root {
+    --canvas: oklch(0.984 0.002 286);
+    --surface: oklch(1 0 0);
+    --surface-raised: oklch(1 0 0);
+    --muted: oklch(0.955 0.003 286);
+    --muted-strong: oklch(0.92 0.005 286);
+    --line: oklch(0.915 0.005 286);
+    --fg: oklch(0.18 0.008 286);
+    --fg-muted: oklch(0.44 0.014 286);
+    /* Küçük yardımcı metinlerde de 4.5:1 kontrastı tutar */
+    --fg-subtle: oklch(0.54 0.014 286);
+    --accent: oklch(0.577 0.245 27.3);
+    --accent-hover: oklch(0.505 0.213 27.5);
+    --accent-soft: oklch(0.577 0.245 27.3 / 0.1);
+    --accent-fg: oklch(1 0 0);
+    --overlay: oklch(0.15 0 0 / 0.5);
+
+    /* Yükseklik: kartlar zeminden hafifçe ayrılır, açılır paneller belirgin biçimde öne çıkar */
+    --elev-card: 0 1px 2px oklch(0.2 0.02 286 / 0.05), 0 1px 1px oklch(0.2 0.02 286 / 0.03);
+    --elev-pop: 0 0 0 1px oklch(0.2 0.02 286 / 0.03), 0 12px 32px -8px oklch(0.2 0.02 286 / 0.18), 0 4px 10px -4px oklch(0.2 0.02 286 / 0.08);
+    --elev-button: 0 1px 2px oklch(0.2 0.02 286 / 0.16), inset 0 1px 0 oklch(1 0 0 / 0.16);
+
+    /* Stüdyo (kontrol paneli): yan menü her iki temada da koyu */
+    --studio-rail: oklch(0.175 0.012 270);
+    --studio-rail-fg: oklch(0.97 0.004 270);
+    --studio-rail-muted: oklch(0.72 0.018 270);
+    --studio-rail-hover: oklch(0.24 0.016 270);
+    --studio-rail-line: oklch(0.27 0.016 270);
+    --studio-canvas: oklch(0.975 0.003 270);
+    color-scheme: light;
+}
+
+.dark {
+    --canvas: oklch(0.145 0.004 286);
+    --surface: oklch(0.18 0.005 286);
+    --surface-raised: oklch(0.215 0.006 286);
+    --muted: oklch(0.235 0.006 286);
+    --muted-strong: oklch(0.29 0.007 286);
+    --line: oklch(0.27 0.006 286);
+    --fg: oklch(0.97 0.002 286);
+    --fg-muted: oklch(0.72 0.01 286);
+    --fg-subtle: oklch(0.62 0.012 286);
+    --accent: oklch(0.637 0.237 25.3);
+    --accent-hover: oklch(0.704 0.191 22.2);
+    --accent-soft: oklch(0.637 0.237 25.3 / 0.16);
+    --accent-fg: oklch(1 0 0);
+    --overlay: oklch(0 0 0 / 0.65);
+
+    /* Koyu temada gölge görünmez; kartların üst kenarına ince bir ışık düşer */
+    --elev-card: inset 0 1px 0 oklch(1 0 0 / 0.03);
+    --elev-pop: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 16px 40px -8px oklch(0 0 0 / 0.6), 0 4px 12px -4px oklch(0 0 0 / 0.4);
+    --elev-button: 0 1px 2px oklch(0 0 0 / 0.4), inset 0 1px 0 oklch(1 0 0 / 0.14);
+
+    --studio-rail: oklch(0.13 0.01 270);
+    --studio-rail-fg: oklch(0.97 0.004 270);
+    --studio-rail-muted: oklch(0.68 0.018 270);
+    --studio-rail-hover: oklch(0.2 0.014 270);
+    --studio-rail-line: oklch(0.23 0.014 270);
+    --studio-canvas: oklch(0.155 0.006 270);
+    color-scheme: dark;
+}
+
+@theme inline {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-surface-raised: var(--surface-raised);
+    --color-muted: var(--muted);
+    --color-muted-strong: var(--muted-strong);
+    --color-line: var(--line);
+    --color-fg: var(--fg);
+    --color-fg-muted: var(--fg-muted);
+    --color-fg-subtle: var(--fg-subtle);
+    --color-accent: var(--accent);
+    --color-accent-hover: var(--accent-hover);
+    --color-accent-soft: var(--accent-soft);
+    --color-accent-fg: var(--accent-fg);
+    --color-overlay: var(--overlay);
+
+    --color-rail: var(--studio-rail);
+    --color-rail-fg: var(--studio-rail-fg);
+    --color-rail-muted: var(--studio-rail-muted);
+    --color-rail-hover: var(--studio-rail-hover);
+    --color-rail-line: var(--studio-rail-line);
+    --color-studio: var(--studio-canvas);
+
+    --shadow-card: var(--elev-card);
+    --shadow-pop: var(--elev-pop);
+    --shadow-button: var(--elev-button);
+
+    --animate-fade-in: fade-in 150ms ease-out;
+    --animate-pop-in: pop-in 150ms ease-out;
+    --animate-slide-in-left: slide-in-left 200ms ease-out;
+
+    /* Kapanışlar: Reka içeriği animasyon bitene kadar DOM'da tutar */
+    --animate-fade-out: fade-out 120ms ease-in forwards;
+    --animate-pop-out: pop-out 120ms ease-in forwards;
+    --animate-slide-out-left: slide-out-left 180ms ease-in forwards;
+
+    /* Sayfa açılışı ve listelerin sırayla belirmesi */
+    --animate-page-in: page-in 320ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    --animate-rise: rise 380ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+}
+
+@keyframes pop-in {
+    from { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes slide-in-left {
+    from { transform: translateX(-100%); }
+}
+
+@keyframes fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes pop-out {
+    to { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes slide-out-left {
+    to { transform: translateX(-100%); }
+}
+
+@keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+}
+
+/*
+ * Izgaradaki kartlar sırayla belirir: ilk 12 kart 30 ms arayla, sonrakiler (kaydırdıkça
+ * yüklenenler) beklemeden. Kullanım: <div class="stagger grid ...">
+ */
+.stagger > * {
+    animation: var(--animate-rise);
+}
+
+.stagger > :nth-child(2) { animation-delay: 30ms; }
+.stagger > :nth-child(3) { animation-delay: 60ms; }
+.stagger > :nth-child(4) { animation-delay: 90ms; }
+.stagger > :nth-child(5) { animation-delay: 120ms; }
+.stagger > :nth-child(6) { animation-delay: 150ms; }
+.stagger > :nth-child(7) { animation-delay: 180ms; }
+.stagger > :nth-child(8) { animation-delay: 210ms; }
+.stagger > :nth-child(9) { animation-delay: 240ms; }
+.stagger > :nth-child(10) { animation-delay: 270ms; }
+.stagger > :nth-child(11) { animation-delay: 300ms; }
+.stagger > :nth-child(12) { animation-delay: 330ms; }
+
+/*
+ * Kaydırınca belirme: listelerin ilk 12 öğesi sayfa açılışında sırayla gelir; sonrakiler
+ * (kaydırdıkça yüklenenler) ekrana girerken belirir. Desteklemeyen tarayıcıda hemen görünür.
+ */
+@supports (animation-timeline: view()) {
+    .stagger > :nth-child(n + 13) {
+        animation: rise linear both;
+        animation-delay: 0ms;
+        animation-timeline: view();
+        animation-range: entry 0% entry 40%;
+    }
+}
+
+/*
+ * Yükleniyor iskeletleri: gri bloklar üzerinden bir parıltı geçer.
+ * Kullanım: <div class="skeleton"> içindeki .bg-muted bloklar (ya da kendisi).
+ */
+:root {
+    --shimmer: rgb(255 255 255 / 0.55);
+}
+
+.dark {
+    --shimmer: rgb(255 255 255 / 0.07);
+}
+
+.skeleton .bg-muted,
+.skeleton .bg-muted-strong,
+.skeleton.bg-muted {
+    background-image: linear-gradient(100deg, transparent 20%, var(--shimmer) 50%, transparent 80%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
+}
+
+/*
+ * Stüdyo grafikleri: çizgi soldan sağa çizilir (path pathLength="1"), alan ardından
+ * belirir, son değer işareti en son gelir.
+ */
+.chart-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: chart-draw 900ms cubic-bezier(0.3, 0.7, 0.3, 1) 150ms forwards;
+}
+
+.chart-area {
+    animation: fade-in 500ms ease-out 450ms both;
+}
+
+.chart-dot {
+    /* SVG'de ölçekleme varsayılan olarak tuvalin köşesinden olur; noktanın kendi merkezinden büyüsün */
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pop-in 250ms ease-out 1000ms both;
+}
+
+@keyframes chart-draw {
+    to { stroke-dashoffset: 0; }
+}
+
+/*
+ * Sayfa geçişleri (View Transitions): Inertia her ziyarette kullanır (app.js).
+ * Üst bar ve kenar menü kendi adlarıyla sabit kalır; yalnızca içerik değişir.
+ * Tıklanan küçük resim video sayfasındaki oynatıcıya dönüşür ("video-hero").
+ */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root) {
+    animation: 120ms ease-in both fade-out;
+}
+
+::view-transition-new(root) {
+    animation: 280ms cubic-bezier(0.2, 0.7, 0.3, 1) 60ms both page-in;
+}
+
+::view-transition-group(video-hero) {
+    animation-duration: 340ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+::view-transition-old(video-hero),
+::view-transition-new(video-hero) {
+    height: 100%;
+    object-fit: cover;
+}
+
+/*
+ * Mobil alt gezinme çubuğu (MobileTabBar.vue) varken sabit konumlu öğeler (bildirim,
+ * mini oynatıcı) ve sayfa sonu onun yüksekliği kadar yukarıda durur.
+ */
+:root {
+    --tabbar-h: 0px;
+}
+
+@media (max-width: 767px) {
+    :root:has(.app-tabbar) {
+        --tabbar-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+.vt-app-tabbar { view-transition-name: app-tabbar; }
+.vt-app-header { view-transition-name: app-header; }
+.vt-app-sidebar { view-transition-name: app-sidebar; }
+.vt-player { view-transition-name: video-hero; }
+
+/*
+ * Kanal sayfası (ChannelLayout.vue): girişte kapak yakınlaşarak, avatar büyüyerek,
+ * bilgiler sırayla gelir. Sekmeler arasında başlık sabit kalır, etkin sekme kayar.
+ */
+.vt-channel-hero { view-transition-name: channel-hero; }
+.vt-channel-tab { view-transition-name: channel-tab; }
+
+::view-transition-group(channel-tab) {
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.channel-enter .channel-cover {
+    animation: cover-in 700ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.channel-enter .channel-avatar {
+    animation: pop-in 450ms cubic-bezier(0.3, 1.4, 0.5, 1) 200ms both;
+}
+
+.channel-enter .channel-info {
+    animation: var(--animate-rise);
+    animation-delay: 300ms;
+}
+
+.channel-enter .channel-actions {
+    animation: var(--animate-rise);
+    animation-delay: 400ms;
+}
+
+@keyframes cover-in {
+    from { opacity: 0; scale: 1.04; }
+}
+
+/* Kapak, sayfa kaydırılırken daha yavaş kayar (scroll-driven; desteklemeyende sabit) */
+@supports (animation-timeline: scroll()) {
+    .channel-cover-image {
+        animation: cover-parallax linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 320px;
+    }
+
+    @keyframes cover-parallax {
+        to { translate: 0 80px; scale: 1.08; }
+    }
+}
+
+/* Abone olunca zil sallanır */
+.animate-bell {
+    transform-origin: 50% 0;
+    animation: bell-ring 700ms ease-in-out;
+}
+
+@keyframes bell-ring {
+    0%, 100% { rotate: 0deg; }
+    15% { rotate: 16deg; }
+    30% { rotate: -14deg; }
+    45% { rotate: 10deg; }
+    60% { rotate: -7deg; }
+    75% { rotate: 3deg; }
+}
+
+/*
+ * Video sayfası etkileşimleri: beğeni, beğenmeme, sayaç, kaydetme.
+ */
+.animate-like {
+    animation: like-pop 450ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes like-pop {
+    30% { scale: 1.35; rotate: -14deg; }
+    60% { scale: 0.95; rotate: 4deg; }
+}
+
+/* Beğeninin etrafında yayılan halka */
+.animate-burst {
+    animation: burst 500ms ease-out forwards;
+}
+
+@keyframes burst {
+    from { opacity: 0.9; scale: 0.4; }
+    to { opacity: 0; scale: 1.7; }
+}
+
+.animate-dislike {
+    animation: dislike-dip 400ms ease-in-out;
+}
+
+@keyframes dislike-dip {
+    40% { translate: 0 3px; rotate: 10deg; }
+}
+
+.animate-pop {
+    animation: pop-in 350ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* Sayaç değişince sayı aşağıdan gelir: <Transition name="count" mode="out-in"> */
+.count-enter-active,
+.count-leave-active {
+    transition: opacity 140ms ease, translate 140ms ease;
+}
+
+.count-enter-from { opacity: 0; translate: 0 6px; }
+.count-leave-to { opacity: 0; translate: 0 -6px; }
+
+/*
+ * Tiyatro modu (VideoPlayer.vue): oynatıcı yeni boyutuna akarak geçer, geri kalan
+ * sayfa kısa bir solmayla yerleşir (sayfa geçişlerindeki kaydırma olmadan).
+ */
+.layout-transition::view-transition-old(root) {
+    animation: 150ms ease-in both fade-out;
+}
+
+.layout-transition::view-transition-new(root) {
+    animation: 250ms ease-out 50ms both fade-in;
+}
+
+.layout-transition::view-transition-group(video-hero) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/*
+ * Tema değişimi (useTheme.js): yeni tema tıklanan noktadan büyüyen bir daireyle gelir.
+ * Geçiş süresince üst bar ve kenar menü ayrı katman olmaz; tüm sayfa birlikte değişir.
+ */
+.theme-transition .vt-app-header,
+.theme-transition .vt-app-tabbar,
+.theme-transition .vt-app-sidebar,
+.theme-transition .vt-player {
+    view-transition-name: none;
+}
+
+.theme-transition::view-transition-old(root) {
+    animation: none;
+}
+
+.theme-transition::view-transition-new(root) {
+    animation: theme-reveal 550ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes theme-reveal {
+    from { clip-path: circle(0 at var(--theme-x) var(--theme-y)); }
+    to { clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y)); }
+}
+
+/*
+ * Açılıp kapanan alanlar: <Transition name="reveal"> (ör. form hataları, 2 adımlı doğrulama).
+ */
+.reveal-enter-active,
+.reveal-leave-active {
+    transition: opacity 200ms ease, translate 200ms ease;
+}
+
+.reveal-enter-from,
+.reveal-leave-to {
+    opacity: 0;
+    translate: 0 -4px;
+}
+
+/* "Hareketi azalt" açıkken animasyonlar anında biter (Reka'nın beklediği animationend yine gelir) */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        /* Sonsuz animasyonlar (yükleniyor, parıltı) 1 ms'lik döngüyle titreşmesin; durur */
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
+    }
+
+    /* Kaydırmaya bağlı belirmede süre anlamsız; öğeler hemen görünür */
+    .stagger > *,
+    .reveal-on-scroll {
+        animation-timeline: auto !important;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+
+    /* Kaydırmaya bağlı animasyonda süre anlamsız; tamamen kapatılır */
+    .channel-cover-image {
+        animation: none !important;
+    }
+}
+
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-line, currentcolor);
+    }
+
+    html {
+        @apply bg-canvas text-fg antialiased;
+        /* Inter: tek katlı "a" ve bağlamsal biçimler; uzun metinlerde daha okunaklı */
+        font-feature-settings: 'cv11', 'calt';
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    ::selection {
+        background-color: color-mix(in oklab, var(--accent) 22%, transparent);
+    }
+
+    /* Dokunmatik ekranda 16px'ten küçük yazılı alana odaklanınca iOS sayfayı yakınlaştırır */
+    @media (pointer: coarse) {
+        input:not([type='checkbox'], [type='radio'], [type='range']),
+        textarea,
+        select {
+            font-size: 1rem !important;
+        }
+    }
+
+    /* Ekran okuyucuya özel tablolar (grafik verisi): tablo düzeni 1px genişliği yok sayıp sayfayı taşırmasın */
+    table.sr-only {
+        display: block;
+    }
+
+    /* Yüklenemeyen görselin kırık simgesi yerine arkasındaki zemin görünür (bkz. app.js) */
+    img[data-broken] {
+        visibility: hidden;
+    }
+
+    /* ...ve o zeminin ortasında silik bir film simgesi durur */
+    :has(> img[data-broken]) {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b8b96' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z'/%3E%3Cpath d='m6.2 5.3 3.1 3.9'/%3E%3Cpath d='m12.4 3.4 3.1 4'/%3E%3Cpath d='M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: clamp(1.25rem, 22%, 2.25rem);
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-accent;
+    }
+}
+
+@utility scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted-strong) transparent;
+}
+
+/* Arka plandaki renk lekeleri yavaşça süzülür (ör. Kanallar başlığı) */
+.animate-float {
+    animation: float 14s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { translate: 0 0; scale: 1; }
+    33% { translate: -40px 30px; scale: 1.1; }
+    66% { translate: 20px 50px; scale: 0.95; }
+}
+
+/* Yeni içeriği olan kanalın avatar halkası nabız gibi atar (Abonelikler kanal şeridi) */
+.animate-ring-pulse {
+    animation: ring-pulse 2s ease-out infinite;
+}
+
+@keyframes ring-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 10px transparent; }
+}
+
+/*
+ * Listeden kaldırılan satır sola kayarak söner, altındakiler yukarı kayar.
+ * Kullanım: <TransitionGroup tag="ul" name="row" class="relative ..."> (Geçmiş, oynatma listeleri)
+ */
+.row-leave-active {
+    position: absolute;
+    inset-inline: 0;
+    transition: opacity 250ms ease, translate 250ms ease;
+}
+
+.row-leave-to {
+    opacity: 0;
+    translate: -24px 0;
+}
+
+.row-move {
+    transition: transform 300ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+/* İzleme ilerleme çubuğu açılışta soldan dolar (WatchProgressBar.vue) */
+.animate-progress {
+    animation: progress-fill 700ms cubic-bezier(0.2, 0.7, 0.3, 1) 200ms both;
+}
+
+@keyframes progress-fill {
+    from { scale: 0 1; }
+}
+
+/* Boş ekran ikonları hafifçe süzülür (NoContent.vue) */
+.animate-bob {
+    animation: bob 3.5s ease-in-out infinite;
+}
+
+@keyframes bob {
+    50% { translate: 0 -5px; }
+}
+
+/* Liste kapağının arkasındaki bulanık görsel yavaşça kayar (PlaylistCover.vue) */
+.animate-ken-burns {
+    animation: ken-burns 22s ease-in-out infinite alternate;
+}
+
+@keyframes ken-burns {
+    from { translate: -4% -3%; rotate: -2deg; }
+    to { translate: 4% 3%; rotate: 2deg; }
+}
+
+/* Süren indirmenin ilerleme çubuğunda kayan çizgiler (Downloads.vue) */
+.progress-stripes {
+    background-image: linear-gradient(45deg, rgb(255 255 255 / 0.25) 25%, transparent 25%, transparent 50%, rgb(255 255 255 / 0.25) 50%, rgb(255 255 255 / 0.25) 75%, transparent 75%);
+    background-size: 16px 16px;
+    animation: stripes 700ms linear infinite;
+}
+
+@keyframes stripes {
+    to { background-position: 16px 0; }
+}
+
+/* Yeni eklenen öğe kısa süre vurgu rengiyle belirir (ör. biten indirme) */
+.animate-highlight {
+    animation: highlight 2.4s ease-out;
+}
+
+@keyframes highlight {
+    0%, 30% { background-color: var(--accent-soft); }
+}
+
+/*
+ * Siz sayfası profil avatarının etrafında yavaşça dönen vurgu halkası (You.vue).
+ * Halka bir conic-gradient; avatarın kendi ring'i aradaki boşluğu verir.
+ */
+.profile-ring {
+    position: relative;
+    display: inline-flex;
+    border-radius: 999px;
+    padding: 3px;
+    isolation: isolate;
+}
+
+.profile-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(from 0deg, var(--accent), transparent 35%, var(--accent) 60%, transparent 85%, var(--accent));
+    animation: spin-slow 8s linear infinite;
+}
+
+@keyframes spin-slow {
+    to { rotate: 360deg; }
+}
+
+/* Bölüm ekrana girerken belirir (scroll-driven; desteklemeyende hemen görünür). Ör. raflar */
+@supports (animation-timeline: view()) {
+    .reveal-on-scroll {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 30%;
+    }
+}
+
+/* "İzlediklerimi kaldır": izlenmiş satırlar sırayla sağa kayarak söner (WatchLater.vue) */
+.animate-sweep-out {
+    animation: sweep-out 300ms ease-in both;
+}
+
+@keyframes sweep-out {
+    to { opacity: 0; translate: 32px 0; }
+}
+
+/*
+ * Hata sayfası (Error.vue): parazitli eski televizyon.
+ * Karıncalanma, gürültü dokusunun adım adım kaydırılmasıyla; tarama çizgisi yukarıdan aşağı iner.
+ */
+.tv-static {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: tv-static 400ms steps(4) infinite;
+}
+
+@keyframes tv-static {
+    0% { background-position: 0 0; }
+    25% { background-position: -53px 37px; }
+    50% { background-position: 71px -19px; }
+    75% { background-position: -29px -83px; }
+    100% { background-position: 0 0; }
+}
+
+.tv-scanline {
+    animation: tv-scanline 3.2s linear infinite;
+}
+
+@keyframes tv-scanline {
+    from { translate: 0 -100%; }
+    to { translate: 0 400%; }
+}
+
+/* Ekrandaki durum kodu ara ara kayar: kırmızı/mavi kanallar ayrışır */
+.tv-glitch {
+    animation: tv-glitch 4s steps(1) infinite;
+}
+
+@keyframes tv-glitch {
+    0%, 86%, 100% { text-shadow: none; translate: 0 0; }
+    88% { text-shadow: -3px 0 oklch(0.65 0.25 27), 3px 0 oklch(0.7 0.15 230); translate: 2px 0; }
+    90% { text-shadow: 4px 0 oklch(0.65 0.25 27), -4px 0 oklch(0.7 0.15 230); translate: -3px 1px; }
+    92% { text-shadow: -2px 0 oklch(0.65 0.25 27), 2px 0 oklch(0.7 0.15 230); translate: 1px -1px; }
+}
+
+/* Anten uçları hafifçe sallanır */
+.tv-antenna {
+    transform-origin: bottom center;
+    animation: tv-antenna 3s ease-in-out infinite;
+}
+
+@keyframes tv-antenna {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(6deg); }
+}
+
+/*
+ * Giriş sayfaları (AuthLayout.vue).
+ * Vitrin paneli kendi adıyla sabit kalır: giriş ↔ kayıt arasında yalnızca form değişir.
+ */
+.vt-auth-showcase { view-transition-name: auth-showcase; }
+
+/* Vitrindeki video kartları: ilk açılışta dağınık yerlerinden toplanır, sonra hafifçe süzülür */
+.auth-tile-in {
+    animation: auth-tile-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+@keyframes auth-tile-in {
+    from { opacity: 0; transform: translateY(40px) scale(0.85); }
+}
+
+.auth-tile-drift {
+    animation: auth-tile-drift 7s ease-in-out infinite;
+}
+
+@keyframes auth-tile-drift {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+/* Kartlardaki ilerleme çubuğu sanki video oynuyormuş gibi dolar */
+.auth-tile-progress {
+    transform-origin: left;
+    animation: auth-tile-progress 6s linear infinite;
+}
+
+@keyframes auth-tile-progress {
+    from { transform: scaleX(0.1); }
+    to { transform: scaleX(1); }
+}
+
+/* Form alanları sırayla gelir: <div class="auth-form"><form>...</form></div> */
+.auth-form > form > *,
+.auth-form > :not(form) {
+    animation: var(--animate-rise);
+}
+
+.auth-form > form > :nth-child(1) { animation-delay: 120ms; }
+.auth-form > form > :nth-child(2) { animation-delay: 170ms; }
+.auth-form > form > :nth-child(3) { animation-delay: 220ms; }
+.auth-form > form > :nth-child(4) { animation-delay: 270ms; }
+.auth-form > form > :nth-child(5) { animation-delay: 320ms; }
+.auth-form > form > :nth-child(n + 6),
+.auth-form > :not(form) { animation-delay: 370ms; }
+
+/* Doğrulama hatası gelince form iki yana sallanır */
+.animate-shake {
+    animation: shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes shake {
+    15%, 85% { translate: -2px 0; }
+    30%, 70% { translate: 4px 0; }
+    45% { translate: -6px 0; }
+    60% { translate: 6px 0; }
+}
+
+/* İkon değişimi (ör. parolayı göster/gizle): <Transition name="icon-swap" mode="out-in"> */
+.icon-swap-enter-active,
+.icon-swap-leave-active {
+    transition: opacity 120ms ease, scale 120ms ease, rotate 120ms ease;
+}
+
+.icon-swap-enter-from,
+.icon-swap-leave-to {
+    opacity: 0;
+    scale: 0.5;
+    rotate: -45deg;
+}
+
+/* Tüp ekran açılışı: önce yatay parlak bir çizgi, sonra görüntü dikey açılır (Error.vue) */
+.tv-power-on {
+    animation: tv-power-on 650ms cubic-bezier(0.2, 0.7, 0.3, 1) 120ms both;
+}
+
+@keyframes tv-power-on {
+    0% { transform: scale(0.02, 0.004); filter: brightness(6); }
+    35% { transform: scale(1, 0.006); filter: brightness(4); }
+    70% { transform: scale(1, 1); filter: brightness(1.6); }
+    100% { transform: scale(1, 1); filter: brightness(1); }
+}
+
+/* Kanal değiştirilirken renk çubukları kısa bir an görünür */
+.tv-channel-flash {
+    animation: tv-channel-flash 450ms steps(3) both;
+}
+
+@keyframes tv-channel-flash {
+    0% { opacity: 1; translate: 0 -8%; }
+    50% { opacity: 1; translate: 0 6%; }
+    100% { opacity: 0; translate: 0 0; }
+}
+
+/* Televizyon havada hafifçe süzülür; zemindeki gölge onunla küçülüp büyür */
+.tv-hover {
+    animation: tv-hover 5s ease-in-out infinite;
+}
+
+@keyframes tv-hover {
+    50% { translate: 0 -8px; }
+}
+
+.tv-shadow {
+    animation: tv-shadow 5s ease-in-out infinite;
+}
+
+@keyframes tv-shadow {
+    50% { scale: 0.82 1; opacity: 0.6; }
+}
+
+/* Durum ikonları kendine göre hareket eder */
+.error-icon-scan { animation: error-icon-scan 2.4s ease-in-out infinite; }
+@keyframes error-icon-scan { 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+
+.error-icon-flip { animation: error-icon-flip 3s ease-in-out infinite; }
+@keyframes error-icon-flip { 0%, 40% { rotate: 0deg; } 55%, 100% { rotate: 180deg; } }
+
+.error-icon-wiggle { transform-origin: 50% 50%; animation: error-icon-wiggle 2.2s ease-in-out infinite; }
+@keyframes error-icon-wiggle { 0%, 60%, 100% { rotate: 0deg; } 70% { rotate: -25deg; } 80% { rotate: 20deg; } 90% { rotate: -10deg; } }
+
+.error-icon-pulse { animation: error-icon-pulse 1.8s ease-in-out infinite; }
+@keyframes error-icon-pulse { 50% { scale: 1.18; opacity: 1; } }
+
+.error-icon-shake { animation: error-icon-shake 2.6s steps(1) infinite; }
+@keyframes error-icon-shake { 0%, 80%, 100% { translate: 0 0; } 84% { translate: -2px 1px; } 88% { translate: 2px -1px; } 92% { translate: -1px -1px; } }
+
+/* Geri sayım halkası (429 / 503): her saniye bir parça boşalır */
+.countdown-ring {
+    transition: stroke-dashoffset 1s linear;
+}

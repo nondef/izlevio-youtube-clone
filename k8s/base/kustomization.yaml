@@ -1,0 +1,57 @@
+# İzlevio'nun Kubernetes tanımları (ortamdan bağımsız kısım).
+# Doğrudan değil, bir overlay üzerinden uygulanır: ./run.sh k8s:up (overlays/local)
+#
+# Burada olmayan, ./run.sh k8s:up'ın .env dosyalarından oluşturduğu nesneler:
+#   Secret    web-dotenv      apps/web/.env       (dosya olarak bağlanır)
+#   Secret    admin-dotenv    apps/admin/.env     (dosya olarak bağlanır)
+#   Secret    transcoder-env  services/transcoder/.env
+#   Secret    mysql-env       services/database/.env
+#   ConfigMap mysql-conf      services/database/conf/my.cnf
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: izlevio
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: izlevio
+    includeSelectors: false
+
+resources:
+  - mysql.yaml
+  - redis.yaml
+  - storage.yaml
+  - transcoder.yaml
+  - web.yaml
+  - web-workers.yaml
+  - admin.yaml
+  - gateway.yaml
+
+# Konteyner içi adresler. .env dosyasındaki değerlerden önceliklidir (Laravel gerçek ortam
+# değişkenlerini .env ile ezmez). Ortama özel adresler (APP_URL vb.) overlay'deki *-urls'te.
+configMapGenerator:
+  - name: web-env
+    literals:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - S3_ENDPOINT=http://storage:8333
+      - REVERB_HOST=web-reverb
+      - REVERB_PORT=8080
+      - REVERB_SCHEME=http
+      - TRANSCODER_URL=http://transcoder:4000
+      # Loglar dosyaya değil konteyner çıktısına (kubectl logs)
+      - LOG_CHANNEL=stderr
+      # Uygulamaya yalnızca gateway ve pod içindeki nginx üzerinden ulaşılır
+      - TRUSTED_PROXIES=*
+  - name: admin-env
+    literals:
+      - SITE_DB_HOST=mysql
+      - SITE_DB_PORT=3306
+      # Panelin kendi sqlite veritabanı kalıcı diskte (admin.yaml)
+      - DB_DATABASE=/var/www/data/database.sqlite
+      - LOG_CHANNEL=stderr
+      # Site logları konteyner çıktısında; panelin "Uygulama logları" sayfası burada boş kalır
+      - SITE_LOG_PATH=/var/www/site-logs
+      - TRUSTED_PROXIES=*

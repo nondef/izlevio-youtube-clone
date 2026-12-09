@@ -1,0 +1,22 @@
+{
+  "name": "load-test",
+  "version": "1.0.0",
+  "description": "Yük testleri: eşzamanlı video yükleme (Playwright) ve site trafiği (k6)",
+  "scripts": {
+    "prepare-data": "node scripts/prepare.mjs",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report",
+    "k6:prepare": "node scripts/prepare-k6.mjs",
+    "k6": "node scripts/k6.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.64.0",
+    "@types/node": "^26.6.5"
+  },
+  "private": true
+}

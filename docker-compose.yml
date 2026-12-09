@@ -1,0 +1,486 @@
+# İzlevio: veritabanı, servisler, site ve panel tek dosyada. Doğrudan değil, run betiğiyle kullanılır:
+#
+#   ./run serve    Yalnızca altyapı Docker'da (profilsiz servisler); site ve panel bilgisayarda
+#   ./run up       Her şey Docker'da, kod imajlara kopyalanır ("app" profili; değişiklik için tekrar "up")
+#   ./run up:dev   Her şey Docker'da, kod bilgisayardaki klasörlerden okunur ("dev" profili; "-dev" ekli
+#                  konteynerler). PHP değişiklikleri bir sonraki istekte, Vue/CSS değişiklikleri Vite ile
+#                  anında yansır.
+#
+# Ayarlar her parçanın kendi .env dosyasından okunur (apps/web, apps/admin, services/database,
+# services/transcoder). Aşağıdaki "environment" yalnızca konteyner içi adresleri değiştirir.
+name: izlevio
+
+# ======== Site (apps/web): tüm site konteynerlerinin ortak ayarları ========
+x-web: &web
+  profiles: [app]
+  image: izlevio/web
+  # Hepsi aynı imaj (PHP-FPM); Compose tek kez derler. Tarayıcı siteye web-nginx üzerinden ulaşır.
+  build: &web-build
+    context: ./apps/web
+    target: app
+    secrets:
+      - web_env
+    args:
+      # .env değişince arayüz yeniden derlensin (run.sh hesaplar)
+        WEB_ENV_HASH: ${WEB_ENV_HASH:-}
+        COMPOSER_DEV: ${COMPOSER_DEV:-0}
+  volumes:
+    # .env imaja girmez; çalışırken salt okunur bağlanır (aşağıdaki değerler ondan önceliklidir)
+    - ./apps/web/.env:/var/www/html/.env:ro
+    # Yüklemeler ve loglar bilgisayardaki klasörlerle aynı: kipler arasında geçişte kaybolmaz,
+    # panel de sitenin loglarını buradan okur
+    - ./apps/web/storage/app:/var/www/html/storage/app
+    - ./apps/web/storage/logs:/var/www/html/storage/logs
+  environment:
+    APP_URL: http://localhost:${WEB_PORT:-8000}
+    DB_HOST: mysql
+    DB_PORT: 3306
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+    # Laravel depolamaya konteyner ağından ulaşır; tarayıcıya verilen yükleme adresleri
+    # bilgisayardaki adresle imzalanır
+    S3_ENDPOINT: http://storage:8333
+    S3_PUBLIC_ENDPOINT: http://127.0.0.1:8333
+    # Yayınları Reverb konteynerine gönderir. Tarayıcı localhost:8080'e bağlanır
+    # (VITE_REVERB_* derlemede .env'den gelir)
+    REVERB_HOST: web-reverb
+    REVERB_PORT: 8080
+    REVERB_SCHEME: http
+    TRANSCODER_URL: http://transcoder:4000
+    # up: 0 (kod imajda sabit). up:dev: 1, değişen dosyalar bir sonraki istekte geçerli olsun
+    PHP_OPCACHE_VALIDATE_TIMESTAMPS: ${PHP_OPCACHE_VALIDATE_TIMESTAMPS:-0}
+  restart: unless-stopped
+  depends_on:
+    web-migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+    storage:
+      condition: service_healthy
+
+# up:dev: kod bilgisayardaki klasörlerden okunur. vendor/ ve bootstrap/cache imajdakidir: Windows
+# klasöründen binlerce dosya okumak her isteği saniyelerce yavaşlatır, bilgisayardaki vendor/ de
+# geliştirme paketlerini içerir.
+x-web-dev: &web-dev
+  profiles: [dev]
+  volumes:
+    - ./apps/web/.env:/var/www/html/.env:ro
+    - ./apps/web/storage/app:/var/www/html/storage/app
+    - ./apps/web/storage/logs:/var/www/html/storage/logs
+    - ./apps/web/app:/var/www/html/app
+    - ./apps/web/bootstrap/app.php:/var/www/html/bootstrap/app.php
+    - ./apps/web/bootstrap/providers.php:/var/www/html/bootstrap/providers.php
+    - ./apps/web/config:/var/www/html/config
+    - ./apps/web/database:/var/www/html/database
+    - ./apps/web/lang:/var/www/html/lang
+    # public/hot: Vite'ın adresi (web-vite yazar)
+    - ./apps/web/public:/var/www/html/public
+    - ./apps/web/resources:/var/www/html/resources
+    - ./apps/web/routes:/var/www/html/routes
+  depends_on:
+    web-migrate-dev:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+    storage:
+      condition: service_healthy
+
+# up:dev'de kodu bellekte tutan süreçler (kuyruk, Reverb, olay dinleyicisi) PHP değişince yeniden
+# başlar ("./run up:dev" bunun için değişiklikleri izler)
+x-web-dev-restart: &web-dev-restart
+  watch:
+    - path: ./apps/web/app
+      action: restart
+    - path: ./apps/web/config
+      action: restart
+    - path: ./apps/web/routes
+      action: restart
+    - path: ./apps/web/lang
+      action: restart
+
+# ======== Panel (apps/admin) ========
+x-admin: &admin
+  profiles: [app]
+  image: izlevio/admin
+  build:
+    context: ./apps/admin
+    target: app
+  volumes:
+    - ./apps/admin/.env:/var/www/html/.env:ro
+    # Panelin sqlite veritabanı bilgisayardaki dosyayla aynı: yöneticiler her kipte geçerli
+    - ./apps/admin/database:/var/www/html/database
+    - ./apps/admin/storage/logs:/var/www/html/storage/logs
+    # Sistem → Uygulama logları: sitenin logları (salt okunur)
+    - ./apps/web/storage/logs:/var/www/site-logs:ro
+  environment:
+    APP_URL: http://localhost:${ADMIN_PORT:-8001}
+    SITE_DB_HOST: mysql
+    SITE_DB_PORT: 3306
+    SITE_LOG_PATH: /var/www/site-logs
+    SITE_URL: http://localhost:${WEB_PORT:-8000}
+    PHP_OPCACHE_VALIDATE_TIMESTAMPS: ${PHP_OPCACHE_VALIDATE_TIMESTAMPS:-0}
+  depends_on:
+    mysql:
+      condition: service_healthy
+    # Sitenin şeması (şikayetler, videolar...) site migration'larıyla oluşur
+    web-migrate:
+      condition: service_completed_successfully
+  restart: unless-stopped
+
+x-admin-nginx: &admin-nginx
+  profiles: [app]
+  image: izlevio/admin-nginx
+  build:
+    context: ./apps/admin
+    target: nginx
+  ports:
+    - "127.0.0.1:${ADMIN_PORT:-8001}:80"
+  environment:
+    PHP_FPM_ADDR: admin:9000
+  restart: unless-stopped
+
+services:
+  # ======== Altyapı (profilsiz: her kipte; "serve" yalnızca bunları açar) ========
+
+  # Sitenin MySQL veritabanı. Kullanıcı ve parolalar services/database/.env'de
+  # (yalnızca veritabanı ilk kez oluşturulurken okunur).
+  mysql:
+    image: mysql:8.4
+    env_file: ./services/database/.env
+    ports:
+      # Bilgisayarda çalışan site/panel ve veritabanı araçları buradan bağlanır.
+      # Docker'daki uygulamalar "mysql:3306" adresini kullanır.
+      - "127.0.0.1:${MYSQL_PORT:-14327}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      # Doğrudan conf.d'ye bağlanmaz: Windows/macOS'ta bağlanan dosya herkese yazılabilir (777)
+      # görünür ve MySQL onu "World-writable config file ... is ignored" diyerek yok sayar.
+      # Başlarken 0644 izinle kopyalanır.
+      - ./services/database/conf/my.cnf:/etc/mysql/izlevio.cnf:ro
+    entrypoint: ["sh", "-c", "install -m 0644 /etc/mysql/izlevio.cnf /etc/mysql/conf.d/custom.cnf && exec docker-entrypoint.sh \"$$@\"", "--"]
+    command: ["mysqld"]
+    healthcheck:
+      # mysqladmin ping parola istemez: sunucu bağlantı kabul ediyorsa başarılı döner
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    stop_grace_period: 60s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # İş kuyruğu. Laravel işleri buraya yazar, dönüştürme servisi buradan okur.
+  redis:
+    image: redis:7-alpine
+    # appendonly: Redis yeniden başlasa da kuyruktaki işler kaybolmaz
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      # Bilgisayarda çalışan Laravel (./run serve) 127.0.0.1:6379'dan, Docker'daki "redis:6379"dan bağlanır
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+    restart: unless-stopped
+
+  # Nesne depolama (S3 uyumlu, SeaweedFS). Laravel ham videoları "uploads" bucket'ına,
+  # fotoğraf ve küçük resimleri "media" bucket'ına yazar; dönüştürme servisi ham videoyu
+  # buradan okur ve HLS çıktısını "videos"a yazar. Yalnızca "media" herkese açık okunur;
+  # "uploads" ve "videos" yalnızca anahtarla (HLS dosyalarını Laravel görme iznini denetleyerek
+  # verir). Bucket'lar ilk yazmada kendiliğinden oluşur.
+  storage:
+    image: chrislusf/seaweedfs:4.48
+    env_file: ./services/transcoder/.env
+    # Erişim anahtarları .env'den okunup SeaweedFS'in kimlik dosyasına yazılır
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        cat > /etc/seaweedfs/s3.json <<JSON
+        {
+          "identities": [
+            {
+              "name": "app",
+              "credentials": [{"accessKey": "$$S3_ACCESS_KEY", "secretKey": "$$S3_SECRET_KEY"}],
+              "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+            },
+            {"name": "anonymous", "actions": ["Read:$${S3_MEDIA_BUCKET:-media}"]}
+          ]
+        }
+        JSON
+        exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json \
+          -s3.autoCreateBucket -s3.allowedOrigins="$${S3_ALLOWED_ORIGINS:-*}" \
+          -master.volumeSizeLimitMB=1024 -volume.max=200
+    # volumeSizeLimitMB / volume.max: SeaweedFS dosyaları "hacim"lerde tutar ve her bucket
+    # kendi hacimlerini açar. Varsayılan 30 GB'lık 8 hacim, ikinci bucket'a yer bırakmaz;
+    # 1 GB'lık hacimler yer ayırmadan büyüdüğü için yüksek sınır disk israf etmez.
+    ports:
+      # S3 adresi: Laravel ve tarayıcı buradan ulaşır
+      - "127.0.0.1:8333:8333"
+      # Dosyalara göz atmak için web arayüzü: http://127.0.0.1:8888
+      - "127.0.0.1:8888:8888"
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8333/healthz"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+    restart: unless-stopped
+
+  # Video dönüştürme servisi (Node.js + FFmpeg)
+  transcoder:
+    build: ./services/transcoder
+    env_file: ./services/transcoder/.env
+    environment:
+      # Konteyner içi adresler; .env'deki yerel değerleri geçersiz kılar
+      REDIS_URL: redis://redis:6379
+      STORAGE_DRIVER: s3
+      S3_ENDPOINT: http://storage:8333
+    depends_on:
+      redis:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4000:4000"
+    restart: unless-stopped
+    # Aynı kuyruğu paylaşan birden fazla dönüştürücü: docker compose up -d --scale transcoder=3
+    # (bu durumda yukarıdaki "ports" satırını kaldırın; port çakışır)
+
+    # Ekran kartıyla (NVENC) dönüştürme için: services/transcoder/.env'de ENCODER=nvenc yapın ve
+    # aşağıyı açın. Docker Desktop + güncel NVIDIA sürücüsü gerekir.
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu, video, compute, utility]
+
+  # ======== Site, "up" ("app" profili): kod imajın içinde ========
+
+  # Migration'ları çalıştırıp kapanır; diğer site konteynerleri bunu bekler
+  web-migrate:
+    <<: *web
+    command: ["php", "artisan", "migrate", "--force", "--no-interaction"]
+    restart: "no"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  # PHP-FPM (9000, yalnızca Compose ağında)
+  web:
+    <<: *web
+
+  # Sitenin web sunucusu: derlenmiş dosyaları kendisi verir, PHP isteklerini "web"e iletir
+  web-nginx:
+    profiles: [app]
+    image: izlevio/web-nginx
+    build:
+      <<: *web-build
+      target: nginx
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:80"
+    environment:
+      PHP_FPM_ADDR: web:9000
+    volumes:
+      # Yerel disk kipinde (MEDIA_DISK=public) yüklenen dosyalar /storage altından verilir
+      - ./apps/web/storage/app/public:/var/www/html/storage/app/public:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web-reverb:
+    <<: *web
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    ports:
+      - "127.0.0.1:${REVERB_PORT:-8080}:8080"
+    healthcheck:
+      disable: true
+
+  web-queue:
+    <<: *web
+    command: ["php", "artisan", "queue:work", "--tries=3"]
+    healthcheck:
+      disable: true
+
+  # Dönüştürme servisinin olaylarını (ilerleme, bitti...) okur
+  web-events:
+    <<: *web
+    command: ["php", "artisan", "transcoder:listen"]
+    healthcheck:
+      disable: true
+
+  web-scheduler:
+    <<: *web
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      disable: true
+
+  # ======== Site, "up:dev" ("dev" profili): kod bilgisayardaki klasörlerden ========
+  # Ağ takma adları (aliases) "up" konteynerlerinin adlarıyla aynı: nginx ve .env ayarları değişmez.
+  # İki kip aynı anda çalışmaz; run.sh birini açarken diğerini durdurur.
+
+  web-migrate-dev:
+    <<: [*web-dev, *web]
+    command: ["php", "artisan", "migrate", "--force", "--no-interaction"]
+    restart: "no"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  web-dev:
+    <<: [*web-dev, *web]
+    networks:
+      default:
+        aliases: [web]
+
+  web-nginx-dev:
+    profiles: [dev]
+    image: izlevio/web-nginx
+    build:
+      <<: *web-build
+      target: nginx
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:80"
+    environment:
+      PHP_FPM_ADDR: web:9000
+    volumes:
+      - ./apps/web/public:/var/www/html/public:ro
+      - ./apps/web/storage/app/public:/var/www/html/storage/app/public:ro
+    depends_on:
+      web-dev:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web-reverb-dev:
+    <<: [*web-dev, *web]
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+    ports:
+      - "127.0.0.1:${REVERB_PORT:-8080}:8080"
+    networks:
+      default:
+        aliases: [web-reverb]
+    healthcheck:
+      disable: true
+    develop: *web-dev-restart
+
+  web-queue-dev:
+    <<: [*web-dev, *web]
+    command: ["php", "artisan", "queue:work", "--tries=3"]
+    healthcheck:
+      disable: true
+    develop: *web-dev-restart
+
+  web-events-dev:
+    <<: [*web-dev, *web]
+    command: ["php", "artisan", "transcoder:listen"]
+    healthcheck:
+      disable: true
+    develop: *web-dev-restart
+
+  # schedule:work görevleri her dakika yeni süreçte çalıştırır; kod değişikliği kendiliğinden geçerli olur
+  web-scheduler-dev:
+    <<: [*web-dev, *web]
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      disable: true
+
+  # Vite dev sunucusu (anında yenileme). Tarayıcı localhost:5173'e bağlanır; adresini public/hot'a
+  # yazar, Laravel de arayüz dosyalarını oradan ister.
+  web-vite:
+    profiles: [dev]
+    image: izlevio/web-vite
+    build:
+      <<: *web-build
+      # Arayüz derleme aşaması: Linux'ta kurulmuş node_modules içerir (Windows'ta kurulanlar
+      # Linux'ta çalışmaz)
+      target: assets
+    working_dir: /app
+    # npx değil: kapatma sinyali doğrudan Vite'a ulaşsın, o da public/hot'u silsin
+    command: ["node_modules/.bin/vite"]
+    environment:
+      # laravel-vite-plugin: 0.0.0.0'da dinler, adresi localhost olarak verir
+      LARAVEL_SAIL: 1
+      # Windows'tan bağlanan klasörlerde dosya değişikliği bildirimi gelmez (bkz. vite.config.js)
+      VITE_USE_POLLING: "true"
+    ports:
+      - "127.0.0.1:${VITE_PORT:-5173}:5173"
+    volumes:
+      # VITE_* değerleri (Reverb anahtarı vb.)
+      - ./apps/web/.env:/app/.env:ro
+      - ./apps/web/vite.config.js:/app/vite.config.js:ro
+      - ./apps/web/resources:/app/resources
+      - ./apps/web/public:/app/public
+      # Değişince tam sayfa yenilemesi için izlenenler
+      - ./apps/web/routes:/app/routes
+      - ./apps/web/lang:/app/lang
+    restart: unless-stopped
+
+  # ======== Panel ========
+
+  # PHP-FPM (9000, yalnızca Compose ağında). Tarayıcı panele admin-nginx üzerinden ulaşır.
+  admin:
+    <<: *admin
+
+  # Panelin web sunucusu: dosyaları kendisi verir, PHP isteklerini "admin"e iletir
+  admin-nginx:
+    <<: *admin-nginx
+    depends_on:
+      admin:
+        condition: service_healthy
+
+  # up:dev: kod bilgisayardaki klasörlerden (vendor/ ve bootstrap/cache imajdan)
+  admin-dev:
+    <<: *admin
+    profiles: [dev]
+    volumes:
+      - ./apps/admin/.env:/var/www/html/.env:ro
+      - ./apps/admin/database:/var/www/html/database
+      - ./apps/admin/storage/logs:/var/www/html/storage/logs
+      - ./apps/web/storage/logs:/var/www/site-logs:ro
+      - ./apps/admin/app:/var/www/html/app
+      - ./apps/admin/bootstrap/app.php:/var/www/html/bootstrap/app.php
+      - ./apps/admin/bootstrap/providers.php:/var/www/html/bootstrap/providers.php
+      - ./apps/admin/config:/var/www/html/config
+      - ./apps/admin/public:/var/www/html/public
+      - ./apps/admin/resources:/var/www/html/resources
+      - ./apps/admin/routes:/var/www/html/routes
+    depends_on:
+      mysql:
+        condition: service_healthy
+      web-migrate-dev:
+        condition: service_completed_successfully
+    networks:
+      default:
+        aliases: [admin]
+
+  admin-nginx-dev:
+    <<: *admin-nginx
+    profiles: [dev]
+    volumes:
+      - ./apps/admin/public:/var/www/html/public:ro
+    depends_on:
+      admin-dev:
+        condition: service_healthy
+
+secrets:
+  web_env:
+    file: ./apps/web/.env
+
+# Sabit adlar: Docker Desktop'ta ve eski kurulumdan geçişte (run.sh) aynı adlarla bulunur
+volumes:
+  mysql-data:
+    name: izlevio_mysql-data
+  redis-data:
+    name: izlevio_redis-data
+  storage-data:
+    name: izlevio_storage-data
