@@ -19,14 +19,6 @@ class Playlist extends Model
         ];
     }
 
-    /**
-     * Veritabanında yabancı anahtar olmadığı için listedeki kayıtlar burada temizlenir.
-     */
-    protected static function booted(): void
-    {
-        static::deleting(fn (Playlist $playlist) => $playlist->items()->delete());
-    }
-
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');

@@ -8,6 +8,7 @@
     import KeyboardShortcutsDialog from "./Partials/KeyboardShortcutsDialog.vue";
     import CommentSection from "./Partials/Comments/CommentSection.vue";
     import {playerPreferences} from "@Composables/usePlayerPreferences.js";
+    import {t} from "@Utils/i18n.js";
 
     const props = defineProps({
         video: Object,
@@ -31,7 +32,7 @@
 
             return item ? {
                 ...item,
-                from: `${props.queue.title} listesinde sıradaki`,
+                from: t(':name listesinde sıradaki', {name: props.queue.title}),
                 href: route('view', {v: item.id, list: props.queue.key, ...(props.queue.sort ? {sort: props.queue.sort} : {})}),
             } : null
         }
@@ -41,7 +42,7 @@
         return playerPreferences.value.autoplayNext && item ? {
             ...item,
             channel: item.channel?.name,
-            from: 'Sıradaki',
+            from: t('Sıradaki'),
             href: route('view', {v: item.id}),
         } : null
     })

@@ -3,7 +3,8 @@ import { computed, ref } from "vue";
 import { CircleCheck, Download } from "@lucide/vue";
 import Button from "@Components/ui/Button.vue";
 import DownloadDialog from "./DownloadDialog.vue";
-import { canDownload, useOfflineDownloads } from "@Composables/useOfflineDownloads.js";
+import { canDownload } from "@Services/offlineDownloads.js";
+import { useOfflineDownloads } from "@Composables/useOfflineDownloads.js";
 
 const props = defineProps({
     video: {
@@ -33,7 +34,7 @@ const downloading = computed(() => progress.value !== undefined)
             <CircleCheck v-else-if="saved" class="size-4"/>
             <Download v-else class="size-4"/>
             <span v-if="downloading" class="tabular-nums">%{{ Math.round(progress * 100) }}</span>
-            <template v-else>{{ saved ? 'İndirildi' : 'İndir' }}</template>
+            <template v-else>{{ saved ? $t('İndirildi') : $t('İndir') }}</template>
         </Button>
 
         <DownloadDialog ref="dialog" :video="video"/>

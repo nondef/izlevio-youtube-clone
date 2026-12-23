@@ -8,7 +8,7 @@
 </script>
 
 <template>
-<div class="mb-4 flex gap-2" role="group" aria-label="Sıralama">
+<div class="mb-4 flex gap-2" role="group" :aria-label="$t('Sıralama')">
     <button v-for="option in options" :key="option.value" type="button"
             :aria-pressed="model === option.value"
             class="h-8 rounded-lg px-3 text-sm font-medium transition-colors"

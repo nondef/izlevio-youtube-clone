@@ -22,7 +22,7 @@ enum VideoCategory: string
 
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Music => 'Müzik',
             self::Gaming => 'Oyun',
             self::Education => 'Eğitim',
@@ -35,7 +35,7 @@ enum VideoCategory: string
             self::Travel => 'Gezi',
             self::HowTo => 'Nasıl yapılır',
             self::Vlog => 'Vlog',
-        };
+        });
     }
 
     /**

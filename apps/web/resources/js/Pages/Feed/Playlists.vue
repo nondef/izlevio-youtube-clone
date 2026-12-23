@@ -7,6 +7,7 @@
     import PlaylistCard from "@Components/Playlist/PlaylistCard.vue";
     import PlaylistFormDialog from "@Components/Playlist/PlaylistFormDialog.vue";
     import {useToast} from "@Composables/useToast.js";
+    import {t} from "@Utils/i18n.js";
 
     defineProps({
         builtIn: Array,
@@ -20,18 +21,18 @@
 
     const created = playlist => {
         router.reload({only: ['playlists'], preserveScroll: true})
-        toast.success(`"${playlist.title}" listesi oluşturuldu`)
+        toast.success(t('":name" listesi oluşturuldu', {name: playlist.title}))
     }
 </script>
 
 <template>
-<AppLayout head-title="Oynatma listeleri" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
+<AppLayout :head-title="$t('Oynatma listeleri')" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-7xl">
         <div class="flex flex-wrap items-center justify-between gap-4">
-            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Oynatma listeleri</h1>
+            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $t('Oynatma listeleri') }}</h1>
             <Button @click="creating = true">
                 <Plus class="size-4"/>
-                Yeni oynatma listesi
+                {{ $t('Yeni oynatma listesi') }}
             </Button>
         </div>
 
@@ -49,13 +50,13 @@
                 <span class="flex size-10 items-center justify-center rounded-full bg-muted transition-colors group-hover:bg-accent group-hover:text-accent-fg">
                     <Plus class="size-5 transition-transform duration-300 group-hover:rotate-90"/>
                 </span>
-                Yeni oynatma listesi
+                {{ $t('Yeni oynatma listesi') }}
             </button>
         </div>
 
         <p v-if="playlists.length === 0" class="mt-10 flex items-center gap-2 text-sm text-fg-muted">
             <ListVideo class="size-4 shrink-0"/>
-            Videoları izlerken “Kaydet” butonuyla kendi listelerinize ekleyebilirsiniz.
+            {{ $t('Videoları izlerken “Kaydet” butonuyla kendi listelerinize ekleyebilirsiniz.') }}
         </p>
     </div>
 

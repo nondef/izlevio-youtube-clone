@@ -3,6 +3,7 @@
     import {router} from "@inertiajs/vue3";
     import Switch from "@Components/ui/Switch.vue";
     import {useToast} from "@Composables/useToast.js";
+    import {t} from "@Utils/i18n.js";
 
     const props = defineProps({
         // {comments, replies, likes, new_videos}: tür => açık mı
@@ -12,10 +13,10 @@
     const toast = useToast()
 
     const options = [
-        {key: 'comments', label: 'Videolarıma yorum yapıldığında', description: 'Kanalınızdaki bir videoya yeni bir yorum yazıldığında.'},
-        {key: 'replies', label: 'Yorumuma yanıt verildiğinde', description: 'Herhangi bir videodaki yorumunuza biri yanıt yazdığında.'},
-        {key: 'likes', label: 'İçeriğim beğenildiğinde', description: 'Videolarınız ya da yorumlarınız beğenildiğinde.'},
-        {key: 'new_videos', label: 'Abone olduğum kanallar video yayınladığında', description: 'Abone olduğunuz bir kanal yeni bir video yayınladığında.'},
+        {key: 'comments', label: t('Videolarıma yorum yapıldığında'), description: t('Kanalınızdaki bir videoya yeni bir yorum yazıldığında.')},
+        {key: 'replies', label: t('Yorumuma yanıt verildiğinde'), description: t('Herhangi bir videodaki yorumunuza biri yanıt yazdığında.')},
+        {key: 'likes', label: t('İçeriğim beğenildiğinde'), description: t('Videolarınız ya da yorumlarınız beğenildiğinde.')},
+        {key: 'new_videos', label: t('Abone olduğum kanallar video yayınladığında'), description: t('Abone olduğunuz bir kanal yeni bir video yayınladığında.')},
     ]
 
     const state = reactive({...props.preferences})
@@ -27,10 +28,10 @@
         router.put(route('settings.notifications.update'), {...state}, {
             preserveScroll: true,
             only: ['notificationPreferences'],
-            onSuccess: () => toast.success(value ? 'Bildirim açıldı' : 'Bildirim kapatıldı'),
+            onSuccess: () => toast.success(value ? t('Bildirim açıldı') : t('Bildirim kapatıldı')),
             onError: () => {
                 state[key] = !value
-                toast.error('Ayar kaydedilemedi.')
+                toast.error(t('Ayar kaydedilemedi.'))
             },
         })
     }
@@ -39,8 +40,8 @@
 <template>
 <section class="rounded-3xl border border-line bg-surface shadow-card" aria-labelledby="bildirimler-title">
     <div class="p-6 sm:p-8">
-        <h2 id="bildirimler-title" class="text-lg font-bold">Bildirimler</h2>
-        <p class="mt-1 text-sm text-fg-muted">Zilde hangi olaylar için bildirim görmek istediğinizi seçin.</p>
+        <h2 id="bildirimler-title" class="text-lg font-bold">{{ $t('Bildirimler') }}</h2>
+        <p class="mt-1 text-sm text-fg-muted">{{ $t('Zilde hangi olaylar için bildirim görmek istediğinizi seçin.') }}</p>
 
         <div class="mt-6 divide-y divide-line">
             <div v-for="option in options" :key="option.key"

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     @include('partials.icons')
-    <title>{{ $video ? $video->title.' - '.config('app.name') : 'Video kullanılamıyor' }}</title>
+    <title>{{ $video ? $video->title.' - '.config('app.name') : __('Video kullanılamıyor') }}</title>
     @vite(['resources/css/app.css', 'resources/js/embed.js'])
 </head>
 <body class="h-full overflow-hidden bg-black text-white">
@@ -31,8 +31,8 @@
     </div>
 @else
     <div class="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
-        <p class="text-lg font-semibold">Video kullanılamıyor</p>
-        <p class="text-sm text-white/70">Bu video kaldırılmış ya da gizlenmiş olabilir.</p>
+        <p class="text-lg font-semibold">{{ __('Video kullanılamıyor') }}</p>
+        <p class="text-sm text-white/70">{{ __('Bu video kaldırılmış ya da gizlenmiş olabilir.') }}</p>
         <a href="{{ route('home') }}" target="_blank" rel="noopener" class="mt-2 text-sm font-medium underline">
             {{ config('app.name') }} sitesine git
         </a>

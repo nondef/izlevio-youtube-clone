@@ -12,11 +12,10 @@
     import TagInput from "@Components/Studio/TagInput.vue";
     import Button from "@Components/ui/Button.vue";
     import ConfirmDialog from "@Components/ui/ConfirmDialog.vue";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
+    import {formatCompactNumber, formatDuration} from "@Utils/format.js";
     import {useToast} from "@Composables/useToast.js";
     import {useTranscodeStatus} from "@Composables/useTranscodeStatus.js";
-    import {isTranscodeFinal} from "@Composables/transcode.js";
+    import {t} from "@Utils/i18n.js";
 
     const props = defineProps({
         video: Object,
@@ -51,7 +50,7 @@
                 form.defaults({...form.data(), thumbnail: null})
                 form.reset('thumbnail')
                 picker.value?.reset()
-                toast.success('Değişiklikler kaydedildi')
+                toast.success(t('Değişiklikler kaydedildi'))
             },
         })
 
@@ -64,71 +63,60 @@
     const {copy} = useClipboard({legacy: true})
     const copyLink = async () => {
         await copy(watchUrl)
-        toast.success('Bağlantı kopyalandı')
+        toast.success(t('Bağlantı kopyalandı'))
     }
 
     // Video hâlâ işleniyorsa durumu canlı takip et
-    const transcode = ref({
-        transcode_status: props.video.transcode_status,
-        transcode_error: props.video.transcode_error,
-        processing_percentage: props.video.processing_percentage,
-    })
-    const {watch: watchTranscoding, retry, retrying} = useTranscodeStatus({
-        onUpdate: data => transcode.value = data,
-    })
-    const follow = () => watchTranscoding(() => isTranscodeFinal(transcode.value.transcode_status) ? [] : [props.video.id])
-    const retryTranscode = async () => {
-        await retry(props.video.id)
-        follow()
-    }
-    follow()
+    const {statusOf, retry, retrying} = useTranscodeStatus(() => [props.video])
+    const transcode = computed(() => statusOf(props.video))
+    const retryTranscode = () => retry(props.video.id)
 
     const confirmDelete = ref(false)
     const deleting = ref(false)
     const destroy = () => router.delete(route('channel-dashboard.videos.destroy', {channel: props.channel.id}), {
         data: {ids: [props.video.id], to_index: true},
         onStart: () => deleting.value = true,
-        onSuccess: () => toast.success('Video silindi'),
+        onSuccess: () => toast.success(t('Video silindi')),
         onFinish: () => deleting.value = false,
     })
 </script>
 
 <template>
-<ChannelDashboard head-title="Video ayrıntıları" title="Video ayrıntıları">
+<ChannelDashboard :head-title="$t('Video ayrıntıları')" :title="$t('Video ayrıntıları')">
     <template #actions>
         <Button variant="outline" :href="route('channel-dashboard.videos.analytics', {video: video.id})">
             <BarChart3 class="size-4"/> Analiz
         </Button>
-        <Button variant="ghost" :disabled="!form.isDirty || form.processing" @click="discard">Değişiklikleri geri al</Button>
-        <Button :disabled="!form.isDirty" :loading="form.processing" @click="save">Kaydet</Button>
+        <Button variant="ghost" :disabled="!form.isDirty || form.processing" @click="discard">{{ $t('Değişiklikleri geri al') }}</Button>
+        <Button :disabled="!form.isDirty" :loading="form.processing" @click="save">{{ $t('Kaydet') }}</Button>
     </template>
 
     <Link :href="route('channel-dashboard.videos.index', {channel: channel.id})"
           class="-mt-4 mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted hover:text-fg">
-        <ArrowLeft class="size-4"/> Kanal içeriği
+        <ArrowLeft class="size-4"/> {{ $t('Kanal içeriği') }}
     </Link>
 
     <form class="stagger grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]" @submit.prevent="save">
         <div class="space-y-6">
             <section class="space-y-5 rounded-2xl border border-line bg-surface shadow-card p-5 sm:p-6">
-                <h2 class="font-semibold">Ayrıntılar</h2>
-                <Field v-model="form.title" label="Başlık" :maxlength="100" required :error="form.errors.title"
-                       placeholder="Videonuzu anlatan bir başlık" hint="İyi bir başlık izleyicilerin videonuzu bulmasını kolaylaştırır."/>
-                <Field v-model="form.description" label="Açıklama" multiline :rows="8" :maxlength="5000"
-                       :error="form.errors.description" placeholder="İzleyicilere videonuzdan bahsedin"/>
+                <h2 class="font-semibold">{{ $t('Ayrıntılar') }}</h2>
+                <Field v-model="form.title" :label="$t('Başlık')" :maxlength="100" required :error="form.errors.title"
+                       :placeholder="$t('Videonuzu anlatan bir başlık')" :hint="$t('İyi bir başlık izleyicilerin videonuzu bulmasını kolaylaştırır.')"/>
+                <Field v-model="form.description" :label="$t('Açıklama')" multiline :rows="8" :maxlength="5000"
+                       :error="form.errors.description" :placeholder="$t('İzleyicilere videonuzdan bahsedin')"/>
             </section>
 
             <section class="space-y-5 rounded-2xl border border-line bg-surface shadow-card p-5 sm:p-6">
                 <div>
-                    <h2 class="font-semibold">Kategori ve etiketler</h2>
-                    <p class="mt-1 text-sm text-fg-muted">İzleyicilerin videonuzu ana sayfadaki çiplerden ve etiket bağlantılarından bulmasını sağlar.</p>
+                    <h2 class="font-semibold">{{ $t('Kategori ve etiketler') }}</h2>
+                    <p class="mt-1 text-sm text-fg-muted">{{ $t('İzleyicilerin videonuzu ana sayfadaki çiplerden ve etiket bağlantılarından bulmasını sağlar.') }}</p>
                 </div>
 
                 <div>
-                    <label for="video-category" class="mb-1.5 block text-sm font-medium">Kategori</label>
+                    <label for="video-category" class="mb-1.5 block text-sm font-medium">{{ $t('Kategori') }}</label>
                     <select id="video-category" v-model="form.category" :aria-invalid="!!form.errors.category || undefined"
                             class="block h-11 w-full rounded-xl border border-line bg-canvas px-3.5 text-sm text-fg transition-[border-color,box-shadow] focus:border-accent focus:ring-3 focus:ring-accent/15 aria-invalid:border-red-500">
-                        <option value="">Kategori yok</option>
+                        <option value="">{{ $t('Kategori yok') }}</option>
                         <option v-for="category in categories" :key="category.value" :value="category.value">
                             {{ category.label }}
                         </option>
@@ -136,32 +124,32 @@
                     <p v-if="form.errors.category" class="mt-1.5 text-sm text-red-600 dark:text-red-400">{{ form.errors.category }}</p>
                 </div>
 
-                <TagInput v-model="form.tags" label="Etiketler" :error="tagsError"
-                          hint="Enter ya da virgülle ayırın. Etiketler izleme sayfasında #etiket olarak görünür."/>
+                <TagInput v-model="form.tags" :label="$t('Etiketler')" :error="tagsError"
+                          :hint="$t('Enter ya da virgülle ayırın. Etiketler izleme sayfasında #etiket olarak görünür.')"/>
             </section>
 
             <section class="rounded-2xl border border-line bg-surface shadow-card p-5 sm:p-6">
-                <h2 class="font-semibold">Küçük resim</h2>
-                <p class="mt-1 text-sm text-fg-muted">Videonuzun içeriğini gösteren dikkat çekici bir resim seçin. 16:9 önerilir, en fazla 2 MB.</p>
+                <h2 class="font-semibold">{{ $t('Küçük resim') }}</h2>
+                <p class="mt-1 text-sm text-fg-muted">{{ $t('Videonuzun içeriğini gösteren dikkat çekici bir resim seçin. 16:9 önerilir, en fazla 2 MB.') }}</p>
                 <ImagePicker ref="picker" v-model="form.thumbnail" :current="video.video_thumbnail"
                              :error="form.errors.thumbnail" class="mt-4 max-w-md"/>
             </section>
 
             <section class="rounded-2xl border border-line bg-surface shadow-card p-5 sm:p-6">
-                <h2 class="font-semibold">Görünürlük</h2>
-                <p class="mt-1 mb-4 text-sm text-fg-muted">Videonuzu kimlerin görebileceğini seçin.</p>
+                <h2 class="font-semibold">{{ $t('Görünürlük') }}</h2>
+                <p class="mt-1 mb-4 text-sm text-fg-muted">{{ $t('Videonuzu kimlerin görebileceğini seçin.') }}</p>
                 <p v-if="video.blocked_at" class="mb-4 rounded-xl bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-400">
-                    Bu video topluluk kuralları nedeniyle yönetim tarafından kaldırıldı. İzleyiciler göremez ve yeniden yayınlanamaz.
+                    {{ $t('Bu video topluluk kuralları nedeniyle yönetim tarafından kaldırıldı. İzleyiciler göremez ve yeniden yayınlanamaz.') }}
                 </p>
                 <VisibilityPicker v-model="form.is_published"/>
             </section>
 
             <section class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-red-500/30 bg-red-500/5 p-5 sm:p-6">
                 <div>
-                    <h2 class="font-semibold">Videoyu sil</h2>
-                    <p class="mt-1 text-sm text-fg-muted">Video; yorumları ve beğenileriyle birlikte kalıcı olarak silinir.</p>
+                    <h2 class="font-semibold">{{ $t('Videoyu sil') }}</h2>
+                    <p class="mt-1 text-sm text-fg-muted">{{ $t('Video; yorumları ve beğenileriyle birlikte kalıcı olarak silinir.') }}</p>
                 </div>
-                <Button variant="danger" @click="confirmDelete = true"><Trash2 class="size-4"/> Sil</Button>
+                <Button variant="danger" @click="confirmDelete = true"><Trash2 class="size-4"/> {{ $t('Sil') }}</Button>
             </section>
         </div>
 
@@ -171,21 +159,21 @@
                 <VideoThumbnail :src="transcode.video_thumbnail ?? video.video_thumbnail" :status="transcode.transcode_status"
                                 icon-class="size-8" class="aspect-video">
                     <span v-if="transcode.duration ?? video.duration" class="absolute right-2 bottom-2 rounded-md bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-                        {{ useFormattedDuration(transcode.duration ?? video.duration) }}
+                        {{ formatDuration(transcode.duration ?? video.duration) }}
                     </span>
                 </VideoThumbnail>
                 <div class="space-y-4 p-4">
                     <div>
-                        <p class="text-xs text-fg-muted">Video bağlantısı</p>
+                        <p class="text-xs text-fg-muted">{{ $t('Video bağlantısı') }}</p>
                         <div class="mt-1 flex items-center gap-2">
                             <a :href="watchUrl" target="_blank" rel="noopener" class="min-w-0 truncate text-sm font-medium text-accent hover:underline">
                                 {{ watchUrl.replace(/^https?:\/\//, '') }}
                             </a>
-                            <Button variant="ghost" size="icon-sm" aria-label="Bağlantıyı kopyala" @click="copyLink"><Copy class="size-4"/></Button>
+                            <Button variant="ghost" size="icon-sm" :aria-label="$t('Bağlantıyı kopyala')" @click="copyLink"><Copy class="size-4"/></Button>
                         </div>
                     </div>
                     <div>
-                        <p class="text-xs text-fg-muted">Görünürlük</p>
+                        <p class="text-xs text-fg-muted">{{ $t('Görünürlük') }}</p>
                         <VisibilityBadge class="mt-1" :video="{...video, ...transcode, is_published: form.is_published}"/>
                         <div v-if="transcode.transcode_status === 'failed'" class="mt-2 rounded-xl bg-red-500/10 p-3 text-xs">
                             <p class="text-fg-muted">{{ transcode.transcode_error }}</p>
@@ -196,20 +184,20 @@
                     </div>
                     <dl class="grid grid-cols-3 gap-2 border-t border-line pt-4 text-center">
                         <div>
-                            <dt class="flex items-center justify-center gap-1 text-xs text-fg-muted"><Eye class="size-3.5"/> İzlenme</dt>
-                            <dd class="mt-1 font-semibold tabular-nums">{{ useCompactNumber(video.view_count) }}</dd>
+                            <dt class="flex items-center justify-center gap-1 text-xs text-fg-muted"><Eye class="size-3.5"/> {{ $t('İzlenme') }}</dt>
+                            <dd class="mt-1 font-semibold tabular-nums">{{ formatCompactNumber(video.view_count) }}</dd>
                         </div>
                         <div>
-                            <dt class="flex items-center justify-center gap-1 text-xs text-fg-muted"><ThumbsUp class="size-3.5"/> Beğeni</dt>
-                            <dd class="mt-1 font-semibold tabular-nums">{{ useCompactNumber(video.up_votes_count) }}</dd>
+                            <dt class="flex items-center justify-center gap-1 text-xs text-fg-muted"><ThumbsUp class="size-3.5"/> {{ $t('Beğeni') }}</dt>
+                            <dd class="mt-1 font-semibold tabular-nums">{{ formatCompactNumber(video.up_votes_count) }}</dd>
                         </div>
                         <div>
-                            <dt class="flex items-center justify-center gap-1 text-xs text-fg-muted"><MessageSquare class="size-3.5"/> Yorum</dt>
-                            <dd class="mt-1 font-semibold tabular-nums">{{ useCompactNumber(video.comments_count) }}</dd>
+                            <dt class="flex items-center justify-center gap-1 text-xs text-fg-muted"><MessageSquare class="size-3.5"/> {{ $t('Yorum') }}</dt>
+                            <dd class="mt-1 font-semibold tabular-nums">{{ formatCompactNumber(video.comments_count) }}</dd>
                         </div>
                     </dl>
                     <Button variant="outline" class="w-full" :href="watchUrl">
-                        <ExternalLink class="size-4"/> İzleme sayfasını aç
+                        <ExternalLink class="size-4"/> {{ $t('İzleme sayfasını aç') }}
                     </Button>
                 </div>
             </div>
@@ -217,7 +205,7 @@
     </form>
 
     <ConfirmDialog v-model:open="confirmDelete" :loading="deleting" @confirm="destroy"
-                   title="Video silinsin mi?"
-                   :description="`“${video.title}” kalıcı olarak silinecek. Bu işlem geri alınamaz.`"/>
+                   :title="$t('Video silinsin mi?')"
+                   :description="$t('“:title” kalıcı olarak silinecek. Bu işlem geri alınamaz.', {title: video.title})"/>
 </ChannelDashboard>
 </template>

@@ -11,11 +11,11 @@
     import ReportDialog from "@Components/ReportDialog.vue";
     import ShareDialog from "./ShareDialog.vue";
     import {playerTime, seekTo} from "@Composables/usePlayerControl.js";
-    import {chapterAt, parseChapters} from "@Composables/useChapters.js";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
+    import {chapterAt, parseChapters} from "@Utils/chapters.js";
+    import {formatDuration, formatCompactNumber} from "@Utils/format.js";
     import {useSubscription} from "@Composables/useSubscription.js";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
     import {useAuthPrompt} from "@Composables/useAuthPrompt.js";
+    import {intlLocale} from "@Utils/i18n.js";
 
     const props = defineProps({
         video: {
@@ -67,8 +67,8 @@
     const chapters = computed(() => parseChapters(props.video.description, props.video.duration))
     const currentChapter = computed(() => chapterAt(chapters.value, playerTime.value))
 
-    const exactViews = computed(() => new Intl.NumberFormat('tr').format(props.video.view_count ?? 0))
-    const exactDate = computed(() => new Intl.DateTimeFormat('tr', {dateStyle: 'long'}).format(new Date(props.video.created_at)))
+    const exactViews = computed(() => new Intl.NumberFormat(intlLocale).format(props.video.view_count ?? 0))
+    const exactDate = computed(() => new Intl.DateTimeFormat(intlLocale, {dateStyle: 'long'}).format(new Date(props.video.created_at)))
 </script>
 
 <template>
@@ -84,16 +84,16 @@
             </Link>
             <div class="min-w-0 max-sm:flex-1">
                 <Link :href="channelUrl" class="block truncate font-semibold hover:text-fg-muted">{{ channel.name }}</Link>
-                <p class="text-xs text-fg-muted">{{ useCompactNumber(count) }} abone</p>
+                <p class="text-xs text-fg-muted">{{ $tc(':count abone', count, {count: formatCompactNumber(count)}) }}</p>
             </div>
             <Button v-if="!owner" class="sm:ml-2" :variant="subscribed ? 'secondary' : 'primary'"
                     :disabled="processing" :aria-pressed="subscribed" @click="toggleSubscription">
                 <BellRing v-if="subscribed" class="size-4" :class="ring && 'animate-bell'" @animationend="ring = false"/>
-                {{ subscribed ? 'Abone olundu' : 'Abone ol' }}
+                {{ subscribed ? $t('Abone olundu') : $t('Abone ol') }}
             </Button>
             <Button v-else variant="secondary" class="sm:ml-2"
                     :href="route('channel-dashboard.videos.edit', {video: video.id})">
-                Videoyu düzenle
+                {{ $t('Videoyu düzenle') }}
             </Button>
         </div>
 
@@ -103,19 +103,19 @@
             <Button variant="secondary" aria-haspopup="dialog" @click="openSaveDialog">
                 <BookmarkCheck v-if="saved" class="size-4" :class="savedPop && 'animate-pop'" @animationend="savedPop = false"/>
                 <Bookmark v-else class="size-4"/>
-                {{ saved ? 'Kaydedildi' : 'Kaydet' }}
+                {{ saved ? $t('Kaydedildi') : $t('Kaydet') }}
             </Button>
             <DownloadButton :video="video"/>
             <Button variant="secondary" aria-haspopup="dialog" @click="shareOpen = true">
                 <Share2 class="size-4"/>
-                Paylaş
+                {{ $t('Paylaş') }}
             </Button>
-            <Button v-if="!owner" variant="ghost" size="icon" aria-label="Şikayet et" title="Şikayet et"
+            <Button v-if="!owner" variant="ghost" size="icon" :aria-label="$t('Şikayet et')" :title="$t('Şikayet et')"
                     aria-haspopup="dialog" @click="openReport">
                 <Flag class="size-5"/>
             </Button>
-            <Button variant="ghost" size="icon" class="max-sm:hidden" aria-label="Klavye kısayolları (?)"
-                    title="Klavye kısayolları (?)" @click="emit('show-shortcuts')">
+            <Button variant="ghost" size="icon" class="max-sm:hidden" :aria-label="$t('Klavye kısayolları (?)')"
+                    :title="$t('Klavye kısayolları (?)')" @click="emit('show-shortcuts')">
                 <Keyboard class="size-5"/>
             </Button>
         </div>
@@ -126,8 +126,8 @@
          class="mt-4 rounded-2xl bg-muted p-3 text-sm transition-colors sm:p-4"
          @click="!expanded && hasLongDescription && (expanded = true)">
         <p class="font-semibold">
-            <span :title="`${exactViews} görüntülenme`">
-                {{ expanded ? exactViews : useCompactNumber(video.view_count) }} görüntülenme
+            <span :title="$tc(':count görüntülenme', video.view_count, {count: exactViews})">
+                {{ $tc(':count görüntülenme', video.view_count, {count: expanded ? exactViews : formatCompactNumber(video.view_count)}) }}
             </span>
             <span class="ml-2" :title="exactDate">{{ expanded ? exactDate : video.video_created_at }}</span>
         </p>
@@ -149,11 +149,11 @@
                 <RichText :text="video.description" :duration="video.duration"/>
             </p>
         </div>
-        <p v-else class="mt-1 text-fg-muted italic">Açıklama eklenmemiş.</p>
+        <p v-else class="mt-1 text-fg-muted italic">{{ $t('Açıklama eklenmemiş.') }}</p>
 
         <button v-if="hasLongDescription" type="button" class="mt-2 font-semibold"
                 @click.stop="expanded = !expanded">
-            {{ expanded ? 'Daha az göster' : '...daha fazla' }}
+            {{ expanded ? $t('Daha az göster') : $t('...daha fazla') }}
         </button>
     </div>
 
@@ -163,14 +163,14 @@
 
     <!-- Bölümler -->
     <section v-if="chapters.length" id="chapters" class="mt-4 scroll-mt-24" aria-labelledby="chapters-title">
-        <h2 id="chapters-title" class="mb-2 text-sm font-semibold">Bölümler</h2>
+        <h2 id="chapters-title" class="mb-2 text-sm font-semibold">{{ $t('Bölümler') }}</h2>
         <ol class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] sm:mx-0 sm:px-0">
             <li v-for="(chapter, index) in chapters" :key="chapter.start" class="shrink-0">
                 <button type="button" :aria-current="chapter === currentChapter ? 'true' : undefined"
                         class="flex w-44 flex-col items-start gap-1 rounded-xl border px-3 py-2 text-left transition-colors"
                         :class="chapter === currentChapter ? 'border-accent bg-accent-soft' : 'border-line hover:bg-muted'"
                         @click="seekTo(chapter.start)">
-                    <span class="text-xs font-semibold text-accent tabular-nums">{{ useFormattedDuration(chapter.start) }}</span>
+                    <span class="text-xs font-semibold text-accent tabular-nums">{{ formatDuration(chapter.start) }}</span>
                     <span class="line-clamp-2 text-sm leading-snug font-medium">{{ index + 1 }}. {{ chapter.title }}</span>
                 </button>
             </li>

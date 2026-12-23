@@ -28,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
             // Parola değişince ya da "diğer oturumları kapat" kullanılınca diğer cihazlardaki
             // oturumlar kapanır; oturumlar nerede tutulursa tutulsun (Redis, veritabanı) çalışır
             AuthenticateSession::class,
+            // Oturumdan sonra (hesabın dili), Inertia'dan önce (paylaşılan "locale")
+            \App\Http\Middleware\SetLocale::class,
             HandleInertiaRequests::class,
             // Inertia'dan sonra: yönlendirmesi PUT/PATCH/DELETE isteklerinde 303'e çevrilir
             LogoutBannedUsers::class,
@@ -35,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
             // Clickjacking'e karşı (embed sayfası kendi kuralını koyar)
             \App\Http\Middleware\DenyFraming::class,
         ]);
+
+        // Dil çerezi gizli değil; şifresiz tutulur ki ara katmanlar çalışmadan oluşan hata sayfaları da okuyabilsin
+        $middleware->encryptCookies(except: [\App\Http\Middleware\SetLocale::COOKIE]);
 
         $middleware->redirectUsersTo('/');
     })
@@ -52,18 +57,27 @@ return Application::configure(basePath: dirname(__DIR__))
                 return $response;
             }
 
+            // SetLocale'den önce oluşan hatalar (rota yok: 404; güvenlik anahtarı: 419) için dil burada seçilir.
+            // Hesap yalnızca oturum başladıysa okunur; yoksa çerez ya da tarayıcının dili.
+            if (! $request->attributes->has(\App\Http\Middleware\SetLocale::COOKIE)) {
+                app()->setLocale(\App\Http\Middleware\SetLocale::resolve(
+                    $request,
+                    withUser: $request->hasSession() && $request->session()->isStarted(),
+                ));
+            }
+
             // Uygulama içindeki form gönderiminde süresi dolan oturum: sayfa kaybolmasın,
             // bildirimle aynı sayfaya dönülür (yeni güvenlik anahtarıyla)
             if ($status === 419 && $request->header('X-Inertia')) {
-                return back()->with('error', 'Oturumun süresi dolduğu için işlem yapılamadı. Lütfen tekrar deneyin.');
+                return back()->with('error', __('Oturumun süresi dolduğu için işlem yapılamadı. Lütfen tekrar deneyin.'));
             }
 
             if ($status === 429 && $request->header('X-Inertia') && ! $request->isMethod('GET')) {
                 $seconds = $response->headers->get('Retry-After');
 
                 return back()->with('error', is_numeric($seconds)
-                    ? "Çok fazla deneme yaptınız. {$seconds} saniye sonra tekrar deneyin."
-                    : 'Çok fazla deneme yaptınız. Biraz sonra tekrar deneyin.');
+                    ? trans_choice('Çok fazla deneme yaptınız. :count saniye sonra tekrar deneyin.', (int) $seconds)
+                    : __('Çok fazla deneme yaptınız. Biraz sonra tekrar deneyin.'));
             }
 
             try {

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use App\Models\Video;
 use Illuminate\Contracts\Pagination\Paginator;
 
@@ -18,13 +19,13 @@ final class CommentFeed
 
     private const PER_PAGE = 10;
 
-    public static function for(Video $video, string $sort): Paginator
+    public static function for(Video $video, string $sort, ?User $viewer): Paginator
     {
         return $video->comments()
             ->reorder()
             ->with(['user:id', 'user.channel'])
             ->withCount('replies')
-            ->withVoteSummary()
+            ->withVoteSummary($viewer)
             ->orderByRaw('pinned_at is null')
             ->when($sort === 'top', fn ($query) => $query->orderByRaw('(up_votes_count - down_votes_count + replies_count) desc'))
             ->orderByDesc('created_at')

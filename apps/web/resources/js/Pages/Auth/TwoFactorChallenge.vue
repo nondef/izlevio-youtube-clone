@@ -37,15 +37,15 @@
 </script>
 
 <template>
-<AuthLayout head-title="İki adımlı doğrulama" title="Kimliğinizi doğrulayın"
+<AuthLayout :head-title="$t('İki adımlı doğrulama')" :title="$t('Kimliğinizi doğrulayın')"
             :description="recovery
-                ? 'Hesabınızı korumak için kaydettiğiniz kurtarma kodlarından birini girin.'
-                : 'Doğrulama uygulamanızdaki 6 haneli kodu girin.'">
+                ? $t('Hesabınızı korumak için kaydettiğiniz kurtarma kodlarından birini girin.')
+                : $t('Doğrulama uygulamanızdaki 6 haneli kodu girin.')">
     <form class="space-y-5" @submit.prevent="submit">
         <!-- Kod ile kurtarma kodu alanı birbirine yumuşakça dönüşür -->
         <Transition name="reveal" mode="out-in">
         <div v-if="!recovery">
-            <label for="two-factor-code" class="mb-1.5 block text-sm font-medium">Doğrulama kodu</label>
+            <label for="two-factor-code" class="mb-1.5 block text-sm font-medium">{{ $t('Doğrulama kodu') }}</label>
             <input id="two-factor-code" ref="codeInput" v-model="form.code" autofocus
                    inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"
                    :aria-invalid="!!form.errors.code || undefined"
@@ -61,13 +61,13 @@
             </Transition>
         </div>
 
-        <Field v-else v-model="form.recovery_code" label="Kurtarma kodu" autocomplete="one-time-code" autofocus
+        <Field v-else v-model="form.recovery_code" :label="$t('Kurtarma kodu')" autocomplete="one-time-code" autofocus
                placeholder="xxxxxxxxxx-xxxxxxxxxx" spellcheck="false" :error="form.errors.recovery_code"/>
         </Transition>
 
         <Button type="submit" size="lg" class="w-full" :loading="form.processing"
                 :disabled="recovery ? !form.recovery_code : form.code.length !== 6">
-            Doğrula
+            {{ $t('Doğrula') }}
         </Button>
     </form>
 
@@ -78,12 +78,12 @@
             <KeyRound v-else class="size-4"/>
         </Transition>
         <Transition name="count" mode="out-in">
-            <span :key="recovery">{{ recovery ? 'Doğrulama uygulamasını kullan' : 'Bunun yerine kurtarma kodu kullan' }}</span>
+            <span :key="recovery">{{ recovery ? $t('Doğrulama uygulamasını kullan') : $t('Bunun yerine kurtarma kodu kullan') }}</span>
         </Transition>
     </button>
 
     <template #footer>
-        <Link :href="route('login')" class="font-semibold text-fg hover:underline">Giriş sayfasına dön</Link>
+        <Link :href="route('login')" class="font-semibold text-fg hover:underline">{{ $t('Giriş sayfasına dön') }}</Link>
     </template>
 </AuthLayout>
 </template>

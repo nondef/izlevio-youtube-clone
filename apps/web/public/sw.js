@@ -2,7 +2,7 @@
  * Çevrimdışı indirmeler için Service Worker.
  *
  * - "offline-videos": indirilen videoların HLS listeleri, parçaları ve küçük resimleri.
- *   Bu önbelleği sayfa doldurur (resources/js/Composables/useOfflineDownloads.js);
+ *   Bu önbelleği sayfa doldurur (resources/js/Composables/useOfflineDownloads.js, Services/offlineDownloads.js);
  *   burada yalnızca okunur. İstek önbellekte varsa ağa hiç gidilmez.
  * - "app-shell": İndirilenler sayfasının HTML'i ve derlenmiş dosyaları; internet
  *   yokken /feed/downloads açılabilsin diye. Bunu da sayfa doldurur.

@@ -61,7 +61,7 @@ final class PlaybackQueue
         $query = $user->watchLater()->whereHas('video', fn ($query) => $query->published());
 
         return [
-            ['title' => 'Daha sonra izle', 'owner' => self::ownerName($user), 'total' => (clone $query)->count(), 'href' => route('playlist.watchLater.index')],
+            ['title' => __('Daha sonra izle'), 'owner' => self::ownerName($user), 'total' => (clone $query)->count(), 'href' => route('playlist.watchLater.index')],
             $query->with('video.channel')->orderBy('created_at', $direction)->orderBy('id', $direction),
             fn ($item) => $item->video,
         ];
@@ -72,7 +72,7 @@ final class PlaybackQueue
         $direction = $sort === 'oldest' ? 'asc' : 'desc';
 
         return [
-            ['title' => 'Beğendiğim videolar', 'owner' => self::ownerName($user), 'total' => $user->videoLikes()->count(), 'href' => route('playlist.videos.like.index')],
+            ['title' => __('Beğendiğim videolar'), 'owner' => self::ownerName($user), 'total' => $user->videoLikes()->count(), 'href' => route('playlist.videos.like.index')],
             $user->videoLikes()->with('voteable.channel')->orderBy('updated_at', $direction)->orderBy('id', $direction),
             fn ($vote) => $vote->voteable,
         ];

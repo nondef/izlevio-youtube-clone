@@ -7,9 +7,8 @@
     import VideoCardMenu from "./VideoCardMenu.vue";
     import VideoPreview from "./VideoPreview.vue";
     import WatchProgressBar from "./WatchProgressBar.vue";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
-    import {markHero} from "@Composables/useViewTransition.js";
+    import {formatDuration, formatViews} from "@Utils/format.js";
+    import {markHero} from "@Utils/viewTransition.js";
 
     // Arama sonucu: geniş ekranda yatay satır, dar ekranda kart; aranan kelimeler vurgulu
     const props = defineProps({
@@ -52,7 +51,7 @@
              class="aspect-video w-full object-cover transition duration-300 group-hover:scale-[1.03]">
         <span v-if="video.duration"
               class="absolute right-2 bottom-2 rounded-md bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-            {{ useFormattedDuration(video.duration) }}
+            {{ formatDuration(video.duration) }}
         </span>
         <WatchProgressBar :progress="video.watch_progress"/>
         <VideoPreview v-if="previewing" :src="video.video_url" :duration="video.duration"/>
@@ -64,7 +63,7 @@
                 <Link :href="videoUrl" class="hover:text-fg-muted" @click.capture="markHero"><Highlight :text="video.title" :query="query"/></Link>
             </h3>
             <p class="mt-1 text-xs text-fg-muted">
-                {{ useCompactNumber(video.view_count) }} görüntülenme
+                {{ formatViews(video.view_count) }}
                 <span aria-hidden="true">·</span>
                 {{ video.video_created_at }}
             </p>

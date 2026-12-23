@@ -8,7 +8,8 @@
     import RetentionChart from "@Components/Studio/RetentionChart.vue";
     import PeriodSelect from "@Components/Studio/PeriodSelect.vue";
     import Button from "@Components/ui/Button.vue";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
+    import {formatDuration} from "@Utils/format.js";
+    import {intlLocale, t, tc} from "@Utils/i18n.js";
 
     const props = defineProps({
         video: Object,
@@ -22,8 +23,8 @@
         retention: Object,
     })
 
-    const number = new Intl.NumberFormat('tr')
-    const periodLabel = computed(() => props.periodDays === 365 ? 'son 1 yılda' : `son ${props.periodDays} günde`)
+    const number = new Intl.NumberFormat(intlLocale)
+    const periodLabel = computed(() => props.periodDays === 365 ? t('son 1 yılda') : tc('son :count günde', props.periodDays))
 
     const changePeriod = period => router.get(
         route('channel-dashboard.videos.analytics', {video: props.video.id}),
@@ -37,14 +38,14 @@
 </script>
 
 <template>
-<ChannelDashboard head-title="Video analizi" title="Video analizi">
+<ChannelDashboard :head-title="$t('Video analizi')" :title="$t('Video analizi')">
     <template #actions>
         <Button variant="outline" :href="route('channel-dashboard.videos.edit', {video: video.id})">
-            <Pencil class="size-4"/> Düzenle
+            <Pencil class="size-4"/> {{ $t('Düzenle') }}
         </Button>
         <a :href="route('view', {v: video.id})" target="_blank" rel="noopener"
            class="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium hover:bg-muted">
-            <ExternalLink class="size-4"/> Sitede aç
+            <ExternalLink class="size-4"/> {{ $t('Sitede aç') }}
         </a>
     </template>
 
@@ -54,20 +55,20 @@
         <div class="min-w-0">
             <p class="line-clamp-2 font-semibold">{{ video.title }}</p>
             <p class="mt-1 text-sm text-fg-muted">
-                {{ video.video_created_at }} yayınlandı<template v-if="video.duration"> · {{ useFormattedDuration(video.duration) }}</template>
+                {{ $t(':time yayınlandı', {time: video.video_created_at}) }}<template v-if="video.duration"> · {{ formatDuration(video.duration) }}</template>
             </p>
         </div>
     </div>
 
     <!-- Metrikler -->
     <div class="stagger mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Görüntülenme" :value="number.format(stats.views)" :icon="Eye"
+        <StatCard :label="$t('Görüntülenme')" :value="number.format(stats.views)" :icon="Eye"
                   :hint="`+${number.format(stats.views_period)} ${periodLabel}`" :change="stats.views_change"/>
-        <StatCard label="Beğeni oranı" :value="likeRatio === null ? '—' : `%${likeRatio}`" :icon="ThumbsUp"
-                  :hint="`${number.format(stats.likes)} beğeni · ${number.format(stats.dislikes)} beğenmeme`"/>
-        <StatCard label="Ortalama izlenme" :value="retention ? `%${retention.average}` : '—'" :icon="Clock3"
-                  :hint="retention ? `${number.format(retention.viewers)} izleyicinin konumundan` : 'Henüz yeterli veri yok'"/>
-        <StatCard label="Yorumlar" :value="number.format(stats.comments)" :icon="MessageSquare"
+        <StatCard :label="$t('Beğeni oranı')" :value="likeRatio === null ? '—' : `%${likeRatio}`" :icon="ThumbsUp"
+                  :hint="$t(':likes beğeni · :dislikes beğenmeme', {likes: number.format(stats.likes), dislikes: number.format(stats.dislikes)})"/>
+        <StatCard :label="$t('Ortalama izlenme')" :value="retention ? `%${retention.average}` : '—'" :icon="Clock3"
+                  :hint="retention ? $tc(':count izleyicinin konumundan', retention.viewers, {count: number.format(retention.viewers)}) : $t('Henüz yeterli veri yok')"/>
+        <StatCard :label="$t('Yorumlar')" :value="number.format(stats.comments)" :icon="MessageSquare"
                   :hint="`+${number.format(stats.comments_period)} ${periodLabel}`"/>
     </div>
 
@@ -75,10 +76,10 @@
     <section class="mt-6 rounded-2xl border border-line bg-surface shadow-card p-5 sm:p-6" aria-labelledby="video-views-title">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <h2 id="video-views-title" class="font-semibold">Görüntülenmeler</h2>
+                <h2 id="video-views-title" class="font-semibold">{{ $t('Görüntülenmeler') }}</h2>
                 <p class="text-sm text-fg-muted">
                     <span class="font-semibold text-fg tabular-nums">{{ number.format(stats.views_period) }}</span>
-                    görüntülenme {{ periodLabel }}, günlük
+                    {{ $tc('görüntülenme :period, günlük', stats.views_period, {period: periodLabel}) }}
                 </p>
             </div>
             <PeriodSelect :model-value="periodDays" :periods="periods" @update:model-value="changePeriod"/>
@@ -91,31 +92,31 @@
     <div class="stagger mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <!-- İzleyici eğrisi -->
         <section class="rounded-2xl border border-line bg-surface shadow-card p-5 sm:p-6 lg:col-span-2" aria-labelledby="retention-title">
-            <h2 id="retention-title" class="font-semibold">İzleyiciler nerede bıraktı?</h2>
-            <p class="text-sm text-fg-muted">Videonun her noktasına ulaşan izleyici yüzdesi</p>
+            <h2 id="retention-title" class="font-semibold">{{ $t('İzleyiciler nerede bıraktı?') }}</h2>
+            <p class="text-sm text-fg-muted">{{ $t('Videonun her noktasına ulaşan izleyici yüzdesi') }}</p>
 
             <div v-if="retention" class="mt-6">
                 <RetentionChart :curve="retention.curve" :duration="video.duration"/>
                 <p class="mt-3 text-xs text-fg-subtle">
-                    Giriş yapmış ve izleme geçmişi açık {{ number.format(retention.viewers) }} izleyicinin en son kaldığı yere göre, yaklaşık.
+                    {{ $tc('Giriş yapmış ve izleme geçmişi açık :count izleyicinin en son kaldığı yere göre, yaklaşık.', retention.viewers, {count: number.format(retention.viewers)}) }}
                 </p>
             </div>
             <p v-else class="mt-6 rounded-xl bg-muted p-6 text-center text-sm text-fg-muted">
-                Henüz yeterli veri yok. İzleyiciler videoyu izledikçe eğri burada oluşur.
+                {{ $t('Henüz yeterli veri yok. İzleyiciler videoyu izledikçe eğri burada oluşur.') }}
             </p>
         </section>
 
         <!-- Kaydedilme -->
         <section class="rounded-2xl border border-line bg-surface shadow-card p-5 sm:p-6" aria-labelledby="saves-title">
-            <h2 id="saves-title" class="font-semibold">Kaydedilme</h2>
-            <p class="text-sm text-fg-muted">İzleyicilerin listelerine eklenmesi</p>
+            <h2 id="saves-title" class="font-semibold">{{ $t('Kaydedilme') }}</h2>
+            <p class="text-sm text-fg-muted">{{ $t('İzleyicilerin listelerine eklenmesi') }}</p>
             <dl class="mt-5 divide-y divide-line">
                 <div class="flex items-center justify-between gap-4 py-3">
-                    <dt class="flex items-center gap-2 text-sm"><Clock3 class="size-4 text-fg-subtle"/> Daha sonra izle</dt>
+                    <dt class="flex items-center gap-2 text-sm"><Clock3 class="size-4 text-fg-subtle"/> {{ $t('Daha sonra izle') }}</dt>
                     <dd class="text-lg font-semibold tabular-nums">{{ number.format(stats.watch_later) }}</dd>
                 </div>
                 <div class="flex items-center justify-between gap-4 py-3">
-                    <dt class="flex items-center gap-2 text-sm"><ListPlus class="size-4 text-fg-subtle"/> Oynatma listeleri</dt>
+                    <dt class="flex items-center gap-2 text-sm"><ListPlus class="size-4 text-fg-subtle"/> {{ $t('Oynatma listeleri') }}</dt>
                     <dd class="text-lg font-semibold tabular-nums">{{ number.format(stats.playlists) }}</dd>
                 </div>
             </dl>

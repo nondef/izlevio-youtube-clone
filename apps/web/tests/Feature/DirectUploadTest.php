@@ -57,6 +57,14 @@ class DirectUploadTest extends TestCase
         $this->assertSame('***** ******** videosu', Video::sole()->title);
     }
 
+    public function test_a_long_file_name_is_cut_to_the_title_limit(): void
+    {
+        $this->uploadVideo($this->owner(), str_repeat('ğ', 150).'.mp4')->assertCreated();
+
+        // videos.title en fazla 100 karakter (VideoUpdateRequest ile aynı)
+        $this->assertSame(str_repeat('ğ', 100), Video::sole()->title);
+    }
+
     public function test_upload_goes_straight_to_storage_and_resumes_from_the_parts_it_has(): void
     {
         $owner = $this->owner();

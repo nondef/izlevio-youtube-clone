@@ -1,5 +1,5 @@
 import {onBeforeUnmount, ref, watch} from "vue";
-import {prefersReducedMotion} from "./useViewTransition.js";
+import {prefersReducedMotion} from "../Utils/viewTransition.js";
 
 /**
  * Biçimlenmiş bir sayıyı ("1.234", "%62,5", "—") önceki değerinden yenisine sayarak

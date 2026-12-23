@@ -59,7 +59,7 @@
         <span :class="preview || current ? 'bg-black/55 text-white opacity-0 group-hover:opacity-100 group-focus-within:opacity-100' : 'text-fg-muted'"
               class="relative flex flex-col items-center gap-1.5 rounded-xl px-4 py-3 text-center text-xs font-medium transition">
             <ImagePlus class="size-5"/>
-            {{ preview || current ? 'Değiştir' : 'Resim seçin ya da sürükleyin' }}
+            {{ preview || current ? $t('Değiştir') : $t('Resim seçin ya da sürükleyin') }}
         </span>
         <input :id="id" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only"
                @change="event => accept(event.target.files[0])">

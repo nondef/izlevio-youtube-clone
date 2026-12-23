@@ -1,6 +1,6 @@
 import {nextTick} from "vue";
 import {useColorMode} from "@vueuse/core";
-import {prefersReducedMotion, supportsViewTransitions} from "./useViewTransition.js";
+import {prefersReducedMotion, supportsViewTransitions} from "../Utils/viewTransition.js";
 
 // app.blade.php içindeki ön-yükleme betiği de aynı 'theme' anahtarını ve
 // 'auto' | 'light' | 'dark' değerlerini okur; ikisi birlikte değişmeli.

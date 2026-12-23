@@ -52,7 +52,7 @@
           class="font-medium text-accent hover:underline" @click.stop>{{ part.text }}</Link>
     <button v-else-if="part.seconds !== undefined" type="button"
             class="font-medium text-accent hover:underline"
-            :aria-label="`Videoda ${part.text} anına git`"
+            :aria-label="$t('Videoda :time anına git', {time: part.text})"
             @click.stop="seekTo(part.seconds)">{{ part.text }}</button>
     <Link v-else-if="part.identifier" :href="route('channel.home', {identifier: part.identifier})"
           class="font-medium text-accent hover:underline" @click.stop>{{ part.text }}</Link>

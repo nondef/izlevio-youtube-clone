@@ -13,10 +13,10 @@
 </script>
 
 <template>
-<AuthLayout head-title="Parolayı onayla" title="Parolanızı onaylayın"
-            description="Bu güvenli bir alan. Devam etmeden önce parolanızı tekrar girin.">
+<AuthLayout :head-title="$t('Parolayı onayla')" :title="$t('Parolanızı onaylayın')"
+            :description="$t('Bu güvenli bir alan. Devam etmeden önce parolanızı tekrar girin.')">
     <form class="space-y-5" @submit.prevent="submit">
-        <PasswordField v-model="form.password" label="Parola" autocomplete="current-password" required autofocus
+        <PasswordField v-model="form.password" :label="$t('Parola')" autocomplete="current-password" required autofocus
                        :error="form.errors.password"/>
         <Button type="submit" size="lg" class="w-full" :loading="form.processing">
             <ShieldCheck class="size-4"/> Onayla

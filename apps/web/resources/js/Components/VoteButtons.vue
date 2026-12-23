@@ -2,7 +2,7 @@
     import {computed, ref} from "vue";
     import {ThumbsDown, ThumbsUp} from "@lucide/vue";
     import {useAuthPrompt} from "@Composables/useAuthPrompt.js";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
+    import {formatCompactNumber} from "@Utils/format.js";
     import {useToast} from "@Composables/useToast.js";
 
     const props = defineProps({
@@ -59,7 +59,7 @@
 <template>
 <div :class="isPill ? 'inline-flex h-10 shrink-0 items-center rounded-full bg-muted' : 'inline-flex items-center gap-1'">
     <button type="button" @click="vote('up')" :aria-pressed="userVote === 'up'"
-            :aria-label="`Beğen (${up})`"
+            :aria-label="$t('Beğen (:count)', {count: up})"
             :class="isPill
                 ? 'h-full gap-2 rounded-l-full pr-3 pl-4 hover:bg-muted-strong'
                 : 'h-8 gap-1.5 rounded-full px-2 text-fg-muted hover:bg-muted hover:text-fg'"
@@ -73,7 +73,7 @@
         <!-- Sayı değişince aşağıdan kayarak gelir -->
         <span v-if="up > 0 || isPill" class="inline-flex overflow-hidden tabular-nums">
             <Transition name="count" mode="out-in">
-                <span :key="up">{{ useCompactNumber(up) }}</span>
+                <span :key="up">{{ formatCompactNumber(up) }}</span>
             </Transition>
         </span>
     </button>
@@ -81,7 +81,7 @@
     <span v-if="isPill" class="h-6 w-px bg-line" aria-hidden="true"></span>
 
     <button type="button" @click="vote('down')" :aria-pressed="userVote === 'down'"
-            :aria-label="`Beğenme (${down})`"
+            :aria-label="$t('Beğenme (:count)', {count: down})"
             :class="isPill
                 ? 'h-full rounded-r-full pr-4 pl-3 hover:bg-muted-strong'
                 : 'h-8 rounded-full px-2 text-fg-muted hover:bg-muted hover:text-fg'"

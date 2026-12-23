@@ -31,12 +31,12 @@
 
                 <span class="absolute right-2 bottom-2 flex items-center gap-1 rounded-md bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white">
                     <ListVideo class="size-3.5"/>
-                    {{ playlist.videos_count }} video
+                    {{ $tc(':count video', playlist.videos_count) }}
                 </span>
 
                 <span class="absolute inset-0 flex items-center justify-center gap-2 bg-black/60 text-sm font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
                     <Play class="size-4 fill-current"/>
-                    Listeyi aç
+                    {{ $t('Listeyi aç') }}
                 </span>
             </div>
         </div>
@@ -49,7 +49,7 @@
         <Globe v-if="playlist.is_public" class="size-3.5 shrink-0"/>
         <Lock v-else class="size-3.5 shrink-0"/>
         <span class="truncate">
-            {{ playlist.is_public ? 'Herkese açık' : 'Gizli' }}<template v-if="playlist.updated_at"> · {{ playlist.updated_at }} güncellendi</template>
+            {{ playlist.is_public ? $t('Herkese açık') : $t('Gizli') }}<template v-if="playlist.updated_at"> · {{ $t(':date güncellendi', {date: playlist.updated_at}) }}</template>
         </span>
     </p>
 </article>

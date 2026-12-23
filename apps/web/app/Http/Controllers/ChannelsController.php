@@ -77,7 +77,7 @@ class ChannelsController extends Controller
             ->withCount(['subscriptions', 'videos' => fn ($query) => $query->published()])
             ->withMax(['videos as latest_video_at' => fn ($query) => $query->published()], 'created_at')
             ->withCasts(['latest_video_at' => 'datetime'])
-            ->with('userSubscription');
+            ->withUserSubscription($request->user());
     }
 
     private function card(Channel $channel): array

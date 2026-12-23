@@ -5,8 +5,8 @@
     import Avatar from "@Components/ui/Avatar.vue";
     import Button from "@Components/ui/Button.vue";
     import {useSubscription} from "@Composables/useSubscription.js";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
-    import {relativeTime} from "@Composables/useRelativeTime.js";
+    import {formatCompactNumber} from "@Utils/format.js";
+    import {relativeTime} from "@Utils/date.js";
 
     const props = defineProps({
         // {id, name, identifier, description, channel_photo_url, subscriptions_count,
@@ -36,19 +36,19 @@
             <Link :href="url" class="hover:text-fg-muted">{{ channel.name }}</Link>
         </h3>
         <p class="truncate text-xs text-fg-muted sm:text-sm">
-            @{{ channel.identifier }} · {{ useCompactNumber(count) }} abone · {{ channel.videos_count }} video
+            @{{ channel.identifier }} · {{ formatCompactNumber(count) }} abone · {{ channel.videos_count }} video
         </p>
         <p v-if="channel.description" class="mt-1 hidden line-clamp-2 text-sm text-fg-subtle sm:block">
             {{ channel.description }}
         </p>
-        <p v-if="lastUpload" class="mt-1 text-xs text-fg-subtle">Son video {{ lastUpload }}</p>
+        <p v-if="lastUpload" class="mt-1 text-xs text-fg-subtle">{{ $t('Son video :time', {time: lastUpload}) }}</p>
     </div>
 
     <!-- Kendi kanalında (ör. arama sonucunda) abone butonu yok -->
     <Button v-if="!owner" class="shrink-0" size="sm" :variant="subscribed ? 'secondary' : 'primary'"
             :disabled="processing" :aria-pressed="subscribed" @click="toggleSubscription">
         <BellRing v-if="subscribed" class="size-3.5"/>
-        {{ subscribed ? 'Abone olundu' : 'Abone ol' }}
+        {{ subscribed ? $t('Abone olundu') : $t('Abone ol') }}
     </Button>
 </article>
 </template>

@@ -23,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Bildirimler kişi, video ve yorum sütunlarıyla yazılır (bkz. DatabaseNotificationChannel)
+        $this->app->bind(\Illuminate\Notifications\Channels\DatabaseChannel::class, \App\Notifications\Channels\DatabaseNotificationChannel::class);
+
         $this->app->bind(VideoTranscoder::class, fn () => new RedisStreamTranscoder(
             redis: Redis::connection(config('services.transcoder.redis_connection')),
             stream: (string) config('services.transcoder.stream'),
@@ -127,8 +130,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Yeni yükleme oturumu başlatma
         RateLimiter::for('uploads', fn (Request $r) => [
-            Limit::perHour(20)->by('h:'.$key($r)),
-            Limit::perDay(100)->by('d:'.$key($r)),
+            Limit::perHour(config('video.hourly_upload_sessions'))->by('h:'.$key($r)),
+            Limit::perDay(config('video.daily_upload_sessions'))->by('d:'.$key($r)),
         ]);
 
         // Parçalar: proxy modunda 5 MB'lık parçalar, hızlı bağlantıda dakikada yüzlerce istek

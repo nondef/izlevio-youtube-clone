@@ -1,6 +1,7 @@
 <script setup>
     import {computed, ref, useId} from "vue";
     import {Eye, EyeOff} from "@lucide/vue";
+    import {t} from "@Utils/i18n.js";
 
     defineOptions({inheritAttrs: false})
 
@@ -29,13 +30,13 @@
         if (/\d/.test(value)) score++
         if (/[^\p{L}\d]/u.test(value)) score++
 
-        if (value.length < 8) return {level: 1, label: 'Çok kısa', color: 'bg-red-500'}
+        if (value.length < 8) return {level: 1, label: t('Çok kısa'), color: 'bg-red-500'}
 
         return [
-            {level: 1, label: 'Zayıf', color: 'bg-red-500'},
-            {level: 2, label: 'Orta', color: 'bg-amber-500'},
-            {level: 3, label: 'İyi', color: 'bg-lime-500'},
-            {level: 4, label: 'Güçlü', color: 'bg-emerald-500'},
+            {level: 1, label: t('Zayıf'), color: 'bg-red-500'},
+            {level: 2, label: t('Orta'), color: 'bg-amber-500'},
+            {level: 3, label: t('İyi'), color: 'bg-lime-500'},
+            {level: 4, label: t('Güçlü'), color: 'bg-emerald-500'},
         ][Math.min(Math.max(score - 1, 0), 3)]
     })
 </script>
@@ -53,7 +54,7 @@
                :aria-invalid="!!error || undefined" :aria-describedby="error || hint ? `${id}-help` : undefined"
                class="h-11 w-full min-w-0 rounded-xl border-0 bg-transparent px-3.5 text-sm text-fg placeholder:text-fg-subtle focus:ring-0">
         <button type="button" @click="visible = !visible" :aria-pressed="visible"
-                :aria-label="visible ? 'Parolayı gizle' : 'Parolayı göster'"
+                :aria-label="visible ? $t('Parolayı gizle') : $t('Parolayı göster')"
                 class="flex shrink-0 items-center px-3 text-fg-subtle hover:text-fg">
             <Transition name="icon-swap" mode="out-in">
                 <EyeOff v-if="visible" class="size-4"/>

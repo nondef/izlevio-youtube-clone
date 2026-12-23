@@ -105,6 +105,8 @@ class ApplyTranscodingUpdate
             'processed_file_path' => $result['playlist'],
             'playable_at' => $video->playable_at ?? now(),
             'duration' => $result['duration'] ?? $video->duration,
+            // Ara sonuçta o ana kadar üretilenler; tamamlanınca bütün çıktı
+            'storage_bytes' => isset($result['storage_bytes']) ? (int) $result['storage_bytes'] : $video->storage_bytes,
             'thumbnail' => $this->thumbnail($video, $result['thumbnail'] ?? null),
         ];
     }

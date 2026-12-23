@@ -5,6 +5,7 @@ namespace App\Services\Transcoding;
 use App\Contracts\VideoTranscoder;
 use App\Exceptions\TranscoderUnavailableException;
 use App\Models\Video;
+use App\Support\Uploads\StoragePressure;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Redis\Connections\Connection;
@@ -44,7 +45,25 @@ class RedisStreamTranscoder implements VideoTranscoder
             'input', $video->raw_file_path,
             // ve HLS çıktısını "media" bucket'ında bu klasöre yazar (MEDIA_DISK)
             'output_dir', $video->hlsDirectory($jobId),
+            // Servis kaynağı inceleyince sınırı aşanı dönüştürmeden reddeder (bkz. config/video.php)
+            ...self::limits(),
         ]);
+    }
+
+    /** @return list<string> alan, değer, ... (tanımsız sınır gönderilmez: servis "sınır yok" sayar) */
+    private static function limits(): array
+    {
+        $limits = [
+            'max_duration' => config('video.max_duration_seconds'),
+            'max_source_height' => config('video.max_source_height'),
+            'max_rendition' => StoragePressure::maxRendition(),
+        ];
+
+        return collect($limits)
+            ->filter(fn ($value) => $value > 0)
+            ->flatMap(fn ($value, $field) => [$field, (string) $value])
+            ->values()
+            ->all();
     }
 
     public function status(string $jobId): array

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Videos\DeleteVideo;
 use App\Actions\Transcoding\ApplyTranscodingUpdate;
 use App\Actions\Transcoding\HandleTranscoderEvent;
 use App\Contracts\TranscoderEvents;
@@ -18,6 +19,7 @@ use App\Models\VideoTranscode;
 use App\Services\Transcoding\RedisStreamTranscoder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Redis\Connections\Connection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -235,7 +237,16 @@ class TranscodingTest extends TestCase
             'external_id', $video->id,
             'input', 'raw-video-files/kaynak.mp4',
             'output_dir', $video->hlsDirectory('job-99'),
+            'max_duration', '900',
+            'max_source_height', '2160',
         ], $client->commands[0]);
+
+        // Depolama %85'i geçince en yüksek kalite de sınırlanır
+        config(['video.storage.capacity_gb' => 1]);
+        $video->update(['storage_bytes' => (int) (0.9 * 1024 ** 3)]);
+        Cache::flush();
+        $transcoder->submit($video, 'job-100');
+        $this->assertSame(['max_rendition', '720'], array_slice($client->commands[1], -2));
 
         // Servis işi henüz almadıysa (404) ama iş kuyruktaysa hâlâ sırada sayılır
         Http::fake(['transcoder.test/jobs/*' => Http::response(['message' => 'yok'], 404)]);
@@ -397,11 +408,14 @@ class TranscodingTest extends TestCase
                 'playlist' => $video->hlsDirectory(self::JOB).'/master.m3u8',
                 'thumbnail' => $video->hlsDirectory(self::JOB).'/thumbnail.jpg',
                 'duration' => 42,
+                'storage_bytes' => 123456789,
             ],
         ]);
 
         $video->refresh();
         $this->assertSame(TranscodeStatus::Ready, $video->transcode_status);
+        // Depolama doluluğu bu boyutlardan hesaplanır (StoragePressure)
+        $this->assertSame(123456789, (int) $video->storage_bytes);
         $this->assertSame(100, $video->processing_percentage);
         $this->assertSame(42, (int) $video->duration);
         $this->assertSame(route('video.media', [$video->id, 'hls/'.self::JOB.'/master.m3u8']), $video->video_url);
@@ -735,7 +749,7 @@ class TranscodingTest extends TestCase
         $processing = $this->processingVideo(['channel_id' => $channel->id]);
         $waiting = $this->pendingVideo($channel, 'bekleyen');
 
-        $processing->delete();
+        app(DeleteVideo::class)($processing);
 
         $this->assertSame(TranscodeStatus::Queued, $this->statusOf($waiting));
         $this->assertCount(1, $fake->submitted);
@@ -746,7 +760,7 @@ class TranscodingTest extends TestCase
         $fake = $this->fakeTranscoder();
         $video = $this->processingVideo();
 
-        $video->delete();
+        app(DeleteVideo::class)($video);
 
         $this->assertModelMissing($video);
         $this->assertSame([self::JOB], $fake->canceled);
@@ -757,7 +771,7 @@ class TranscodingTest extends TestCase
         Queue::fake();
         $video = $this->processingVideo();
 
-        $video->delete();
+        app(DeleteVideo::class)($video);
 
         // Silme, servise ulaşılmasını beklemez; iptal kuyrukta (gerekirse tekrar tekrar) denenir
         $this->assertModelMissing($video);
@@ -773,7 +787,7 @@ class TranscodingTest extends TestCase
         $fake = $this->fakeTranscoder();
         $video = $this->processingVideo(status: TranscodeStatus::Pending);
 
-        $video->delete();
+        app(DeleteVideo::class)($video);
 
         $this->assertSame([], $fake->canceled);
     }

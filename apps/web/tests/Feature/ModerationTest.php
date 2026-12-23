@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Videos\DeleteVideo;
 use App\Enums\BannedWordAction;
 use App\Enums\ReportReason;
 use App\Enums\ReportStatus;
@@ -94,7 +95,7 @@ class ModerationTest extends TestCase
         $comment->delete();
         $this->assertSame(2, Report::where('status', ReportStatus::Resolved)->count());
 
-        $video->delete();
+        app(DeleteVideo::class)($video);
         $this->assertSame(0, Report::pending()->count());
         $this->assertSame(3, Report::count());
     }

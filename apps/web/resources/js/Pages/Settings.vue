@@ -9,6 +9,7 @@ import {
     EyeOff,
     History,
     KeyRound,
+    Languages,
     LogOut,
     Monitor,
     MonitorSmartphone,
@@ -38,6 +39,8 @@ import TwoFactorSection from "@Components/Settings/TwoFactorSection.vue";
 import PrivacySection from "@Components/Settings/PrivacySection.vue";
 import NotificationsSection from "@Components/Settings/NotificationsSection.vue";
 import PlaybackSection from "@Components/Settings/PlaybackSection.vue";
+import LanguageSection from "@Components/Settings/LanguageSection.vue";
+import { intlLocale, t, tc } from "@Utils/i18n.js";
 import DownloadsSection from "@Components/Settings/DownloadsSection.vue";
 import DeleteAccountSection from "@Components/Settings/DeleteAccountSection.vue";
 import { useTheme } from "@Composables/useTheme.js";
@@ -60,15 +63,16 @@ const channel = computed(() => page.props.auth.channel)
 
 // ---- Bölüm menüsü (kaydırınca etkin bölüm vurgulanır) ----
 const sections = [
-    { id: 'hesap', label: 'Hesap', icon: UserRound },
-    { id: 'guvenlik', label: 'Güvenlik', icon: ShieldCheck },
-    { id: 'oturumlar', label: 'Oturumlar', icon: MonitorSmartphone },
-    { id: 'bildirimler', label: 'Bildirimler', icon: Bell },
-    { id: 'gizlilik', label: 'Gizlilik', icon: History },
-    { id: 'oynatma', label: 'Oynatma', icon: PlayCircle },
-    { id: 'indirmeler', label: 'İndirmeler', icon: Download },
-    { id: 'gorunum', label: 'Görünüm', icon: Palette },
-    { id: 'hesabi-sil', label: 'Hesabı sil', icon: TriangleAlert },
+    { id: 'hesap', label: t('Hesap'), icon: UserRound },
+    { id: 'guvenlik', label: t('Güvenlik'), icon: ShieldCheck },
+    { id: 'oturumlar', label: t('Oturumlar'), icon: MonitorSmartphone },
+    { id: 'bildirimler', label: t('Bildirimler'), icon: Bell },
+    { id: 'gizlilik', label: t('Gizlilik'), icon: History },
+    { id: 'oynatma', label: t('Oynatma'), icon: PlayCircle },
+    { id: 'indirmeler', label: t('İndirmeler'), icon: Download },
+    { id: 'gorunum', label: t('Görünüm'), icon: Palette },
+    { id: 'dil', label: t('Dil'), icon: Languages },
+    { id: 'hesabi-sil', label: t('Hesabı sil'), icon: TriangleAlert },
 ]
 const activeSection = ref('hesap')
 
@@ -141,7 +145,7 @@ const saveProfile = () => profileForm.put(route('user-profile-information.update
     preserveScroll: true,
     onSuccess: () => {
         profileForm.defaults()
-        toast.success('Hesap bilgileri güncellendi')
+        toast.success(t('Hesap bilgileri güncellendi'))
     },
 })
 
@@ -160,7 +164,7 @@ const savePassword = () => passwordForm.put(route('user-password.update'), {
     preserveScroll: true,
     onSuccess: () => {
         passwordForm.reset()
-        toast.success('Parolanız değiştirildi. Diğer cihazlardaki oturumlar kapatıldı.')
+        toast.success(t('Parolanız değiştirildi. Diğer cihazlardaki oturumlar kapatıldı.'))
     },
     onError: () => passwordForm.reset('password', 'password_confirmation'),
 })
@@ -174,7 +178,7 @@ const logoutOtherSessions = () => logoutForm.delete(route('settings.other-browse
     preserveScroll: true,
     onSuccess: () => {
         logoutDialog.value = false
-        toast.success('Diğer cihazlardaki oturumlar kapatıldı')
+        toast.success(t('Diğer cihazlardaki oturumlar kapatıldı'))
     },
     onFinish: () => logoutForm.reset(),
 })
@@ -182,37 +186,36 @@ const logoutOtherSessions = () => logoutForm.delete(route('settings.other-browse
 // ---- Görünüm ----
 const { mode, setMode } = useTheme()
 const themes = [
-    { value: 'auto', label: 'Sistem', description: 'Cihazınızın ayarını izler', icon: Monitor },
-    { value: 'light', label: 'Açık', description: 'Her zaman açık tema', icon: Sun },
-    { value: 'dark', label: 'Koyu', description: 'Her zaman koyu tema', icon: Moon },
+    { value: 'auto', label: t('Sistem'), description: t('Cihazınızın ayarını izler'), icon: Monitor },
+    { value: 'light', label: t('Açık@@tema'), description: t('Her zaman açık tema'), icon: Sun },
+    { value: 'dark', label: t('Koyu'), description: t('Her zaman koyu tema'), icon: Moon },
 ]
 
-const memberSinceText = computed(() => new Intl.DateTimeFormat('tr', {
+const memberSinceText = computed(() => new Intl.DateTimeFormat(intlLocale, {
     month: 'long',
     year: 'numeric'
 }).format(new Date(props.memberSince)))
 </script>
 
 <template>
-    <AppLayout head-title="Ayarlar" :card="false" class="">
+    <AppLayout :head-title="$t('Ayarlar')" :card="false" class="">
         <div class="mx-auto max-w-5xl pt-4">
             <!-- Profil özeti -->
             <header class="flex flex-wrap items-center gap-4 sm:gap-5">
                 <Avatar :src="channel?.channel_photo_url" :name="channel?.name ?? user.name" size="xl-fixed"/>
                 <div class="min-w-0 flex-1 basis-40">
-                    <h1 class="text-2xl font-extrabold sm:text-3xl tracking-tight">Ayarlar</h1>
-                    <p class="mt-1 truncate text-fg-muted">{{ user.email }} · {{ memberSinceText }} tarihinden beri
-                        üye</p>
+                    <h1 class="text-2xl font-extrabold sm:text-3xl tracking-tight">{{ $t('Ayarlar') }}</h1>
+                    <p class="mt-1 truncate text-fg-muted">{{ user.email }} · {{ $t(':date tarihinden beri üye', {date: memberSinceText}) }}</p>
                 </div>
                 <Button v-if="channel" variant="outline"
                         :href="route('channel-dashboard.settings.index', {channel: channel.id})">
-                    Kanal ayarları
+                    {{ $t('Kanal ayarları') }}
                 </Button>
             </header>
 
             <div class="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
                 <!-- Bölüm menüsü -->
-                <nav aria-label="Ayar bölümleri" class="lg:sticky lg:top-24 lg:self-start">
+                <nav :aria-label="$t('Ayar bölümleri')" class="lg:sticky lg:top-24 lg:self-start">
                     <ul ref="navList" class="relative isolate -mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:flex-col">
                         <!-- Kayan vurgu -->
                         <li v-if="indicator" aria-hidden="true" :style="indicator"
@@ -236,13 +239,12 @@ const memberSinceText = computed(() => new Intl.DateTimeFormat('tr', {
                              aria-labelledby="hesap-title">
                         <form @submit.prevent="saveProfile">
                             <div class="p-6 sm:p-8">
-                                <h2 id="hesap-title" class="text-lg font-bold">Hesap bilgileri</h2>
-                                <p class="mt-1 text-sm text-fg-muted">Giriş yaparken kullandığınız ad ve e-posta
-                                    adresi.</p>
+                                <h2 id="hesap-title" class="text-lg font-bold">{{ $t('Hesap bilgileri') }}</h2>
+                                <p class="mt-1 text-sm text-fg-muted">{{ $t('Giriş yaparken kullandığınız ad ve e-posta adresi.') }}</p>
                                 <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-                                    <Field v-model="profileForm.name" label="Ad soyad" autocomplete="name" required
+                                    <Field v-model="profileForm.name" :label="$t('Ad soyad')" autocomplete="name" required
                                            :error="profileForm.errors.name"/>
-                                    <Field v-model="profileForm.email" label="E-posta" type="email" autocomplete="email"
+                                    <Field v-model="profileForm.email" :label="$t('E-posta')" type="email" autocomplete="email"
                                            required
                                            :error="profileForm.errors.email"/>
                                 </div>
@@ -250,10 +252,10 @@ const memberSinceText = computed(() => new Intl.DateTimeFormat('tr', {
                             <div
                                 class="flex items-center justify-end gap-2 rounded-b-3xl border-t border-line bg-muted/40 px-6 py-4 sm:px-8">
                                 <Button variant="ghost" :disabled="!profileForm.isDirty" @click="profileForm.reset()">
-                                    Geri al
+                                    {{ $t('Geri al') }}
                                 </Button>
                                 <Button type="submit" :disabled="!profileForm.isDirty"
-                                        :loading="profileForm.processing">Kaydet
+                                        :loading="profileForm.processing">{{ $t('Kaydet') }}
                                 </Button>
                             </div>
                         </form>
@@ -266,31 +268,31 @@ const memberSinceText = computed(() => new Intl.DateTimeFormat('tr', {
                                 <div class="p-6 sm:p-8">
                                     <div class="flex items-start justify-between gap-4">
                                         <div>
-                                            <h2 id="guvenlik-title" class="text-lg font-bold">Parolayı değiştir</h2>
+                                            <h2 id="guvenlik-title" class="text-lg font-bold">{{ $t('Parolayı değiştir') }}</h2>
                                             <p class="mt-1 text-sm text-fg-muted">
-                                                Uzun ve başka yerde kullanmadığınız bir parola seçin. Değiştirdiğinizde
-                                                diğer cihazlardaki oturumlar kapanır.
+                                                {{ $t('Uzun ve başka yerde kullanmadığınız bir parola seçin. Değiştirdiğinizde diğer cihazlardaki oturumlar kapanır.') }}
+                                                
                                             </p>
                                         </div>
                                         <Button variant="ghost" size="icon-sm" :aria-pressed="revealPasswords"
-                                                :aria-label="revealPasswords ? 'Parolaları gizle' : 'Parolaları göster'"
+                                                :aria-label="revealPasswords ? $t('Parolaları gizle') : $t('Parolaları göster')"
                                                 @click="revealPasswords = !revealPasswords">
                                             <EyeOff v-if="revealPasswords" class="size-4"/>
                                             <Eye v-else class="size-4"/>
                                         </Button>
                                     </div>
                                     <div class="mt-6 grid gap-5 sm:max-w-md">
-                                        <Field v-model="passwordForm.current_password" label="Mevcut parola" required
+                                        <Field v-model="passwordForm.current_password" :label="$t('Mevcut parola')" required
                                                :type="revealPasswords ? 'text' : 'password'"
                                                autocomplete="current-password"
                                                :error="passwordForm.errors.current_password"/>
-                                        <Field v-model="passwordForm.password" label="Yeni parola" required
+                                        <Field v-model="passwordForm.password" :label="$t('Yeni parola')" required
                                                :type="revealPasswords ? 'text' : 'password'" autocomplete="new-password"
-                                               hint="En az 8 karakter." :error="passwordForm.errors.password"/>
-                                        <Field v-model="passwordForm.password_confirmation" label="Yeni parola (tekrar)"
+                                               :hint="$t('En az 8 karakter.')" :error="passwordForm.errors.password"/>
+                                        <Field v-model="passwordForm.password_confirmation" :label="$t('Yeni parola (tekrar)')"
                                                required
                                                :type="revealPasswords ? 'text' : 'password'" autocomplete="new-password"
-                                               :error="passwordForm.errors.password_confirmation || (!passwordsMatch ? 'Parolalar eşleşmiyor.' : '')"/>
+                                               :error="passwordForm.errors.password_confirmation || (!passwordsMatch ? $t('Parolalar eşleşmiyor.') : '')"/>
                                     </div>
                                 </div>
                                 <div
@@ -298,7 +300,7 @@ const memberSinceText = computed(() => new Intl.DateTimeFormat('tr', {
                                     <Button type="submit" :loading="passwordForm.processing"
                                             :disabled="!passwordForm.current_password || !passwordForm.password || !passwordsMatch">
                                         <KeyRound class="size-4"/>
-                                        Parolayı güncelle
+                                        {{ $t('Parolayı güncelle') }}
                                     </Button>
                                 </div>
                             </form>
@@ -311,15 +313,15 @@ const memberSinceText = computed(() => new Intl.DateTimeFormat('tr', {
                     <section id="oturumlar" class="scroll-mt-24 rounded-3xl border border-line bg-surface shadow-card"
                              aria-labelledby="oturumlar-title">
                         <div class="p-6 sm:p-8">
-                            <h2 id="oturumlar-title" class="text-lg font-bold">Açık oturumlar</h2>
+                            <h2 id="oturumlar-title" class="text-lg font-bold">{{ $t('Açık oturumlar') }}</h2>
                             <p class="mt-1 text-sm text-fg-muted">
-                                Hesabınıza giriş yapılmış cihazlar. Tanımadığınız bir cihaz görürseniz diğer oturumları
-                                kapatın ve parolanızı değiştirin.
+                                {{ $t('Hesabınıza giriş yapılmış cihazlar. Tanımadığınız bir cihaz görürseniz diğer oturumları kapatın ve parolanızı değiştirin.') }}
+                                
                             </p>
 
                             <p v-if="!sessionsListed" class="mt-6 rounded-2xl bg-muted p-4 text-sm text-fg-muted">
-                                Cihaz listesi şu an gösterilemiyor. Bu cihaz dışında açık kalmış olabilecek tüm
-                                oturumlarınızı yine de aşağıdan kapatabilirsiniz.
+                                {{ $t('Cihaz listesi şu an gösterilemiyor. Bu cihaz dışında açık kalmış olabilecek tüm oturumlarınızı yine de aşağıdan kapatabilirsiniz.') }}
+                                
                             </p>
 
                             <ul v-else class="mt-6 divide-y divide-line">
@@ -333,14 +335,14 @@ const memberSinceText = computed(() => new Intl.DateTimeFormat('tr', {
                                 </span>
                                     <div class="min-w-0 flex-1">
                                         <p class="truncate text-sm font-semibold">
-                                            {{ session.agent.browser || 'Bilinmeyen tarayıcı' }} ·
-                                            {{ session.agent.platform || 'Bilinmeyen sistem' }}
+                                            {{ session.agent.browser || $t('Bilinmeyen tarayıcı') }} ·
+                                            {{ session.agent.platform || $t('Bilinmeyen sistem') }}
                                         </p>
                                         <p class="truncate text-xs text-fg-muted">
                                             {{ session.ip_address }} ·
                                             <span v-if="session.is_current_device"
-                                                  class="font-semibold text-emerald-600 dark:text-emerald-400">Bu cihaz</span>
-                                            <span v-else>Son etkinlik {{ session.last_active }}</span>
+                                                  class="font-semibold text-emerald-600 dark:text-emerald-400">{{ $t('Bu cihaz') }}</span>
+                                            <span v-else>{{ $t('Son etkinlik :time', {time: session.last_active}) }}</span>
                                         </p>
                                     </div>
                                 </li>
@@ -350,12 +352,12 @@ const memberSinceText = computed(() => new Intl.DateTimeFormat('tr', {
                              class="flex flex-wrap items-center justify-between gap-3 rounded-b-3xl border-t border-line bg-muted/40 px-6 py-4 sm:px-8">
                             <p class="text-sm text-fg-muted">
                                 {{
-                                    sessionsListed ? `${otherSessionCount} başka cihazda oturum açık.` : 'Diğer cihazlardaki oturumlar'
+                                    sessionsListed ? $tc(':count başka cihazda oturum açık.', otherSessionCount) : $t('Diğer cihazlardaki oturumlar')
                                 }}
                             </p>
                             <Button variant="outline" @click="logoutDialog = true">
                                 <LogOut class="size-4"/>
-                                Diğer oturumları kapat
+                                {{ $t('Diğer oturumları kapat') }}
                             </Button>
                         </div>
                     </section>
@@ -379,8 +381,8 @@ const memberSinceText = computed(() => new Intl.DateTimeFormat('tr', {
                     <!-- Görünüm -->
                     <section id="gorunum" class="scroll-mt-24 rounded-3xl border border-line bg-surface shadow-card p-6 sm:p-8"
                              aria-labelledby="gorunum-title">
-                        <h2 id="gorunum-title" class="text-lg font-bold">Görünüm</h2>
-                        <p class="mt-1 text-sm text-fg-muted">Bu tercih bu tarayıcıda saklanır.</p>
+                        <h2 id="gorunum-title" class="text-lg font-bold">{{ $t('Görünüm') }}</h2>
+                        <p class="mt-1 text-sm text-fg-muted">{{ $t('Bu tercih bu tarayıcıda saklanır.') }}</p>
                         <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3" role="radiogroup" aria-labelledby="gorunum-title">
                             <button v-for="theme in themes" :key="theme.value" type="button" role="radio"
                                     :aria-checked="mode === theme.value" @click="setMode(theme.value, $event)"
@@ -398,6 +400,10 @@ const memberSinceText = computed(() => new Intl.DateTimeFormat('tr', {
                         </div>
                     </section>
 
+                    <div id="dil" class="scroll-mt-24">
+                        <LanguageSection/>
+                    </div>
+
                     <div id="hesabi-sil" class="scroll-mt-24">
                         <DeleteAccountSection :summary="accountSummary"/>
                     </div>
@@ -412,20 +418,20 @@ const memberSinceText = computed(() => new Intl.DateTimeFormat('tr', {
                     class="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out"/>
                 <DialogContent
                     class="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface-raised p-6 shadow-pop data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out">
-                    <DialogTitle class="text-lg font-bold">Diğer oturumları kapat</DialogTitle>
+                    <DialogTitle class="text-lg font-bold">{{ $t('Diğer oturumları kapat') }}</DialogTitle>
                     <DialogDescription class="mt-2 text-sm text-fg-muted">
-                        Bu cihaz dışındaki tüm cihazlardan çıkış yapılacak. Devam etmek için parolanızı girin.
+                        {{ $t('Bu cihaz dışındaki tüm cihazlardan çıkış yapılacak. Devam etmek için parolanızı girin.') }}
                     </DialogDescription>
                     <form class="mt-5" @submit.prevent="logoutOtherSessions">
-                        <Field v-model="logoutForm.password" label="Parola" type="password"
+                        <Field v-model="logoutForm.password" :label="$t('Parola')" type="password"
                                autocomplete="current-password"
                                required autofocus :error="logoutForm.errors.password"/>
                         <div class="mt-6 flex justify-end gap-2">
                             <DialogClose as-child>
-                                <Button variant="ghost">Vazgeç</Button>
+                                <Button variant="ghost">{{ $t('Vazgeç') }}</Button>
                             </DialogClose>
                             <Button type="submit" :loading="logoutForm.processing" :disabled="!logoutForm.password">
-                                Oturumları kapat
+                                {{ $t('Oturumları kapat') }}
                             </Button>
                         </div>
                     </form>

@@ -2,17 +2,17 @@
 
 namespace App\Models;
 
-use App\Contracts\MultipartUploads;
+use App\Actions\Uploads\CancelUpload;
 use App\Support\Disks;
+use App\Support\Uploads\StoragePressure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Prunable;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Süren bir yükleme (bkz. UploadSessionController).
+ * Süren bir yükleme (bkz. UploadSessionController, App\Actions\Uploads).
  *
  *  - direct: parçalar doğrudan nesne depolamaya gider; storage_key / storage_upload_id
  *    depolamadaki yüklemeyi gösterir.
@@ -46,10 +46,36 @@ class VideoUpload extends Model
         return (int) ceil($this->size / $this->part_size);
     }
 
+    /** direct: parçanın beklenen boyutu; son parça dosyanın kalanı kadardır */
+    public function expectedPartSize(int $part): int
+    {
+        return $part === $this->partsTotal()
+            ? $this->size - ($part - 1) * $this->part_size
+            : $this->part_size;
+    }
+
+    /**
+     * direct: parçalar önceki bir denemede birleştirilmiş mi? Birleştirme geri alınamadığı için
+     * sonrasında video kaydedilemezse (ör. veritabanı kesintisi) yükleme bu durumda kalır.
+     */
+    public function isMerged(): bool
+    {
+        return Disks::rawVideos()->exists($this->storage_key);
+    }
+
     /** proxy: local diskteki yarım dosya */
     public function partialPath(): string
     {
         return "chunked-uploads/{$this->id}.part";
+    }
+
+    /**
+     * proxy: tamamlanan dosyanın ham video olarak taşındığı yer. Yükleme kimliğinden türetilir ki
+     * video oluşturulamazsa son adım tekrar çalıştırılabilsin ve temizlik dosyayı bulabilsin.
+     */
+    public function proxyRawPath(): string
+    {
+        return "raw-video-files/{$this->id}.mp4";
     }
 
     public function isComplete(): bool
@@ -57,45 +83,23 @@ class VideoUpload extends Model
         return $this->received >= $this->size;
     }
 
-    /** Yüklemeyi iptal eder: ulaşmış parçalar ve kayıt silinir */
-    public function discard(): void
-    {
-        $this->deleteParts();
-        $this->delete();
-    }
-
     /** Bir gündür ilerlemeyen yüklemeler (model:prune) */
     public function prunable(): Builder
     {
-        return static::where('updated_at', '<', now()->subDay());
+        // Depolama dolmaya başlayınca bırakılmış yüklemeler daha erken silinir; UploadQuota açık
+        // oturumları aynı ölçütle sayar
+        return static::where('updated_at', '<', now()->subHours(StoragePressure::staleUploadHours()));
     }
 
+    /** Yarım parçalar ve videoya dönüşmemiş ham dosya silinir */
     protected function pruning(): void
     {
-        $this->deleteParts();
+        CancelUpload::deleteParts($this);
 
-        if ($this->isDirect() && Video::where('raw_file_path', $this->storage_key)->doesntExist()) {
-            Disks::deleteQuietly(Disks::rawVideos(), $this->storage_key);
+        $rawPath = $this->isDirect() ? $this->storage_key : $this->proxyRawPath();
+
+        if (Video::where('raw_file_path', $rawPath)->doesntExist()) {
+            Disks::deleteQuietly($this->isDirect() ? Disks::rawVideos() : Storage::disk('local'), $rawPath);
         }
-    }
-
-    private function deleteParts(): void
-    {
-        // Kayıt kesinleşince (ör. hesap silme transaction'ı geri alınırsa yükleme kaldığı yerden sürebilsin);
-        // transaction yoksa hemen
-        $direct = $this->isDirect();
-        [$key, $uploadId, $partialPath] = [$this->storage_key, $this->storage_upload_id, $this->partialPath()];
-
-        DB::afterCommit(function () use ($direct, $key, $uploadId, $partialPath) {
-            if ($direct) {
-                // Depolama o an kapalıysa yükleme kaydı yine silinir; yarım yükleme servis
-                // tarafında kalır (S3 servislerinde bunun için ayrıca süre kuralı tanımlanabilir)
-                rescue(fn () => app(MultipartUploads::class)->abort($key, $uploadId));
-
-                return;
-            }
-
-            Storage::disk('local')->delete($partialPath);
-        });
     }
 }

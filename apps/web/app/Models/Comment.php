@@ -50,7 +50,7 @@ class Comment extends Model
             // Oylar polimorfik (yabancı anahtar yok): yorumla birlikte gitmezse sahipsiz kalır.
             // Beğeni bildirimleri de artık açılamayan bir yoruma götürmesin.
             Vote::where('voteable_type', Comment::class)->whereIn('voteable_id', $ids)->delete();
-            DatabaseNotification::where('type', 'like')->whereIn('data->subject_id', $ids)->delete();
+            DatabaseNotification::where('type', 'like')->whereIn('comment_id', $ids)->delete();
 
             $comment->replies()->withHidden()->delete();
         });

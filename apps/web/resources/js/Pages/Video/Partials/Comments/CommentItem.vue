@@ -25,7 +25,8 @@
     import ReportDialog from "@Components/ReportDialog.vue";
     import {useAuthPrompt} from "@Composables/useAuthPrompt.js";
     import {useToast} from "@Composables/useToast.js";
-    import {listen} from "@Composables/realtime.js";
+    import {listen} from "@Services/realtime.js";
+    import {t} from "@Utils/i18n.js";
 
     const props = defineProps({
         comment: {
@@ -99,7 +100,7 @@
         try {
             await axios.delete(route('comments.destroy', {comment: props.comment.id}))
             emit('deleted', props.comment)
-            toast.success('Yorum silindi')
+            toast.success(t('Yorum silindi'))
         } catch (error) {
             toast.error(error)
         }
@@ -203,7 +204,7 @@
 
     <div class="min-w-0 flex-1">
         <p v-if="comment.pinned_at && !isReply" class="mb-1 flex items-center gap-1.5 text-xs text-fg-muted">
-            <Pin class="size-3.5"/> {{ video.channel.name }} tarafından sabitlendi
+            <Pin class="size-3.5"/> {{ $t(':name tarafından sabitlendi', {name: video.channel.name}) }}
         </p>
         <div class="flex items-start gap-2">
             <p class="min-w-0 flex-1 text-xs">
@@ -213,13 +214,13 @@
                     @{{ author.identifier }}
                 </Link>
                 <span class="ml-1.5 text-fg-muted">
-                    {{ comment.comment_created_at }}<template v-if="edited"> (düzenlendi)</template>
+                    {{ comment.comment_created_at }}<template v-if="edited"> ({{ $t('düzenlendi') }})</template>
                 </span>
             </p>
 
             <DropdownMenuRoot v-if="(canEdit || canDelete || canReport || (canModerate && !isReply)) && !editing">
                 <DropdownMenuTrigger as-child>
-                    <Button variant="ghost" size="icon-sm" class="-mt-1.5 -mr-2" aria-label="Yorum işlemleri">
+                    <Button variant="ghost" size="icon-sm" class="-mt-1.5 -mr-2" :aria-label="$t('Yorum işlemleri')">
                         <MoreVertical class="size-4"/>
                     </Button>
                 </DropdownMenuTrigger>
@@ -228,20 +229,20 @@
                                          class="z-50 min-w-40 rounded-xl border border-line bg-surface-raised p-1 shadow-pop data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out">
                         <DropdownMenuItem v-if="canModerate && !isReply" @select="emit('toggle-pin', comment)"
                                           class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none data-highlighted:bg-muted">
-                            <template v-if="comment.pinned_at"><PinOff class="size-4 text-fg-muted"/> Sabitlemeyi kaldır</template>
-                            <template v-else><Pin class="size-4 text-fg-muted"/> Sabitle</template>
+                            <template v-if="comment.pinned_at"><PinOff class="size-4 text-fg-muted"/> {{ $t('Sabitlemeyi kaldır') }}</template>
+                            <template v-else><Pin class="size-4 text-fg-muted"/> {{ $t('Sabitle') }}</template>
                         </DropdownMenuItem>
                         <DropdownMenuItem v-if="canEdit" @select="editing = true"
                                           class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none data-highlighted:bg-muted">
-                            <Pencil class="size-4 text-fg-muted"/> Düzenle
+                            <Pencil class="size-4 text-fg-muted"/> {{ $t('Düzenle') }}
                         </DropdownMenuItem>
                         <DropdownMenuItem v-if="canDelete" @select="confirmDelete = true"
                                           class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-600 outline-none data-highlighted:bg-muted dark:text-red-400">
-                            <Trash2 class="size-4"/> Sil
+                            <Trash2 class="size-4"/> {{ $t('Sil') }}
                         </DropdownMenuItem>
                         <DropdownMenuItem v-if="canReport" @select="openReport"
                                           class="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none data-highlighted:bg-muted">
-                            <Flag class="size-4 text-fg-muted"/> Şikayet et
+                            <Flag class="size-4 text-fg-muted"/> {{ $t('Şikayet et') }}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenuPortal>
@@ -249,7 +250,7 @@
         </div>
 
         <CommentForm v-if="editing" class="mt-2" :avatar="false" always-expanded autofocus
-                     :initial-text="content" submit-label="Kaydet" placeholder="Yorumunuzu düzenleyin"
+                     :initial-text="content" :submit-label="$t('Kaydet')" :placeholder="$t('Yorumunuzu düzenleyin')"
                      :submit="update" @cancel="editing = false"/>
         <p v-else class="mt-1 text-sm leading-relaxed break-words whitespace-pre-line">
             <RichText :text="content" :duration="video.duration"/>
@@ -260,22 +261,22 @@
 
             <!-- Kalp: video sahibi bırakır, herkes görür -->
             <Button v-if="canModerate" variant="ghost" size="icon-sm" :aria-pressed="hearted"
-                    :aria-label="hearted ? 'Kalbi kaldır' : 'Kalp bırak'" :title="hearted ? 'Kalbi kaldır' : 'Kalp bırak'"
+                    :aria-label="hearted ? $t('Kalbi kaldır') : $t('Kalp bırak')" :title="hearted ? $t('Kalbi kaldır') : $t('Kalp bırak')"
                     @click="toggleHeart">
                 <Heart class="size-4" :class="hearted && 'fill-red-500 text-red-500'"/>
             </Button>
-            <span v-else-if="hearted" class="relative mx-1.5 inline-flex" :title="`♥ ${video.channel.name} tarafından`">
+            <span v-else-if="hearted" class="relative mx-1.5 inline-flex" :title="$t('♥ :name tarafından', {name: video.channel.name})">
                 <Avatar :src="video.channel.channel_photo_url" :name="video.channel.name" size="xs"/>
                 <Heart class="absolute -right-1.5 -bottom-1 size-3.5 fill-red-500 text-red-500"/>
-                <span class="sr-only">Kanal sahibi kalp bıraktı</span>
+                <span class="sr-only">{{ $t('Kanal sahibi kalp bıraktı') }}</span>
             </span>
 
-            <Button variant="ghost" size="sm" class="text-xs" @click="onReplyClick">Yanıtla</Button>
+            <Button variant="ghost" size="sm" class="text-xs" @click="onReplyClick">{{ $t('Yanıtla') }}</Button>
         </div>
 
         <!-- Ana yoruma yanıt formu -->
         <CommentForm v-if="replying" :key="replyPrefill" class="mt-2" avatar-size="sm" always-expanded autofocus
-                     :initial-text="replyPrefill" placeholder="Yanıt ekleyin..." submit-label="Yanıtla"
+                     :initial-text="replyPrefill" :placeholder="$t('Yanıt ekleyin...')" :submit-label="$t('Yanıtla')"
                      :submit="storeReply" @cancel="replying = false"/>
 
         <!-- Yanıtlar -->
@@ -284,7 +285,7 @@
                     class="mt-1 -ml-3 inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm font-semibold text-accent hover:bg-accent-soft">
                 <ChevronUp v-if="repliesOpen" class="size-4"/>
                 <ChevronDown v-else class="size-4"/>
-                {{ repliesCount }} yanıt
+                {{ $tc(':count yanıt', repliesCount) }}
             </button>
 
             <div v-if="repliesOpen" class="mt-2 space-y-4">
@@ -295,11 +296,11 @@
 
                 <div v-if="repliesLoading" class="flex items-center gap-2 text-sm text-fg-muted">
                     <span class="size-4 animate-spin rounded-full border-2 border-current border-t-transparent"></span>
-                    Yükleniyor...
+                    {{ $t('Yükleniyor...') }}
                 </div>
                 <button v-else-if="nextRepliesUrl" type="button" @click="fetchReplies(nextRepliesUrl)"
                         class="-ml-3 inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm font-semibold text-accent hover:bg-accent-soft">
-                    Diğer yanıtları göster
+                    {{ $t('Diğer yanıtları göster') }}
                 </button>
             </div>
         </template>
@@ -309,16 +310,16 @@
         <AlertDialogPortal>
             <AlertDialogOverlay class="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out"/>
             <AlertDialogContent class="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface-raised p-6 shadow-pop data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out">
-                <AlertDialogTitle class="text-lg font-bold">Yorum silinsin mi?</AlertDialogTitle>
+                <AlertDialogTitle class="text-lg font-bold">{{ $t('Yorum silinsin mi?') }}</AlertDialogTitle>
                 <AlertDialogDescription class="mt-2 text-sm text-fg-muted">
-                    Bu işlem geri alınamaz.<template v-if="!isReply && repliesCount"> Yoruma verilen {{ repliesCount }} yanıt da silinecek.</template>
+                    <template v-if="!isReply && repliesCount">{{ $tc('Bu işlem geri alınamaz. Yoruma verilen :count yanıt da silinecek.', repliesCount) }}</template><template v-else>{{ $t('Bu işlem geri alınamaz.') }}</template>
                 </AlertDialogDescription>
                 <div class="mt-6 flex justify-end gap-2">
                     <AlertDialogCancel as-child>
-                        <Button variant="ghost">Vazgeç</Button>
+                        <Button variant="ghost">{{ $t('Vazgeç') }}</Button>
                     </AlertDialogCancel>
                     <AlertDialogAction as-child>
-                        <Button variant="danger" @click="destroy">Sil</Button>
+                        <Button variant="danger" @click="destroy">{{ $t('Sil') }}</Button>
                     </AlertDialogAction>
                 </div>
             </AlertDialogContent>

@@ -2,13 +2,12 @@
     import {ref} from "vue";
     import {Link} from "@inertiajs/vue3";
     import {useIntersectionObserver} from "@vueuse/core";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
+    import {formatDuration, formatCompactNumber} from "@Utils/format.js";
     import {useToast} from "@Composables/useToast.js";
     import WatchProgressBar from "@Components/WatchProgressBar.vue";
     import Switch from "@Components/ui/Switch.vue";
     import {playerPreferences} from "@Composables/usePlayerPreferences.js";
-    import {markHero} from "@Composables/useViewTransition.js";
+    import {markHero} from "@Utils/viewTransition.js";
 
     const props = defineProps({
         videos: {
@@ -47,15 +46,15 @@
 <template>
 <section aria-labelledby="up-next-title">
     <div class="mb-3 flex items-center justify-between gap-3">
-        <h2 id="up-next-title" class="font-semibold">Sıradaki videolar</h2>
+        <h2 id="up-next-title" class="font-semibold">{{ $t('Sıradaki videolar') }}</h2>
         <label v-if="!inQueue" class="flex cursor-pointer items-center gap-2 text-sm text-fg-muted">
-            Otomatik oynat
-            <Switch v-model="playerPreferences.autoplayNext" aria-label="Video bitince sıradakini otomatik oynat"/>
+            {{ $t('Otomatik oynat') }}
+            <Switch v-model="playerPreferences.autoplayNext" :aria-label="$t('Video bitince sıradakini otomatik oynat')"/>
         </label>
     </div>
 
     <p v-if="list.data.length === 0" class="rounded-2xl bg-muted p-6 text-center text-sm text-fg-muted">
-        Şimdilik başka video yok.
+        {{ $t('Şimdilik başka video yok.') }}
     </p>
 
     <ul v-else class="stagger space-y-3">
@@ -66,7 +65,7 @@
                          class="aspect-video w-full object-cover transition duration-300 group-hover:scale-105">
                     <span v-if="item.duration"
                           class="absolute right-1 bottom-1 rounded bg-black/80 px-1 py-px text-[11px] font-semibold text-white tabular-nums">
-                        {{ useFormattedDuration(item.duration) }}
+                        {{ formatDuration(item.duration) }}
                     </span>
                     <WatchProgressBar :progress="item.watch_progress"/>
                 </div>
@@ -74,7 +73,7 @@
                     <h3 class="line-clamp-2 text-sm leading-snug font-semibold group-hover:text-fg-muted">{{ item.title }}</h3>
                     <p class="mt-1 truncate text-xs text-fg-muted">{{ item.channel?.name }}</p>
                     <p class="text-xs text-fg-muted">
-                        {{ useCompactNumber(item.view_count) }} görüntülenme · {{ item.video_created_at }}
+                        {{ $tc(':count görüntülenme', item.view_count, {count: formatCompactNumber(item.view_count)}) }} · {{ item.video_created_at }}
                     </p>
                 </div>
             </Link>

@@ -9,12 +9,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     use HasApiTokens, HasFactory, Notifiable, HasUlids, TwoFactorAuthenticatable;
 
@@ -46,6 +47,7 @@ class User extends Authenticatable
         'email_verified_at',
         'watch_history_paused',
         'notification_preferences',
+        'locale',
     ];
 
     protected function casts(): array
@@ -82,10 +84,10 @@ class User extends Authenticatable
         $ban = $this->activeBan;
 
         $until = $ban?->expires_at
-            ? 'Yasak '.$ban->expires_at->timezone('Europe/Istanbul')->translatedFormat('j F Y H:i').' tarihinde kalkacak.'
-            : 'Yasak süresiz.';
+            ? __('Yasak :date tarihinde kalkacak.', ['date' => $ban->expires_at->timezone('Europe/Istanbul')->translatedFormat('j F Y H:i')])
+            : __('Yasak süresiz.');
 
-        return trim("Hesabınız askıya alındı. {$until} ".($ban?->reason ? "Neden: {$ban->reason}" : ''));
+        return trim(__('Hesabınız askıya alındı.')." {$until} ".($ban?->reason ? __('Neden: :reason', ['reason' => $ban->reason]) : ''));
     }
 
     /**
@@ -96,8 +98,8 @@ class User extends Authenticatable
     public function visibleNotifications(): MorphMany
     {
         return $this->notifications()->where(fn (Builder $query) => $query
-            ->whereNull('data->comment->id')
-            ->orWhereNotIn('data->comment->id', Comment::withHidden()->select('id')->whereNotNull('hidden_at')));
+            ->whereNull('comment_id')
+            ->orWhereNotIn('comment_id', Comment::withHidden()->select('id')->whereNotNull('hidden_at')));
     }
 
     /** Ayar hiç kaydedilmemişse bildirim açık sayılır */
@@ -146,29 +148,9 @@ class User extends Authenticatable
             ->withTimestamps();
     }
 
-    /**
-     * Aynı oya tekrar basılırsa oy geri alınır, farklı oya basılırsa değiştirilir.
-     */
-    public function toggleVote(Video|Comment $entity, string $type): void
+    /** Kuyruktaki e-postalar ve bildirimler alıcının dilinde hazırlanır */
+    public function preferredLocale(): ?string
     {
-        $userVote = $entity->votes()->where('user_id', $this->id)->first();
-
-        if ($userVote?->type === $type) {
-            $userVote->delete();
-
-            return;
-        }
-
-        if ($userVote) {
-            $userVote->update(['type' => $type]);
-
-            return;
-        }
-
-        // Aynı anda gelen iki istekte ikinci kayıt benzersizlik kuralına takılır;
-        // bu durumda mevcut oy alınıp türü güncellenir
-        $entity->votes()
-            ->createOrFirst(['user_id' => $this->id], ['type' => $type])
-            ->update(['type' => $type]);
+        return $this->locale;
     }
 }

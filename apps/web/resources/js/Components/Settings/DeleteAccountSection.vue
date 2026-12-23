@@ -14,8 +14,9 @@
     import Button from "@Components/ui/Button.vue";
     import Field from "@Components/ui/Field.vue";
     import {useToast} from "@Composables/useToast.js";
-    import {clearOfflineData} from "@Composables/useOfflineDownloads.js";
-    import {leavePrivateChannels} from "@Composables/realtime.js";
+    import {clearOfflineData} from "@Services/offlineDownloads.js";
+    import {leavePrivateChannels} from "@Services/realtime.js";
+    import {t} from "@Utils/i18n.js";
 
     defineProps({
         // {videos, playlists}
@@ -43,7 +44,7 @@
         onSuccess: () => {
             leavePrivateChannels()
             clearOfflineData()
-            toast.success('Hesabınız silindi')
+            toast.success(t('Hesabınız silindi'))
         },
         onError: () => form.reset(),
     })
@@ -51,20 +52,20 @@
 
 <template>
 <section class="rounded-3xl border border-red-500/40 bg-surface p-6 sm:p-8" aria-labelledby="hesap-sil-title">
-    <h2 id="hesap-sil-title" class="text-lg font-bold text-red-600 dark:text-red-400">Hesabı sil</h2>
-    <p class="mt-1 text-sm text-fg-muted">Hesabınız ve ona bağlı her şey kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+    <h2 id="hesap-sil-title" class="text-lg font-bold text-red-600 dark:text-red-400">{{ $t('Hesabı sil') }}</h2>
+    <p class="mt-1 text-sm text-fg-muted">{{ $t('Hesabınız ve ona bağlı her şey kalıcı olarak silinir. Bu işlem geri alınamaz.') }}</p>
 
     <ul class="mt-5 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
         <li v-if="channel" class="rounded-xl bg-muted/60 px-4 py-3">
-            <span class="font-semibold">{{ channel.name }}</span> kanalı ve {{ summary.videos }} video
+            <span class="font-semibold">{{ channel.name }}</span> {{ $tc('kanalı ve :count video', summary.videos) }}
         </li>
-        <li class="rounded-xl bg-muted/60 px-4 py-3">Yorumlarınız, beğenileriniz ve abonelikleriniz</li>
-        <li class="rounded-xl bg-muted/60 px-4 py-3">{{ summary.playlists }} oynatma listesi ve “Daha sonra izle”</li>
-        <li class="rounded-xl bg-muted/60 px-4 py-3">İzleme geçmişiniz ve bu tarayıcıdaki indirilenler</li>
+        <li class="rounded-xl bg-muted/60 px-4 py-3">{{ $t('Yorumlarınız, beğenileriniz ve abonelikleriniz') }}</li>
+        <li class="rounded-xl bg-muted/60 px-4 py-3">{{ $tc(':count oynatma listesi ve “Daha sonra izle”', summary.playlists) }}</li>
+        <li class="rounded-xl bg-muted/60 px-4 py-3">{{ $t('İzleme geçmişiniz ve bu tarayıcıdaki indirilenler') }}</li>
     </ul>
 
     <div class="mt-6 flex justify-end">
-        <Button variant="danger" @click="open = true">Hesabımı sil</Button>
+        <Button variant="danger" @click="open = true">{{ $t('Hesabımı sil') }}</Button>
     </div>
 
     <AlertDialogRoot v-model:open="open">
@@ -74,28 +75,28 @@
                 <div class="flex size-11 items-center justify-center rounded-xl bg-red-500/12 text-red-600 dark:text-red-400">
                     <TriangleAlert class="size-5"/>
                 </div>
-                <AlertDialogTitle class="mt-4 text-lg font-bold">Hesabınız kalıcı olarak silinsin mi?</AlertDialogTitle>
+                <AlertDialogTitle class="mt-4 text-lg font-bold">{{ $t('Hesabınız kalıcı olarak silinsin mi?') }}</AlertDialogTitle>
                 <AlertDialogDescription class="mt-2 text-sm text-fg-muted">
-                    Kanalınız, videolarınız ve tüm verileriniz silinir. Silinen hesap geri getirilemez.
-                    Devam etmek için parolanızı girin.
+                    {{ $t('Kanalınız, videolarınız ve tüm verileriniz silinir. Silinen hesap geri getirilemez.') }}
+                    {{ $t('Devam etmek için parolanızı girin.') }}
                 </AlertDialogDescription>
 
                 <form class="mt-5 space-y-4" @submit.prevent="destroy">
-                    <Field v-model="form.password" label="Parola" type="password" autocomplete="current-password"
+                    <Field v-model="form.password" :label="$t('Parola')" type="password" autocomplete="current-password"
                            required :error="form.errors.password"/>
 
                     <label class="flex cursor-pointer items-start gap-3 text-sm">
                         <input v-model="understood" type="checkbox" class="mt-0.5 size-4 rounded accent-red-600">
-                        <span>Bu işlemin geri alınamayacağını anlıyorum.</span>
+                        <span>{{ $t('Bu işlemin geri alınamayacağını anlıyorum.') }}</span>
                     </label>
 
                     <div class="flex justify-end gap-2 pt-2">
                         <AlertDialogCancel as-child>
-                            <Button variant="ghost">Vazgeç</Button>
+                            <Button variant="ghost">{{ $t('Vazgeç') }}</Button>
                         </AlertDialogCancel>
                         <Button type="submit" variant="danger" :loading="form.processing"
                                 :disabled="!form.password || !understood">
-                            Hesabı kalıcı olarak sil
+                            {{ $t('Hesabı kalıcı olarak sil') }}
                         </Button>
                     </div>
                 </form>

@@ -59,7 +59,7 @@ class HomeController extends Controller
             'periods' => ViewStats::PERIODS,
             'series' => $series,
             'recentVideos' => $channel->videos()
-                ->withVoteSummary()
+                ->withVoteSummary($request->user())
                 ->latest()
                 ->limit(5)
                 ->with('latestTranscode')

@@ -39,7 +39,7 @@ class CommentController extends Controller
             ->with(['user:id', 'user.channel', 'video:id,title,thumbnail,duration,channel_id', 'parent:id,content,user_id'])
             ->withCount('replies')
             ->withExists(['replies as answered' => fn (Builder $query) => $query->where('user_id', $owner)])
-            ->withVoteSummary()
+            ->withVoteSummary($request->user())
             ->latest()
             ->orderByDesc('id')
             ->simplePaginate(20)

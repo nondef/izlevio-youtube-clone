@@ -11,7 +11,9 @@ import FilterChips from "@Components/FilterChips.vue";
 import Shelf from "@Components/Shelf.vue";
 import Button from "@Components/ui/Button.vue";
 import { useToast } from "@Composables/useToast.js";
-import { mergeById, useLiveVideoList } from "@Composables/useLiveVideoList.js";
+import { mergeById } from "@Utils/array.js";
+import { useLiveVideoList } from "@Composables/useLiveVideoList.js";
+import {t} from "@Utils/i18n.js";
 
 const props = defineProps({
     videos: Object,
@@ -33,13 +35,13 @@ const toast = useToast()
 // ---- Filtreler ----
 
 const chips = computed(() => [
-    { value: 'all', label: 'Tümü' },
+    { value: 'all', label: t('Tümü') },
     ...(props.activeTag ? [{ value: `tag:${props.activeTag.slug}`, label: `#${props.activeTag.name}` }] : []),
-    ...(page.props.auth.user ? [{ value: 'subscriptions', label: 'Abonelikler' }] : []),
-    ...(page.props.auth.channel ? [{ value: 'unwatched', label: 'İzlemediklerim' }] : []),
-    { value: 'today', label: 'Bugün' },
-    { value: 'week', label: 'Bu hafta' },
-    { value: 'popular', label: 'Popüler' },
+    ...(page.props.auth.user ? [{ value: 'subscriptions', label: t('Abonelikler') }] : []),
+    ...(page.props.auth.channel ? [{ value: 'unwatched', label: t('İzlemediklerim') }] : []),
+    { value: 'today', label: t('Bugün') },
+    { value: 'week', label: t('Bu hafta') },
+    { value: 'popular', label: t('Popüler') },
     ...props.categories.map(category => ({
         value: `category:${category.value}`,
         label: category.label,
@@ -120,43 +122,43 @@ const showShelves = computed(() => props.shelves
 </script>
 
 <template>
-    <AppLayout head-title="Ana sayfa" :card="false" class="">
+    <AppLayout :head-title="$t('Ana sayfa')" :card="false" class="">
         <!-- Filtre şeridi: üst barın altında sabit -->
         <!-- Kenar boşlukları AppLayout'taki <main> dolgusuyla eşleşir; şerit kenardan kenara uzanır -->
         <div class="sticky top-14 z-30 -mx-4 bg-canvas/90 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mr-8 lg:-ml-4 lg:pr-8 lg:pl-4">
-            <FilterChips :options="chips" :model-value="filter" label="Videoları filtrele"
+            <FilterChips :options="chips" :model-value="filter" :label="$t('Videoları filtrele')"
                          @update:model-value="changeFilter"/>
         </div>
 
         <!-- Kişisel raflar -->
         <div v-if="showShelves" class="mt-4 mb-10 space-y-8">
-            <Shelf v-if="shelves.subscriptions.length" title="Abone olduklarından yeni" :icon="Users"
+            <Shelf v-if="shelves.subscriptions.length" :title="$t('Abone olduklarından yeni')" :icon="Users"
                    :href="route('feed.subscriptions.index')">
                 <div v-for="video in shelves.subscriptions" :key="video.id" class="w-64 shrink-0 snap-start sm:w-72">
                     <VideoLists :video="video" show-channel-name preview/>
                 </div>
             </Shelf>
 
-            <Shelf v-if="shelves.watchLater.length" title="Daha sonra izle" :icon="Clock3"
+            <Shelf v-if="shelves.watchLater.length" :title="$t('Daha sonra izle')" :icon="Clock3"
                    :href="route('playlist.watchLater.index')">
                 <div v-for="video in shelves.watchLater" :key="video.id" class="w-64 shrink-0 snap-start sm:w-72">
                     <VideoLists :video="video" show-channel-name preview/>
                 </div>
             </Shelf>
 
-            <h2 class="border-t border-line pt-6 text-xl font-bold tracking-tight">Tüm videolar</h2>
+            <h2 class="border-t border-line pt-6 text-xl font-bold tracking-tight">{{ $t('Tüm videolar') }}</h2>
         </div>
 
         <NoContent v-if="videos.data.length === 0 && filter === 'all'"
-                   title="Henüz video yok"
-                   description="Yüklenen videolar burada görünecek. Bu arada kanallara göz atabilirsiniz."
-                   :link="{text: 'Kanalları keşfet', href: route('channels')}"/>
+                   :title="$t('Henüz video yok')"
+                   :description="$t('Yüklenen videolar burada görünecek. Bu arada kanallara göz atabilirsiniz.')"
+                   :link="{text: $t('Kanalları keşfet'), href: route('channels')}"/>
 
         <NoContent v-else-if="videos.data.length === 0" :icon="SearchX"
-                   title="Bu filtreye uygun video yok"
-                   description="Başka bir filtre seçin ya da tüm videolara göz atın.">
+                   :title="$t('Bu filtreye uygun video yok')"
+                   :description="$t('Başka bir filtre seçin ya da tüm videolara göz atın.')">
             <template #link>
-                <Button variant="secondary" @click="changeFilter('all')">Tüm videolar</Button>
+                <Button variant="secondary" @click="changeFilter('all')">{{ $t('Tüm videolar') }}</Button>
             </template>
         </NoContent>
 

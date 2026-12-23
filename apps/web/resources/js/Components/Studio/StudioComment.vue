@@ -8,7 +8,8 @@
     import RichText from "@Components/RichText.vue";
     import CommentForm from "@/Pages/Video/Partials/Comments/CommentForm.vue";
     import {useToast} from "@Composables/useToast.js";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
+    import {formatCompactNumber} from "@Utils/format.js";
+    import {t} from "@Utils/i18n.js";
 
     // Stüdyo → Yorumlar satırı. Uçlar video sayfasındakilerle aynı (CommentController).
     const props = defineProps({
@@ -39,7 +40,7 @@
             })
             replying.value = false
             answered.value = true
-            toast.success('Yanıtınız gönderildi')
+            toast.success(t('Yanıtınız gönderildi'))
         } catch (error) {
             toast.error(error)
             throw error
@@ -63,7 +64,7 @@
         try {
             const {data} = await axios.put(route('comments.pin', {comment: props.comment.id}))
             emit('pinned', props.comment, data.pinned_at)
-            toast.success(data.pinned_at ? 'Yorum videonun en üstüne sabitlendi' : 'Sabitleme kaldırıldı')
+            toast.success(data.pinned_at ? t('Yorum videonun en üstüne sabitlendi') : t('Sabitleme kaldırıldı'))
         } catch (error) {
             toast.error(error)
         }
@@ -80,7 +81,7 @@
             await axios.delete(route('comments.destroy', {comment: props.comment.id}))
             confirmDelete.value = false
             emit('removed', props.comment)
-            toast.success('Yorum silindi')
+            toast.success(t('Yorum silindi'))
         } catch (error) {
             toast.error(error)
         } finally {
@@ -104,14 +105,14 @@
                     <Pin class="size-3"/> Sabitlendi
                 </span>
                 <span v-if="answered" class="inline-flex items-center gap-1 rounded-md bg-emerald-500/12 px-1.5 py-0.5 font-medium text-emerald-700 dark:text-emerald-400">
-                    <CheckCircle2 class="size-3"/> Yanıtladınız
+                    <CheckCircle2 class="size-3"/> {{ $t('Yanıtladınız') }}
                 </span>
             </p>
 
             <!-- Yanıtsa hangi yoruma yazıldığı -->
             <p v-if="isReply && comment.parent" class="mt-1 flex items-start gap-1 text-xs text-fg-subtle">
                 <CornerDownRight class="mt-0.5 size-3 shrink-0"/>
-                <span class="line-clamp-1">Yanıtladığı yorum: {{ comment.parent.content }}</span>
+                <span class="line-clamp-1">{{ $t('Yanıtladığı yorum: :content', {content: comment.parent.content}) }}</span>
             </p>
 
             <p class="mt-1 text-sm leading-relaxed break-words whitespace-pre-line">
@@ -120,31 +121,31 @@
 
             <div class="mt-2 -ml-2 flex flex-wrap items-center gap-1">
                 <Button variant="ghost" size="sm" class="text-xs" @click="replying = !replying">
-                    <MessageSquareReply class="size-4"/> Yanıtla
+                    <MessageSquareReply class="size-4"/> {{ $t('Yanıtla') }}
                 </Button>
-                <span v-if="comment.replies_count" class="px-2 text-xs text-fg-muted">{{ comment.replies_count }} yanıt</span>
+                <span v-if="comment.replies_count" class="px-2 text-xs text-fg-muted">{{ $tc(':count yanıt', comment.replies_count) }}</span>
                 <span class="flex items-center gap-1 px-2 text-xs text-fg-muted tabular-nums">
-                    <ThumbsUp class="size-3.5"/> {{ useCompactNumber(comment.up_votes_count ?? 0) }}
+                    <ThumbsUp class="size-3.5"/> {{ formatCompactNumber(comment.up_votes_count ?? 0) }}
                 </span>
                 <Button variant="ghost" size="icon-sm" :aria-pressed="hearted"
-                        :aria-label="hearted ? 'Kalbi kaldır' : 'Kalp bırak'" :title="hearted ? 'Kalbi kaldır' : 'Kalp bırak'"
+                        :aria-label="hearted ? $t('Kalbi kaldır') : $t('Kalp bırak')" :title="hearted ? $t('Kalbi kaldır') : $t('Kalp bırak')"
                         @click="toggleHeart">
                     <Heart class="size-4" :class="hearted && 'fill-red-500 text-red-500'"/>
                 </Button>
                 <Button v-if="!isReply" variant="ghost" size="icon-sm"
-                        :aria-label="comment.pinned_at ? 'Sabitlemeyi kaldır' : 'Videonun en üstüne sabitle'"
-                        :title="comment.pinned_at ? 'Sabitlemeyi kaldır' : 'Videonun en üstüne sabitle'"
+                        :aria-label="comment.pinned_at ? $t('Sabitlemeyi kaldır') : $t('Videonun en üstüne sabitle')"
+                        :title="comment.pinned_at ? $t('Sabitlemeyi kaldır') : $t('Videonun en üstüne sabitle')"
                         @click="togglePin">
                     <PinOff v-if="comment.pinned_at" class="size-4"/>
                     <Pin v-else class="size-4"/>
                 </Button>
-                <Button variant="ghost" size="icon-sm" aria-label="Yorumu sil" title="Yorumu sil" @click="confirmDelete = true">
+                <Button variant="ghost" size="icon-sm" :aria-label="$t('Yorumu sil')" :title="$t('Yorumu sil')" @click="confirmDelete = true">
                     <Trash2 class="size-4"/>
                 </Button>
             </div>
 
             <CommentForm v-if="replying" class="mt-2" avatar-size="sm" always-expanded autofocus
-                         :initial-text="mention" placeholder="Yanıt ekleyin..." submit-label="Yanıtla"
+                         :initial-text="mention" :placeholder="$t('Yanıt ekleyin...')" :submit-label="$t('Yanıtla')"
                          :submit="reply" @cancel="replying = false"/>
         </div>
     </div>
@@ -157,8 +158,8 @@
     </Link>
 
     <ConfirmDialog v-model:open="confirmDelete" :loading="deleting"
-                   title="Yorum silinsin mi?"
-                   :description="comment.replies_count ? `Bu işlem geri alınamaz. Yoruma verilen ${comment.replies_count} yanıt da silinecek.` : 'Bu işlem geri alınamaz.'"
+                   :title="$t('Yorum silinsin mi?')"
+                   :description="comment.replies_count ? $tc('Bu işlem geri alınamaz. Yoruma verilen :count yanıt da silinecek.', comment.replies_count) : $t('Bu işlem geri alınamaz.')"
                    @confirm="destroy"/>
 </article>
 </template>

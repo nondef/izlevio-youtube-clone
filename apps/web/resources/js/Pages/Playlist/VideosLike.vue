@@ -8,6 +8,7 @@
     import PlaylistVideoRow from "@Components/Playlist/PlaylistVideoRow.vue";
     import PlaylistSkeleton from "@Components/Playlist/PlaylistSkeleton.vue";
     import {listVideoHref, usePlaylistItems} from "@Composables/usePlaylistItems.js";
+    import {t} from "@Utils/i18n.js";
 
     const props = defineProps({
         items: Object,
@@ -18,8 +19,8 @@
     const {items, total, loading, sentinel, remove} = usePlaylistItems(props)
 
     const sorts = [
-        {value: 'newest', label: 'Son beğenilenler'},
-        {value: 'oldest', label: 'İlk beğenilenler'},
+        {value: 'newest', label: t('Son beğenilenler')},
+        {value: 'oldest', label: t('İlk beğenilenler')},
     ]
 
     const changeSort = sort => router.get(
@@ -31,23 +32,23 @@
     const removeItem = item => remove(
         item,
         route('playlist.videos.like.destroy', {video: item.video.id}),
-        'Beğeni geri alındı',
+        t('Beğeni geri alındı'),
     )
 </script>
 
 <template>
-<AppLayout head-title="Beğendiğim videolar" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
+<AppLayout :head-title="$t('Beğendiğim videolar')" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
     <div class="mx-auto grid grid-cols-1 max-w-7xl items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-8">
-        <PlaylistCover title="Beğendiğim videolar" :video="items.data[0]?.video"
+        <PlaylistCover :title="$t('Beğendiğim videolar')" :video="items.data[0]?.video"
                        :play-href="items.data[0] && listVideoHref(items.data[0].video.id, 'LL', sort, 'newest')"
                        :total="total" :icon="ThumbsUp"/>
 
         <section class="min-w-0">
             <NoContent v-if="items.data.length === 0"
                        :icon="ThumbsUp"
-                       title="Henüz beğendiğiniz video yok"
-                       description="Beğendiğiniz videolar burada toplanır, böylece onlara kolayca geri dönebilirsiniz."
-                       :link="{text: 'Videolara göz at', href: route('home')}"/>
+                       :title="$t('Henüz beğendiğiniz video yok')"
+                       :description="$t('Beğendiğiniz videolar burada toplanır, böylece onlara kolayca geri dönebilirsiniz.')"
+                       :link="{text: $t('Videolara göz at'), href: route('home')}"/>
 
             <template v-else>
                 <PlaylistSort :options="sorts" :model-value="sort" @update:model-value="changeSort"/>
@@ -59,7 +60,7 @@
                                           :href="listVideoHref(item.video.id, 'LL', sort, 'newest')"
                                           :position="index + 1"
                                           :watched="item.watched"
-                                          remove-label="Beğenmekten vazgeç"
+                                          :remove-label="$t('Beğenmekten vazgeç')"
                                           @remove="removeItem(item)"/>
                     </li>
                 </TransitionGroup>

@@ -12,6 +12,7 @@
     import PlaylistFormDialog from "@Components/Playlist/PlaylistFormDialog.vue";
     import {useToast} from "@Composables/useToast.js";
     import {listVideoHref, usePlaylistItems} from "@Composables/usePlaylistItems.js";
+    import {t} from "@Utils/i18n.js";
 
     const props = defineProps({
         playlist: Object,
@@ -26,8 +27,8 @@
     const {items, total, loading, sentinel, remove} = usePlaylistItems(props)
 
     const sorts = [
-        {value: 'oldest', label: 'Eklenme sırası'},
-        {value: 'newest', label: 'En son eklenenler'},
+        {value: 'oldest', label: t('Eklenme sırası')},
+        {value: 'newest', label: t('En son eklenenler')},
     ]
 
     const changeSort = sort => router.get(
@@ -39,7 +40,7 @@
     const removeItem = item => remove(
         item,
         route('playlist.items.destroy', {playlist: props.playlist.id, video: item.video.id}),
-        `Video "${props.playlist.title}" listesinden kaldırıldı`,
+        t('Video ":name" listesinden kaldırıldı', {name: props.playlist.title}),
     )
 
     // ---- Düzenle / sil ----
@@ -48,7 +49,7 @@
 
     const updated = () => {
         router.reload({only: ['playlist'], preserveScroll: true})
-        toast.success('Liste güncellendi')
+        toast.success(t('Liste güncellendi'))
     }
 
     const confirmDelete = ref(false)
@@ -59,7 +60,7 @@
 
         try {
             await axios.delete(route('playlist.destroy', {playlist: props.playlist.id}))
-            toast.success(`"${props.playlist.title}" listesi silindi`)
+            toast.success(t('":name" listesi silindi', {name: props.playlist.title}))
             router.visit(route('feed.playlists.index'))
         } catch (error) {
             toast.error(error)
@@ -82,13 +83,13 @@
             <template v-if="canManage" #actions>
                 <button type="button"
                         class="inline-flex size-10 items-center justify-center rounded-full bg-white/15 backdrop-blur transition-colors hover:bg-white/25"
-                        aria-label="Listeyi düzenle" title="Listeyi düzenle"
+                        :aria-label="$t('Listeyi düzenle')" :title="$t('Listeyi düzenle')"
                         @click="editing = true">
                     <Pencil class="size-4"/>
                 </button>
                 <button type="button"
                         class="inline-flex size-10 items-center justify-center rounded-full bg-white/15 backdrop-blur transition-colors hover:bg-white/25"
-                        aria-label="Listeyi sil" title="Listeyi sil"
+                        :aria-label="$t('Listeyi sil')" :title="$t('Listeyi sil')"
                         @click="confirmDelete = true">
                     <Trash2 class="size-4"/>
                 </button>
@@ -98,9 +99,9 @@
         <section class="min-w-0">
             <NoContent v-if="items.data.length === 0"
                        :icon="ListVideo"
-                       title="Bu listede henüz video yok"
-                       :description="canManage ? 'Videoları izlerken “Kaydet” butonuyla bu listeye ekleyebilirsiniz.' : null"
-                       :link="{text: 'Videolara göz at', href: route('home')}"/>
+                       :title="$t('Bu listede henüz video yok')"
+                       :description="canManage ? $t('Videoları izlerken “Kaydet” butonuyla bu listeye ekleyebilirsiniz.') : null"
+                       :link="{text: $t('Videolara göz at'), href: route('home')}"/>
 
             <template v-else>
                 <PlaylistSort :options="sorts" :model-value="sort" @update:model-value="changeSort"/>
@@ -112,7 +113,7 @@
                                           :href="listVideoHref(item.video.id, playlist.id, sort, 'oldest')"
                                           :position="index + 1"
                                           :watched="item.watched"
-                                          :remove-label="canManage ? 'Listeden kaldır' : null"
+                                          :remove-label="canManage ? $t('Listeden kaldır') : null"
                                           @remove="removeItem(item)"/>
                     </li>
                 </TransitionGroup>
@@ -128,8 +129,8 @@
 
     <ConfirmDialog v-if="canManage" v-model:open="confirmDelete"
                    :loading="deleting"
-                   title="Liste silinsin mi?"
-                   :description="`“${playlist.title}” listesi kalıcı olarak silinir. Listedeki videolar silinmez.`"
+                   :title="$t('Liste silinsin mi?')"
+                   :description="$t('“:name” listesi kalıcı olarak silinir. Listedeki videolar silinmez.', {name: playlist.title})"
                    confirm-label="Listeyi sil"
                    @confirm="destroy"/>
 </AppLayout>

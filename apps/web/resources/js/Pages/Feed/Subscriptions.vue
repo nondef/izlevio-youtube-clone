@@ -11,7 +11,9 @@
     import SubscriptionRow from "@Components/Subscriptions/SubscriptionRow.vue";
     import SegmentedControl from "@Components/ui/SegmentedControl.vue";
     import {useToast} from "@Composables/useToast.js";
-    import {mergeById, useLiveVideoList} from "@Composables/useLiveVideoList.js";
+    import {mergeById} from "@Utils/array.js";
+    import {useLiveVideoList} from "@Composables/useLiveVideoList.js";
+    import {t, tc} from "@Utils/i18n.js";
 
     const props = defineProps({
         view: String,
@@ -22,8 +24,8 @@
     const toast = useToast()
 
     const views = [
-        {value: 'videos', label: 'Son videolar', icon: Clapperboard},
-        {value: 'channels', label: 'Kanallar', icon: Users},
+        {value: 'videos', label: t('Son videolar'), icon: Clapperboard},
+        {value: 'channels', label: t('Kanallar'), icon: Users},
     ]
 
     const changeView = view => view !== props.view && router.get(
@@ -74,11 +76,11 @@
         today.setHours(0, 0, 0, 0)
         const days = Math.floor((today - new Date(iso)) / 86_400_000) + 1
 
-        if (days <= 0) return 'Bugün'
-        if (days === 1) return 'Dün'
-        if (days < 7) return 'Bu hafta'
-        if (days < 30) return 'Bu ay'
-        return 'Daha eski'
+        if (days <= 0) return t('Bugün')
+        if (days === 1) return t('Dün')
+        if (days < 7) return t('Bu hafta')
+        if (days < 30) return t('Bu ay')
+        return t('Daha eski')
     }
 
     const groups = computed(() => (videos.value?.data ?? []).reduce((groups, video) => {
@@ -99,25 +101,25 @@
 </script>
 
 <template>
-<AppLayout head-title="Abonelikler" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
+<AppLayout :head-title="$t('Abonelikler')" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
     <NoContent v-if="channels.length === 0"
                :icon="Users"
-               title="Henüz bir kanala abone değilsiniz"
-               description="Abone olduğunuz kanalların yeni videoları burada, en yeniden eskiye listelenir."
-               :link="{text: 'Kanalları keşfet', href: route('channels')}"/>
+               :title="$t('Henüz bir kanala abone değilsiniz')"
+               :description="$t('Abone olduğunuz kanalların yeni videoları burada, en yeniden eskiye listelenir.')"
+               :link="{text: $t('Kanalları keşfet'), href: route('channels')}"/>
 
     <div v-else class="mx-auto max-w-[1720px]">
         <div class="flex flex-wrap items-center justify-between gap-4">
-            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Abonelikler</h1>
+            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $t('Abonelikler') }}</h1>
 
-            <SegmentedControl :model-value="view" :options="views" label="Görünüm" size="sm"
+            <SegmentedControl :model-value="view" :options="views" :label="$t('Görünüm')" size="sm"
                               @update:model-value="changeView"/>
         </div>
 
         <!-- Son videolar -->
         <template v-if="view === 'videos'">
             <!-- Kanal şeridi -->
-            <nav class="-mx-4 mt-5 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] sm:mx-0 sm:px-0" aria-label="Abone olunan kanallar">
+            <nav class="-mx-4 mt-5 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] sm:mx-0 sm:px-0" :aria-label="$t('Abone olunan kanallar')">
                 <ul class="stagger flex gap-2">
                     <li v-for="channel in channels" :key="channel.id" class="shrink-0">
                         <Link :href="route('channel.home', {identifier: channel.identifier})"
@@ -136,8 +138,8 @@
             </nav>
 
             <NoContent v-if="groups.length === 0"
-                       title="Henüz video yok"
-                       description="Abone olduğunuz kanallar video yayınladığında burada göreceksiniz."/>
+                       :title="$t('Henüz video yok')"
+                       :description="$t('Abone olduğunuz kanallar video yayınladığında burada göreceksiniz.')"/>
 
             <section v-for="group in groups" :key="group.label" class="mt-8" :aria-label="group.label">
                 <h2 class="mb-4 text-lg font-semibold">{{ group.label }}</h2>
@@ -156,11 +158,11 @@
         <!-- Kanallar: abonelikleri yönetme -->
         <section v-else class="mx-auto mt-6 max-w-4xl">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <p class="text-sm text-fg-muted">{{ channels.length }} kanala abonesiniz</p>
+                <p class="text-sm text-fg-muted">{{ $tc(':count kanala abonesiniz', channels.length) }}</p>
                 <label class="flex items-center gap-2 text-sm">
-                    <span class="text-fg-muted">Sırala</span>
+                    <span class="text-fg-muted">{{ $t('Sırala') }}</span>
                     <select v-model="sort" class="h-9 rounded-lg border border-line bg-surface shadow-card pr-8 pl-3 text-sm focus:border-accent focus:ring-3 focus:ring-accent/15">
-                        <option value="activity">Son yükleme</option>
+                        <option value="activity">{{ $t('Son yükleme') }}</option>
                         <option value="name">A-Z</option>
                     </select>
                 </label>

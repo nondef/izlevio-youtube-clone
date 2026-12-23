@@ -102,11 +102,11 @@
         <div class="actions">
             @if ($status === 419 || $status === 429 || $status >= 500)
                 <button type="button" class="btn btn-primary" onclick="location.reload()">
-                    {{ $status === 419 ? 'Sayfayı yenile' : 'Tekrar dene' }}
+                    {{ $status === 419 ? __('Sayfayı yenile') : __('Tekrar dene') }}
                 </button>
             @endif
             @if ($status !== 503)
-                <a href="{{ url('/') }}" class="btn {{ $status === 419 || $status === 429 || $status >= 500 ? 'btn-secondary' : 'btn-primary' }}">Ana sayfa</a>
+                <a href="{{ url('/') }}" class="btn {{ $status === 419 || $status === 429 || $status >= 500 ? 'btn-secondary' : 'btn-primary' }}">{{ __('Ana sayfa') }}</a>
             @endif
         </div>
     </main>

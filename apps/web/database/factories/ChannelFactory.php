@@ -25,13 +25,15 @@ class ChannelFactory extends Factory
 
     public function definition(): array
     {
-        $name = $this->faker->firstName().' '.$this->faker->randomElement(['TV', 'Vlog', 'Studio', 'Oyun', 'Mutfak', 'Teknoloji', 'Gezi', 'Müzik']);
+        $base = $this->faker->firstName().' '.$this->faker->randomElement(['TV', 'Vlog', 'Studio', 'Oyun', 'Mutfak', 'Teknoloji', 'Gezi', 'Müzik']);
 
+        // Üretimdeki gibi (CreateChannelForUser): ad benzersiz olsun diye rastgele ek, kullanıcı adı
+        // "ad-soyad-k3m9x" biçiminde ve sütun sınırları içinde (ad 60, kullanıcı adı 30)
         return [
-            'name' => $name,
+            'name' => $base.' '.Str::upper(Str::random(4)),
             'user_id' => User::factory(),
-            'identifier' => Str::slug($name).Str::lower(Str::random(3)),
-            'photo' => $this->avatar($name),
+            'identifier' => rtrim(Str::limit(Str::slug($base), 24, ''), '-').'-'.Str::lower(Str::random(5)),
+            'photo' => $this->avatar($base),
             'cover_photo' => 'https://images.unsplash.com/photo-1550293038-06c7e135fcc8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1171&q=80'
         ];
     }

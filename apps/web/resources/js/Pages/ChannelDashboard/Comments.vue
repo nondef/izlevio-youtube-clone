@@ -6,6 +6,7 @@
     import ChannelDashboard from "@/Layouts/ChannelDashboard.vue";
     import StudioComment from "@Components/Studio/StudioComment.vue";
     import {useToast} from "@Composables/useToast.js";
+    import {t} from "@Utils/i18n.js";
 
     const props = defineProps({
         channel: Object,
@@ -31,8 +32,8 @@
     }
 
     const statuses = [
-        {value: 'unanswered', label: 'Yanıtlanmamış'},
-        {value: 'all', label: 'Tümü'},
+        {value: 'unanswered', label: t('Yanıtlanmamış')},
+        {value: 'all', label: t('Tümü')},
     ]
 
     // ---- Liste ve sonsuz kaydırma ----
@@ -77,12 +78,12 @@
 </script>
 
 <template>
-<ChannelDashboard head-title="Yorumlar" title="Yorumlar"
-                  description="Tüm videolarınızdaki yorumları tek yerden yanıtlayın ve yönetin.">
+<ChannelDashboard :head-title="$t('Yorumlar')" :title="$t('Yorumlar')"
+                  :description="$t('Tüm videolarınızdaki yorumları tek yerden yanıtlayın ve yönetin.')">
     <div class="rounded-2xl border border-line bg-surface shadow-card">
         <!-- Filtreler -->
         <div class="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:flex-wrap sm:items-center sm:px-6">
-            <div class="flex rounded-xl bg-muted p-1" role="radiogroup" aria-label="Durum">
+            <div class="flex rounded-xl bg-muted p-1" role="radiogroup" :aria-label="$t('Durum')">
                 <button v-for="status in statuses" :key="status.value" type="button" role="radio"
                         :aria-checked="filters.status === status.value"
                         :class="filters.status === status.value ? 'bg-surface text-fg shadow-sm' : 'text-fg-muted hover:text-fg'"
@@ -95,18 +96,18 @@
             </div>
 
             <label class="flex items-center gap-2 text-sm">
-                <span class="sr-only">Video</span>
+                <span class="sr-only">{{ $t('Video@@tekil') }}</span>
                 <select :value="filters.video ?? ''" @change="visit({video: $event.target.value || null})"
                         class="h-10 max-w-64 rounded-xl border border-line bg-canvas pr-8 pl-3 text-sm focus:border-accent focus:ring-3 focus:ring-accent/15">
-                    <option value="">Tüm videolar</option>
+                    <option value="">{{ $t('Tüm videolar') }}</option>
                     <option v-for="video in videos" :key="video.id" :value="video.id">{{ video.title }}</option>
                 </select>
             </label>
 
             <form role="search" class="relative sm:ml-auto sm:w-64" @submit.prevent="visit({q: query.trim() || null})">
-                <label for="studio-comment-search" class="sr-only">Yorumlarda ara</label>
+                <label for="studio-comment-search" class="sr-only">{{ $t('Yorumlarda ara') }}</label>
                 <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle"/>
-                <input id="studio-comment-search" v-model="query" type="search" enterkeyhint="search" placeholder="Yorumlarda ara"
+                <input id="studio-comment-search" v-model="query" type="search" enterkeyhint="search" :placeholder="$t('Yorumlarda ara')"
                        class="h-10 w-full rounded-xl border border-line bg-canvas pr-3 pl-9 text-sm placeholder:text-fg-subtle focus:border-accent focus:ring-3 focus:ring-accent/15"
                        @search="!query && visit({q: null})">
             </form>
@@ -116,10 +117,10 @@
         <div v-if="items.length === 0 && !loading" class="flex flex-col items-center px-6 py-20 text-center">
             <span class="flex size-14 items-center justify-center rounded-2xl bg-muted text-fg-muted"><MessageSquare class="size-7"/></span>
             <p class="mt-4 font-semibold">
-                {{ filters.q || filters.video ? 'Filtrelere uyan yorum yok' : filters.status === 'unanswered' ? 'Yanıt bekleyen yorum yok' : 'Henüz yorum yok' }}
+                {{ filters.q || filters.video ? $t('Filtrelere uyan yorum yok') : filters.status === 'unanswered' ? $t('Yanıt bekleyen yorum yok') : $t('Henüz yorum yok') }}
             </p>
             <p class="mt-1 max-w-sm text-sm text-fg-muted">
-                {{ filters.status === 'unanswered' && !filters.q && !filters.video ? 'Tüm yorumları yanıtladınız. Yeni yorumlar geldikçe burada görünür.' : 'İzleyiciler yorum yaptıkça burada görünür.' }}
+                {{ filters.status === 'unanswered' && !filters.q && !filters.video ? $t('Tüm yorumları yanıtladınız. Yeni yorumlar geldikçe burada görünür.') : $t('İzleyiciler yorum yaptıkça burada görünür.') }}
             </p>
         </div>
 
@@ -137,7 +138,7 @@
                     <div class="h-3 w-3/4 rounded-full bg-muted"></div>
                 </div>
             </div>
-            <span class="sr-only">Yükleniyor...</span>
+            <span class="sr-only">{{ $t('Yükleniyor...') }}</span>
         </div>
     </div>
 

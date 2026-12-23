@@ -3,10 +3,10 @@
 namespace App\Models;
 
 use App\Traits\HasChannelPhoto;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Laravel\Scout\Attributes\SearchUsingPrefix;
 use Laravel\Scout\Searchable;
@@ -62,9 +62,24 @@ class Channel extends Model
         return $this->hasMany(Subscription::class, 'channel_id');
     }
 
+    /**
+     * Bir kullanıcının bu kanala aboneliği. Kullanıcıya göre süzülmediği için doğrudan okunmaz;
+     * yalnızca withUserSubscription / loadUserSubscription ile kullanıcı verilerek yüklenir.
+     */
     public function userSubscription()
     {
-        return $this->hasOne(Subscription::class, 'channel_id')->where('user_id', auth()->id());
+        return $this->hasOne(Subscription::class, 'channel_id');
+    }
+
+    /** @param  ?User  $user  misafirde null (abonelik yok) */
+    public function scopeWithUserSubscription(Builder $query, ?User $user): void
+    {
+        $query->with(['userSubscription' => fn ($query) => $query->where('user_id', $user?->id)]);
+    }
+
+    public function loadUserSubscription(?User $user): static
+    {
+        return $this->load(['userSubscription' => fn ($query) => $query->where('user_id', $user?->id)]);
     }
 
     public function subscribers()

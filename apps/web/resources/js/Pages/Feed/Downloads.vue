@@ -9,13 +9,10 @@
     import ConfirmDialog from "@Components/ui/ConfirmDialog.vue";
     import OfflinePlayer from "@Components/Downloads/OfflinePlayer.vue";
     import {useToast} from "@Composables/useToast.js";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
-    import {
-        cacheDownloadsPage,
-        formatBytes,
-        offlineSupported,
-        useOfflineDownloads,
-    } from "@Composables/useOfflineDownloads.js";
+    import {formatDuration, formatBytes} from "@Utils/format.js";
+    import {cacheDownloadsPage, offlineSupported} from "@Services/offlineDownloads.js";
+    import {useOfflineDownloads} from "@Composables/useOfflineDownloads.js";
+    import {t, tc} from "@Utils/i18n.js";
 
     const toast = useToast()
     const online = useOnline()
@@ -55,7 +52,7 @@
             await Promise.all(removed.map(remove))
 
             if (removed.length) {
-                toast.success(`Artık yayında olmayan ${removed.length} video cihazınızdan kaldırıldı`)
+                toast.success(tc('Artık yayında olmayan :count video cihazınızdan kaldırıldı', removed.length))
             }
         } catch {
             // Kontrol edilemezse bir sonraki ziyarette tekrar denenir
@@ -81,7 +78,7 @@
 
         await Promise.all(items.map(item => remove(item.id)))
         confirmOpen.value = false
-        toast.success(items.length > 1 ? 'Tüm indirilenler silindi' : 'İndirilen video silindi')
+        toast.success(items.length > 1 ? t('Tüm indirilenler silindi') : t('İndirilen video silindi'))
     }
 
     // Bu sayfadayken biten indirme listeye eklenince kısa süre vurgulanır
@@ -89,20 +86,20 @@
 
     const downloadedAgo = iso => {
         const days = Math.floor((Date.now() - new Date(iso)) / 86_400_000)
-        if (days === 0) return 'Bugün indirildi'
-        if (days === 1) return 'Dün indirildi'
-        return `${days} gün önce indirildi`
+        if (days === 0) return t('Bugün indirildi')
+        if (days === 1) return t('Dün indirildi')
+        return tc(':count gün önce indirildi', days)
     }
 </script>
 
 <template>
-<AppLayout head-title="İndirilenler" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
+<AppLayout :head-title="$t('İndirilenler')" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-5xl">
         <div class="flex flex-wrap items-center justify-between gap-4">
-            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">İndirilenler</h1>
+            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $t('İndirilenler') }}</h1>
             <Button v-if="list.length > 1" variant="ghost" @click="askDelete('all')">
                 <Trash2 class="size-4"/>
-                Tümünü sil
+                {{ $t('Tümünü sil') }}
             </Button>
         </div>
 
@@ -110,19 +107,19 @@
         <Transition name="reveal">
             <div v-if="!online" class="mt-4 flex items-center gap-3 rounded-2xl bg-muted px-4 py-3 text-sm">
                 <WifiOff class="size-5 shrink-0 text-fg-muted"/>
-                <p>İnternet bağlantınız yok. İndirdiğiniz videoları izlemeye devam edebilirsiniz.</p>
+                <p>{{ $t('İnternet bağlantınız yok. İndirdiğiniz videoları izlemeye devam edebilirsiniz.') }}</p>
             </div>
         </Transition>
 
         <NoContent v-if="!offlineSupported"
                    :icon="Download"
-                   title="Tarayıcınız indirmeyi desteklemiyor"
-                   description="Videoları internetsiz izlemek için güncel bir Chrome, Edge, Firefox ya da Safari kullanın."/>
+                   :title="$t('Tarayıcınız indirmeyi desteklemiyor')"
+                   :description="$t('Videoları internetsiz izlemek için güncel bir Chrome, Edge, Firefox ya da Safari kullanın.')"/>
 
         <template v-else>
             <!-- Oynatıcı -->
             <Transition name="reveal">
-            <section v-if="playing" class="mt-6" aria-label="Oynatılan video">
+            <section v-if="playing" class="mt-6" :aria-label="$t('Oynatılan video')">
                 <div class="-mx-4 sm:mx-0">
                     <OfflinePlayer :key="playing.id" :download="playing"/>
                 </div>
@@ -132,7 +129,7 @@
                         <h2 class="text-lg leading-snug font-bold sm:text-xl">{{ playing.title }}</h2>
                         <p v-if="playing.channel" class="mt-1 text-sm text-fg-muted">{{ playing.channel.name }}</p>
                     </div>
-                    <Button variant="ghost" size="icon-sm" aria-label="Oynatıcıyı kapat" @click="playing = null">
+                    <Button variant="ghost" size="icon-sm" :aria-label="$t('Oynatıcıyı kapat')" @click="playing = null">
                         <X class="size-5"/>
                     </Button>
                 </div>
@@ -141,7 +138,7 @@
 
             <!-- Süren indirmeler -->
             <section v-if="activeList.length" class="mt-8" aria-labelledby="active-downloads">
-                <h2 id="active-downloads" class="mb-3 text-lg font-semibold">İndiriliyor</h2>
+                <h2 id="active-downloads" class="mb-3 text-lg font-semibold">{{ $t('İndiriliyor') }}</h2>
                 <!-- Biten ya da iptal edilen indirme kayarak söner -->
                 <TransitionGroup tag="ul" name="row" class="relative space-y-2">
                     <li v-for="item in activeList" :key="item.id" class="flex items-center gap-3 rounded-2xl border border-line p-2 sm:gap-4">
@@ -155,7 +152,7 @@
                             </div>
                             <p class="mt-1.5 text-xs text-fg-muted tabular-nums">{{ item.quality }}p · %{{ Math.round(item.progress * 100) }}</p>
                         </div>
-                        <Button variant="ghost" size="icon-sm" aria-label="İndirmeyi iptal et" title="İndirmeyi iptal et"
+                        <Button variant="ghost" size="icon-sm" :aria-label="$t('İndirmeyi iptal et')" :title="$t('İndirmeyi iptal et')"
                                 @click="cancel(item.id)">
                             <X class="size-5"/>
                         </Button>
@@ -165,9 +162,9 @@
 
             <NoContent v-if="list.length === 0 && activeList.length === 0"
                        :icon="Download"
-                       title="Henüz indirilen video yok"
-                       description="Video sayfasındaki “İndir” butonuyla videoları bu tarayıcıya kaydedin, internet olmadan da izleyin."
-                       :link="online ? {text: 'Videolara göz at', href: route('home')} : null"/>
+                       :title="$t('Henüz indirilen video yok')"
+                       :description="$t('Video sayfasındaki “İndir” butonuyla videoları bu tarayıcıya kaydedin, internet olmadan da izleyin.')"
+                       :link="online ? {text: $t('Videolara göz at'), href: route('home')} : null"/>
 
             <!-- İndirilen videolar -->
             <section v-if="list.length" class="mt-8" aria-labelledby="downloaded">
@@ -176,12 +173,12 @@
                     <span class="inline-flex overflow-hidden tabular-nums">
                         <Transition name="count" mode="out-in"><span :key="list.length">{{ list.length }}</span></Transition>
                     </span>
-                    video
+                    {{ $tc('video', list.length) }}
                 </h2>
                     <p class="flex items-center gap-1.5 text-sm text-fg-muted">
                         <HardDrive class="size-4"/>
-                        {{ formatBytes(totalBytes) }} kullanılıyor
-                        <template v-if="quota"> · {{ formatBytes(quota) }} sınır</template>
+                        {{ $t(':size kullanılıyor', {size: formatBytes(totalBytes)}) }}
+                        <template v-if="quota"> · {{ $t(':size sınır', {size: formatBytes(quota)}) }}</template>
                     </p>
                 </div>
 
@@ -198,7 +195,7 @@
                                 </span>
                                 <span v-if="item.duration"
                                       class="absolute right-1.5 bottom-1.5 rounded-md bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-                                    {{ useFormattedDuration(item.duration) }}
+                                    {{ formatDuration(item.duration) }}
                                 </span>
                             </button>
 
@@ -232,18 +229,18 @@
                 </TransitionGroup>
 
                 <p class="mt-6 text-xs leading-relaxed text-fg-subtle">
-                    İndirilen videolar yalnızca bu tarayıcıda saklanır. Çıkış yaptığınızda ya da tarayıcı verilerini
-                    temizlediğinizde silinir.
+                    {{ $t('İndirilen videolar yalnızca bu tarayıcıda saklanır. Çıkış yaptığınızda ya da tarayıcı verilerini temizlediğinizde silinir.') }}
+                    
                 </p>
             </section>
         </template>
     </div>
 
     <ConfirmDialog v-model:open="confirmOpen"
-                   :title="pendingDelete === 'all' ? 'Tüm indirilenler silinsin mi?' : 'İndirilen video silinsin mi?'"
+                   :title="pendingDelete === 'all' ? $t('Tüm indirilenler silinsin mi?') : $t('İndirilen video silinsin mi?')"
                    :description="pendingDelete === 'all'
-                       ? 'Bu tarayıcıya indirdiğiniz tüm videolar silinir. İnternet varken yeniden indirebilirsiniz.'
-                       : 'Video bu tarayıcıdan silinir. İnternet varken yeniden indirebilirsiniz.'"
+                       ? $t('Bu tarayıcıya indirdiğiniz tüm videolar silinir. İnternet varken yeniden indirebilirsiniz.')
+                       : $t('Video bu tarayıcıdan silinir. İnternet varken yeniden indirebilirsiniz.')"
                    @confirm="destroy"/>
 </AppLayout>
 </template>

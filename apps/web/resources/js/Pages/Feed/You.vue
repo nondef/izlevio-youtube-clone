@@ -8,8 +8,9 @@
     import VideoLists from "@Components/VideoLists.vue";
     import PlaylistCard from "@Components/Playlist/PlaylistCard.vue";
     import Shelf from "@Components/Shelf.vue";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
-    import {formatBytes, offlineSupported, useOfflineDownloads} from "@Composables/useOfflineDownloads.js";
+    import {formatDuration, formatBytes} from "@Utils/format.js";
+    import {offlineSupported} from "@Services/offlineDownloads.js";
+    import {useOfflineDownloads} from "@Composables/useOfflineDownloads.js";
 
     defineProps({
         history: Array,
@@ -30,7 +31,7 @@
 </script>
 
 <template>
-<AppLayout head-title="Siz" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
+<AppLayout :head-title="$t('Siz')" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-[1720px] space-y-8">
         <!-- Profil -->
         <header class="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
@@ -46,7 +47,7 @@
                         @{{ channel.identifier }}
                         <span aria-hidden="true">·</span>
                         <Link :href="route('channel.home', {identifier: channel.identifier})" class="font-medium text-fg hover:underline">
-                            Kanalı görüntüle
+                            {{ $t('Kanalı görüntüle') }}
                         </Link>
                     </template>
                     <template v-else>{{ user.email }}</template>
@@ -56,46 +57,46 @@
                     <Button v-if="channel" variant="secondary" size="sm"
                             :href="route('channel-dashboard.index', {channel: channel.id})">
                         <LayoutDashboard class="size-4"/>
-                        Kanal paneli
+                        {{ $t('Kanal paneli') }}
                     </Button>
                     <Button variant="secondary" size="sm" :href="route('settings.index')">
                         <Settings class="size-4"/>
-                        Ayarlar
+                        {{ $t('Ayarlar') }}
                     </Button>
                 </div>
             </div>
         </header>
 
-        <Shelf title="Geçmiş" :icon="History" :href="route('feed.history.index')"
-               :empty="history.length === 0" empty-text="İzlediğiniz videolar burada görünür.">
+        <Shelf :title="$t('Geçmiş')" :icon="History" :href="route('feed.history.index')"
+               :empty="history.length === 0" :empty-text="$t('İzlediğiniz videolar burada görünür.')">
             <div v-for="video in history" :key="video.id" class="w-64 shrink-0 snap-start sm:w-72">
                 <VideoLists :video="video" show-channel-name/>
             </div>
         </Shelf>
 
-        <Shelf title="Oynatma listeleri" :icon="ListVideo" :href="route('feed.playlists.index')" :count="playlistsCount || undefined">
+        <Shelf :title="$t('Oynatma listeleri')" :icon="ListVideo" :href="route('feed.playlists.index')" :count="playlistsCount || undefined">
             <div v-for="playlist in playlists" :key="playlist.id" class="w-64 shrink-0 snap-start sm:w-72">
                 <PlaylistCard :playlist="playlist" :icon="playlistIcons[playlist.id]"/>
             </div>
         </Shelf>
 
-        <Shelf title="Daha sonra izle" :icon="Clock3" :href="route('playlist.watchLater.index')" :count="watchLater.total || undefined"
-               :empty="watchLater.videos.length === 0" empty-text="Videolardaki “Kaydet” butonuyla daha sonra izlemek için ekleyin.">
+        <Shelf :title="$t('Daha sonra izle')" :icon="Clock3" :href="route('playlist.watchLater.index')" :count="watchLater.total || undefined"
+               :empty="watchLater.videos.length === 0" :empty-text="$t('Videolardaki “Kaydet” butonuyla daha sonra izlemek için ekleyin.')">
             <div v-for="video in watchLater.videos" :key="video.id" class="w-64 shrink-0 snap-start sm:w-72">
                 <VideoLists :video="video" show-channel-name/>
             </div>
         </Shelf>
 
-        <Shelf title="Beğendiğim videolar" :icon="ThumbsUp" :href="route('playlist.videos.like.index')" :count="liked.total || undefined"
-               :empty="liked.videos.length === 0" empty-text="Beğendiğiniz videolar burada görünür.">
+        <Shelf :title="$t('Beğendiğim videolar')" :icon="ThumbsUp" :href="route('playlist.videos.like.index')" :count="liked.total || undefined"
+               :empty="liked.videos.length === 0" :empty-text="$t('Beğendiğiniz videolar burada görünür.')">
             <div v-for="video in liked.videos" :key="video.id" class="w-64 shrink-0 snap-start sm:w-72">
                 <VideoLists :video="video" show-channel-name/>
             </div>
         </Shelf>
 
-        <Shelf v-if="offlineSupported" title="İndirilenler" :icon="Download" :href="route('feed.downloads.index')"
+        <Shelf v-if="offlineSupported" :title="$t('İndirilenler')" :icon="Download" :href="route('feed.downloads.index')"
                :count="downloads.length || undefined"
-               :empty="downloads.length === 0" empty-text="İndirdiğiniz videoları internet olmadan izleyebilirsiniz.">
+               :empty="downloads.length === 0" :empty-text="$t('İndirdiğiniz videoları internet olmadan izleyebilirsiniz.')">
             <Link v-for="item in downloads" :key="item.id" :href="route('feed.downloads.index')"
                   class="group w-64 shrink-0 snap-start sm:w-72">
                 <div class="relative overflow-hidden rounded-xl bg-muted">
@@ -103,7 +104,7 @@
                          class="aspect-video w-full object-cover transition duration-300 group-hover:scale-[1.03]">
                     <span v-if="item.duration"
                           class="absolute right-2 bottom-2 rounded-md bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-                        {{ useFormattedDuration(item.duration) }}
+                        {{ formatDuration(item.duration) }}
                     </span>
                 </div>
                 <h3 class="mt-3 line-clamp-2 leading-snug font-semibold group-hover:text-fg-muted">{{ item.title }}</h3>

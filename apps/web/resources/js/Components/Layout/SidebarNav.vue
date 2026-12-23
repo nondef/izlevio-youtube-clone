@@ -17,6 +17,7 @@ import {
 } from "@lucide/vue";
 import Button from "../ui/Button.vue";
 import Avatar from "@Components/ui/Avatar.vue";
+import {t} from "@Utils/i18n.js";
 
 defineProps({
     collapsed: Boolean,
@@ -34,8 +35,8 @@ const visibleSubscriptions = computed(() => {
 })
 
 const mainMenus = [
-    { label: 'Ana sayfa', icon: House, href: route('home'), active: route().current('home') },
-    { label: 'Kanallar', icon: Compass, href: route('channels'), active: route().current('channels') },
+    { label: t('Ana sayfa'), icon: House, href: route('home'), active: route().current('home') },
+    { label: t('Kanallar'), icon: Compass, href: route('channels'), active: route().current('channels') },
 ]
 
 const userMenus = computed(() => {
@@ -45,49 +46,49 @@ const userMenus = computed(() => {
 
     return [
         {
-            label: 'Kanalım',
+            label: t('Kanalım'),
             icon: SquareUserRound,
             href: route('channel.home', { identifier: channel.value.identifier }),
             active: route().current('channel.*', { identifier: channel.value.identifier }),
         },
         {
-            label: 'İzleme geçmişi',
+            label: t('İzleme geçmişi'),
             icon: Clock3Icon,
             href: route('feed.history.index'),
             active: route().current('feed.history.index'),
         },
         {
-            label: 'Daha sonra izle',
+            label: t('Daha sonra izle'),
             icon: RotateCcwClockIcon,
             href: route('playlist.watchLater.index'),
             active: route().current('playlist.watchLater.index'),
         },
         {
-            label: 'Beğendiğim videolar',
+            label: t('Beğendiğim videolar'),
             icon: ThumbsUpIcon,
             href: route('playlist.videos.like.index'),
             active: route().current('playlist.videos.like.index'),
         },
         {
-            label: 'Oynatma listeleri',
+            label: t('Oynatma listeleri'),
             icon: ListVideo,
             href: route('feed.playlists.index'),
             active: route().current('feed.playlists.index') || route().current('playlist.show'),
         },
         {
-            label: 'İndirilenler',
+            label: t('İndirilenler'),
             icon: Download,
             href: route('feed.downloads.index'),
             active: route().current('feed.downloads.index'),
         },
         {
-            label: 'Studio',
+            label: t('Stüdyo'),
             icon: SquarePlayIcon,
             href: route('channel-dashboard.index', { channel: channel.value.id }),
             active: route().current('channel-dashboard.index'),
         },
         {
-            label: 'Hesap',
+            label: t('Hesap'),
             icon: User2,
             href: route('settings.index'),
             active: route().current('settings.*')
@@ -106,7 +107,7 @@ function itemClass(active, collapsed) {
 </script>
 
 <template>
-    <nav aria-label="Ana menü" :class="collapsed ? 'px-1 py-2' : 'p-3'">
+    <nav :aria-label="$t('Ana menü')" :class="collapsed ? 'px-1 py-2' : 'p-3'">
         <!-- Ana menü -->
         <ul :class="collapsed ? 'space-y-1' : 'space-y-0.5'">
             <li v-for="item in mainMenus" :key="item.label">
@@ -127,7 +128,7 @@ function itemClass(active, collapsed) {
                   :aria-current="route().current('feed.subscriptions.index') ? 'page' : undefined"
                   :class="route().current('feed.subscriptions.index') && 'bg-muted'"
                   class="group/section flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-fg transition-colors hover:bg-muted">
-                Abonelikler
+                {{ $t('Abonelikler') }}
                 <ChevronRight class="size-4 text-fg-subtle transition-transform group-hover/section:translate-x-0.5"/>
             </Link>
 
@@ -148,7 +149,7 @@ function itemClass(active, collapsed) {
                             class="flex w-full items-center gap-4 rounded-xl px-3 py-2.5 text-sm text-fg-muted transition-colors hover:bg-muted hover:text-fg">
                         <ChevronDown class="size-5 shrink-0 transition-transform"
                                      :class="showAllSubscriptions && 'rotate-180'"/>
-                        {{ showAllSubscriptions ? 'Daha az göster' : 'Daha fazla göster' }}
+                        {{ showAllSubscriptions ? $t('Daha az göster') : $t('Daha fazla göster') }}
                     </button>
                 </li>
             </ul>
@@ -162,7 +163,7 @@ function itemClass(active, collapsed) {
                   :aria-current="route().current('feed.you.index') ? 'page' : undefined"
                   :class="[route().current('feed.you.index') && 'bg-muted', collapsed && 'justify-center px-0 text-xs']"
                   class="group/section flex items-center gap-1.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-fg transition-colors hover:bg-muted">
-                Siz
+                {{ $t('Siz') }}
                 <ChevronRight class="size-4 text-fg-subtle transition-transform group-hover/section:translate-x-0.5"/>
             </Link>
 
@@ -180,9 +181,9 @@ function itemClass(active, collapsed) {
 
         <div v-if="!channel && !collapsed" class="mt-4 rounded-2xl border border-line bg-surface p-4 shadow-card">
             <p class="text-sm text-fg-muted">
-                Videoları beğenmek, yorum yapmak ve kanallara abone olmak için giriş yapın.
+                {{ $t('Videoları beğenmek, yorum yapmak ve kanallara abone olmak için giriş yapın.') }}
             </p>
-            <Button :href="route('login')" size="sm" class="mt-3">Giriş yap</Button>
+            <Button :href="route('login')" size="sm" class="mt-3">{{ $t('Giriş yap') }}</Button>
         </div>
     </nav>
 </template>

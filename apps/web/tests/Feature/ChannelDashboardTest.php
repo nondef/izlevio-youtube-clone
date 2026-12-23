@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Videos\DeleteVideo;
 use App\Models\Channel;
 use App\Models\User;
 use App\Models\Video;
@@ -115,7 +116,7 @@ class ChannelDashboardTest extends TestCase
         // Silme bir transaction içinde (ör. hesap silme) ve sonraki bir adım hata veriyor
         try {
             DB::transaction(function () use ($video) {
-                $video->delete();
+                app(DeleteVideo::class)($video);
 
                 throw new RuntimeException('sonraki adım başarısız');
             });
@@ -129,7 +130,7 @@ class ChannelDashboardTest extends TestCase
         $raw->assertExists('raw-video-files/kaynak.mp4');
 
         // Geri alınan silme modeli "silinmiş" işaretli bırakır; kayıt yeniden okunur
-        DB::transaction(fn () => Video::findOrFail($video->id)->delete());
+        DB::transaction(fn () => app(DeleteVideo::class)(Video::findOrFail($video->id)));
 
         $this->assertModelMissing($video);
         $this->assertSame([], $media->allFiles($video->mediaDirectory()));

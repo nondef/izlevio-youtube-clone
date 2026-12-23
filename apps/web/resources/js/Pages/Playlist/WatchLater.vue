@@ -11,7 +11,8 @@
     import PlaylistSkeleton from "@Components/Playlist/PlaylistSkeleton.vue";
     import {useToast} from "@Composables/useToast.js";
     import {listVideoHref, usePlaylistItems} from "@Composables/usePlaylistItems.js";
-    import {prefersReducedMotion} from "@Composables/useViewTransition.js";
+    import {prefersReducedMotion} from "@Utils/viewTransition.js";
+    import {t, tc} from "@Utils/i18n.js";
 
     const props = defineProps({
         items: Object,
@@ -23,8 +24,8 @@
     const {items, total, loading, sentinel, remove} = usePlaylistItems(props)
 
     const sorts = [
-        {value: 'newest', label: 'En son eklenenler'},
-        {value: 'oldest', label: 'İlk eklenenler'},
+        {value: 'newest', label: t('En son eklenenler')},
+        {value: 'oldest', label: t('İlk eklenenler')},
     ]
 
     const changeSort = sort => router.get(
@@ -36,7 +37,7 @@
     const removeItem = item => remove(
         item,
         route('playlist.watchLater.destroy', {video: item.video.id}),
-        'Video listeden kaldırıldı',
+        t('Video listeden kaldırıldı'),
     )
 
     const confirmClear = ref(false)
@@ -64,7 +65,7 @@
             confirmClear.value = false
             await sweepWatched()
             router.reload({only: ['items', 'total'], preserveScroll: true, onFinish: () => sweeping.value = new Map()})
-            toast.success(data.removed > 0 ? `${data.removed} izlenmiş video kaldırıldı` : 'Kaldırılacak izlenmiş video yok')
+            toast.success(data.removed > 0 ? tc(':count izlenmiş video kaldırıldı', data.removed) : t('Kaldırılacak izlenmiş video yok'))
         } catch (error) {
             toast.error(error)
         } finally {
@@ -74,9 +75,9 @@
 </script>
 
 <template>
-<AppLayout head-title="Daha sonra izle" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
+<AppLayout :head-title="$t('Daha sonra izle')" :card="false" class="px-4 py-6 sm:px-6 lg:px-8">
     <div class="mx-auto grid grid-cols-1 max-w-7xl items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-8">
-        <PlaylistCover title="Daha sonra izle" :video="items.data[0]?.video"
+        <PlaylistCover :title="$t('Daha sonra izle')" :video="items.data[0]?.video"
                        :play-href="items.data[0] && listVideoHref(items.data[0].video.id, 'WL', sort, 'newest')"
                        :total="total" :icon="Clock3">
             <template #actions>
@@ -84,7 +85,7 @@
                         class="group/clear inline-flex h-10 items-center gap-2 rounded-full bg-white/15 px-4 text-sm font-medium backdrop-blur transition-colors hover:bg-white/25"
                         @click="confirmClear = true">
                     <CheckCheck class="size-4 group-hover/clear:animate-[like-pop_450ms_cubic-bezier(0.3,1.5,0.5,1)]"/>
-                    İzlediklerimi kaldır
+                    {{ $t('İzlediklerimi kaldır') }}
                 </button>
             </template>
         </PlaylistCover>
@@ -92,9 +93,9 @@
         <section class="min-w-0">
             <NoContent v-if="items.data.length === 0"
                        :icon="Clock3"
-                       title="Listeniz boş"
-                       description="Videoların altındaki “Daha sonra izle” butonuyla kaydettikleriniz burada birikir."
-                       :link="{text: 'Videolara göz at', href: route('home')}"/>
+                       :title="$t('Listeniz boş')"
+                       :description="$t('Videoların altındaki “Daha sonra izle” butonuyla kaydettikleriniz burada birikir.')"
+                       :link="{text: $t('Videolara göz at'), href: route('home')}"/>
 
             <template v-else>
                 <PlaylistSort :options="sorts" :model-value="sort" @update:model-value="changeSort"/>
@@ -108,7 +109,7 @@
                                           :href="listVideoHref(item.video.id, 'WL', sort, 'newest')"
                                           :position="index + 1"
                                           :watched="item.watched"
-                                          remove-label="Daha sonra izle listesinden kaldır"
+                                          :remove-label="$t('Daha sonra izle listesinden kaldır')"
                                           @remove="removeItem(item)"/>
                     </li>
                 </TransitionGroup>
@@ -122,9 +123,9 @@
 
     <ConfirmDialog v-model:open="confirmClear"
                    :loading="clearing"
-                   title="İzlenen videolar kaldırılsın mı?"
-                   description="İzlediğiniz tüm videolar “Daha sonra izle” listesinden kaldırılır."
-                   confirm-label="Kaldır"
+                   :title="$t('İzlenen videolar kaldırılsın mı?')"
+                   :description="$t('İzlediğiniz tüm videolar “Daha sonra izle” listesinden kaldırılır.')"
+                   :confirm-label="$t('Kaldır')"
                    @confirm="clearWatched"/>
 </AppLayout>
 </template>

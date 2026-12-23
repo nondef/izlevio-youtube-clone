@@ -67,13 +67,13 @@ function onKeydown(event) {
               class="flex h-7 items-center gap-1 rounded-lg bg-muted pr-1 pl-2.5 text-sm">
             {{ tag }}
             <button type="button" class="flex size-5 items-center justify-center rounded-md hover:bg-muted-strong"
-                    :aria-label="`${tag} etiketini kaldır`" @click="remove(index)">
+                    :aria-label="$t(':tag etiketini kaldır', {tag})" @click="remove(index)">
                 <X class="size-3.5"/>
             </button>
         </span>
 
             <input :id="id" v-model="draft" :maxlength="maxLength" :disabled="model.length >= max"
-                   :placeholder="model.length ? '' : 'Etiket yazıp Enter’a basın'"
+                   :placeholder="model.length ? '' : $t('Etiket yazıp Enter’a basın')"
                    :aria-invalid="!!error || undefined"
                    class="h-7 min-w-32 flex-1 border-0 bg-transparent px-1.5 text-sm text-fg placeholder:text-fg-subtle focus:ring-0"
                    @keydown="onKeydown" @blur="add">

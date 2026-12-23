@@ -1,7 +1,7 @@
 import {onBeforeUnmount} from "vue";
 import {router} from "@inertiajs/vue3";
-import {onVideoEvent} from "./useUploadManager.js";
-import {listen} from "./realtime.js";
+import {onVideoEvent} from "../Services/studioVideoEvents.js";
+import {listen} from "../Services/realtime.js";
 
 /**
  * Açık sayfadaki video listesini sayfayı yenilemeden günceller: yalnızca verilen
@@ -38,13 +38,4 @@ export function useLiveVideoList(only, {events = ['ready'], publicUpdates = fals
         offPublic()
         clearTimeout(timer)
     })
-}
-
-/**
- * Sonsuz kaydırmalı listeler için: sunucudan gelen ilk sayfayı mevcut listenin başına
- * yerleştirir; daha önce aşağı kaydırılıp yüklenmiş videolar kaybolmaz, tekrar edenler atılır.
- */
-export function mergeById(fresh, existing) {
-    const ids = new Set(fresh.map(item => item.id))
-    return [...fresh, ...existing.filter(item => !ids.has(item.id))]
 }

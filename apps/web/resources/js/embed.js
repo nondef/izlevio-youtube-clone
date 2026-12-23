@@ -5,7 +5,7 @@ import Hls from "hls.js";
 import "plyr/dist/plyr.css";
 import "../css/player.css";
 import "../css/embed.css";
-import { plyrBaseOptions } from "./Composables/plyrOptions.js";
+import {plyrBaseOptions} from "@Config/plyr.js";
 
 const root = document.getElementById('embed')
 

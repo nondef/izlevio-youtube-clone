@@ -25,7 +25,8 @@ import Toaster from "@Components/ui/Toaster.vue";
 import UploadIndicator from "@Components/Uploads/UploadIndicator.vue";
 import NotificationBell from "@Components/Layout/NotificationBell.vue";
 import MobileTabBar from "@Components/Layout/MobileTabBar.vue";
-import { usePageEnter } from "@Composables/useViewTransition.js";
+import LanguageSwitcher from "@Components/Layout/LanguageSwitcher.vue";
+import { usePageEnter } from "@Composables/usePageEnter.js";
 
 // İlk açılışta ya da View Transitions olmayan tarayıcıda içerik belirerek gelir
 const pageEnter = usePageEnter()
@@ -73,7 +74,7 @@ watch(isDesktop, value => value && !props.hideSidebar && (drawerOpen.value = fal
             <header
                 class="vt-app-header sticky top-0 z-40 flex h-14 items-center gap-2 bg-canvas/85 px-2 backdrop-blur-md sm:gap-4 sm:px-4">
                 <div class="flex shrink-0 items-center gap-1 sm:gap-3">
-                    <Button variant="ghost" size="icon" aria-label="Menüyü aç/kapat" @click="toggleSidebar">
+                    <Button variant="ghost" size="icon" :aria-label="$t('Menüyü aç/kapat')" @click="toggleSidebar">
                         <Menu class="size-5"/>
                     </Button>
                     <Brand/>
@@ -88,13 +89,14 @@ watch(isDesktop, value => value && !props.hideSidebar && (drawerOpen.value = fal
                             :href="route('channel-dashboard.video.upload.index', {channel: page.props.auth.channel.id})"
                             variant="secondary" size="sm" class="max-md:hidden">
                         <Upload class="size-4"/>
-                        Yükle
+                        {{ $t('Yükle') }}
                     </Button>
                     <UploadIndicator/>
+                    <LanguageSwitcher/>
                     <ThemeToggle/>
                     <NotificationBell v-if="page.props.auth.user"/>
                     <UserMenu v-if="page.props.auth.user"/>
-                    <Button v-else :href="route('login')" variant="outline" size="sm">Giriş yap</Button>
+                    <Button v-else :href="route('login')" variant="outline" size="sm">{{ $t('Giriş yap') }}</Button>
                 </div>
             </header>
 
@@ -127,12 +129,12 @@ watch(isDesktop, value => value && !props.hideSidebar && (drawerOpen.value = fal
                     <DialogContent
                         class="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] overflow-y-auto bg-surface shadow-2xl data-[state=open]:animate-slide-in-left data-[state=closed]:animate-slide-out-left">
                         <VisuallyHidden>
-                            <DialogTitle>Menü</DialogTitle>
-                            <DialogDescription>Site içi gezinme</DialogDescription>
+                            <DialogTitle>{{ $t('Menü') }}</DialogTitle>
+                            <DialogDescription>{{ $t('Site içi gezinme') }}</DialogDescription>
                         </VisuallyHidden>
                         <div class="flex h-14 items-center gap-3 px-2">
                             <DialogClose as-child>
-                                <Button variant="ghost" size="icon" aria-label="Menüyü kapat">
+                                <Button variant="ghost" size="icon" :aria-label="$t('Menüyü kapat')">
                                     <X class="size-5"/>
                                 </Button>
                             </DialogClose>

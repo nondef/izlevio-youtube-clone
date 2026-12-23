@@ -1,6 +1,7 @@
 <script setup>
     import {computed, ref} from "vue";
     import {useElementSize} from "@vueuse/core";
+    import {intlLocale} from "@Utils/i18n.js";
 
     const props = defineProps({
         // [{date: 'YYYY-MM-DD', views: Number}]
@@ -15,9 +16,9 @@
     const height = 240
     const pad = {top: 12, right: 12, bottom: 28, left: 44}
 
-    const numberFormat = new Intl.NumberFormat('tr')
-    const shortDate = new Intl.DateTimeFormat('tr', {day: 'numeric', month: 'short'})
-    const longDate = new Intl.DateTimeFormat('tr', {day: 'numeric', month: 'long', weekday: 'long'})
+    const numberFormat = new Intl.NumberFormat(intlLocale)
+    const shortDate = new Intl.DateTimeFormat(intlLocale, {day: 'numeric', month: 'short'})
+    const longDate = new Intl.DateTimeFormat(intlLocale, {day: 'numeric', month: 'long', weekday: 'long'})
     const parse = date => new Date(`${date}T00:00:00`)
 
     // Y ekseni için "temiz" bir üst sınır ve 4 eşit aralık (0 / 5 / 10 / 15 / 20 gibi)
@@ -79,7 +80,7 @@
 <template>
 <div ref="container" class="relative" @mouseleave="hovered = null">
     <svg v-if="width > 0" :width="width" :height="height" class="block touch-none"
-         role="img" aria-label="Günlük görüntülenme grafiği; ayrıntılar aşağıdaki tabloda"
+         role="img" :aria-label="$t('Günlük görüntülenme grafiği; ayrıntılar aşağıdaki tabloda')"
          @mousemove="onMove" @pointerdown="onMove">
         <!-- Izgara ve Y ekseni -->
         <g>
@@ -118,13 +119,13 @@
         <p class="text-fg-muted">{{ longDate.format(parse(hovered.date)) }}</p>
         <p class="mt-0.5 flex items-center gap-1.5 font-semibold">
             <span class="size-2 rounded-full bg-accent" aria-hidden="true"></span>
-            {{ numberFormat.format(hovered.views) }} görüntülenme
+            {{ $tc(':count görüntülenme', hovered.views, {count: numberFormat.format(hovered.views)}) }}
         </p>
     </div>
 
     <table class="sr-only">
-        <caption>Son {{ series.length }} günün günlük görüntülenmeleri</caption>
-        <thead><tr><th scope="col">Tarih</th><th scope="col">Görüntülenme</th></tr></thead>
+        <caption>{{ $tc('Son :count günün günlük görüntülenmeleri', series.length) }}</caption>
+        <thead><tr><th scope="col">{{ $t('Tarih') }}</th><th scope="col">{{ $t('Görüntülenme') }}</th></tr></thead>
         <tbody>
             <tr v-for="point in series" :key="point.date">
                 <td>{{ longDate.format(parse(point.date)) }}</td>

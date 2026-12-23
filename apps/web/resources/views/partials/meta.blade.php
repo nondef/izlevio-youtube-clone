@@ -12,7 +12,7 @@
 @endif
 
 <meta property="og:site_name" content="{{ config('app.name') }}">
-<meta property="og:locale" content="tr_TR">
+<meta property="og:locale" content="{{ app()->getLocale() === 'en' ? 'en_US' : 'tr_TR' }}">
 <meta property="og:type" content="{{ $meta->type }}">
 <meta property="og:title" content="{{ $meta->title }}">
 <meta property="og:description" content="{{ $meta->description }}">

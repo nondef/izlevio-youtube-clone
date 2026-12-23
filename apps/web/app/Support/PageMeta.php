@@ -35,7 +35,7 @@ final class PageMeta
     {
         return new self(
             title: config('app.name'),
-            description: 'Videolar izleyin, kanallara abone olun ve kendi videolarınızı paylaşın.',
+            description: __('Videolar izleyin, kanallara abone olun ve kendi videolarınızı paylaşın.'),
         );
     }
 
@@ -56,7 +56,7 @@ final class PageMeta
 
         return new self(
             title: $video->title,
-            description: self::excerpt($video->description) ?: "{$video->channel->name} kanalından bir video",
+            description: self::excerpt($video->description) ?: __(':channel kanalından bir video', ['channel' => $video->channel->name]),
             image: self::absolute($video->video_thumbnail),
             url: route('view', ['v' => $video->id]),
             type: 'video.other',
@@ -68,7 +68,7 @@ final class PageMeta
     {
         return new self(
             title: $channel->name,
-            description: self::excerpt($channel->description) ?: "{$channel->name} kanalının videoları",
+            description: self::excerpt($channel->description) ?: __(':channel kanalının videoları', ['channel' => $channel->name]),
             image: self::absolute($channel->channel_photo_url),
             url: route('channel.home', ['identifier' => $channel->identifier]),
             type: 'profile',

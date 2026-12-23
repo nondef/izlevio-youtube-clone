@@ -2,6 +2,7 @@ import {computed, ref} from "vue";
 import {usePage} from "@inertiajs/vue3";
 import {useAuthPrompt} from "./useAuthPrompt.js";
 import {useToast} from "./useToast.js";
+import {t} from "@Utils/i18n.js";
 
 /**
  * Kanala abone olma / abonelikten çıkma.
@@ -51,13 +52,13 @@ export function useSubscription(channel, authUser) {
                 subscription.value = null
                 count.value--
                 updateSidebar(false)
-                toast.success(`${channel.name} aboneliğinden çıkıldı`)
+                toast.success(t(':name aboneliğinden çıkıldı', {name: channel.name}))
             } else {
                 const {data} = await axios.post(route('subscription.store', {channel: channel.id}))
                 subscription.value = data
                 count.value++
                 updateSidebar(true)
-                toast.success(`${channel.name} kanalına abone oldunuz`)
+                toast.success(t(':name kanalına abone oldunuz', {name: channel.name}))
             }
         } catch (error) {
             toast.error(error)

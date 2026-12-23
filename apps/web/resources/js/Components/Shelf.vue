@@ -35,13 +35,13 @@
         </h2>
 
         <div class="flex shrink-0 items-center gap-1">
-            <Button v-if="href" :href="href" variant="outline" size="sm">Tümünü göster</Button>
+            <Button v-if="href" :href="href" variant="outline" size="sm">{{ $t('Tümünü göster') }}</Button>
             <template v-if="!empty">
-                <Button variant="ghost" size="icon-sm" class="max-md:hidden" aria-label="Geri kaydır"
+                <Button variant="ghost" size="icon-sm" class="max-md:hidden" :aria-label="$t('Geri kaydır')"
                         :disabled="arrivedState.left" @click="scrollBy(-1)">
                     <ChevronLeft class="size-5"/>
                 </Button>
-                <Button variant="ghost" size="icon-sm" class="max-md:hidden" aria-label="İleri kaydır"
+                <Button variant="ghost" size="icon-sm" class="max-md:hidden" :aria-label="$t('İleri kaydır')"
                         :disabled="arrivedState.right" @click="scrollBy(1)">
                     <ChevronRight class="size-5"/>
                 </Button>

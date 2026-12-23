@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Videos\DeleteVideo;
 use App\Models\Channel;
 use App\Models\Comment;
 use App\Models\User;
@@ -115,7 +116,7 @@ class UserBanTest extends TestCase
         $this->actingAs($owner)->postJson(route('votes.store', [$hidden->id, 'up']))->assertNotFound();
 
         // Video silinince gizli yorumlar da gider
-        $video->delete();
+        app(DeleteVideo::class)($video);
         $this->assertSame(0, Comment::withHidden()->count());
     }
 

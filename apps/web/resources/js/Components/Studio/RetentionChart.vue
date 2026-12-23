@@ -1,7 +1,7 @@
 <script setup>
     import {computed, ref} from "vue";
     import {useElementSize} from "@vueuse/core";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
+    import {formatDuration} from "@Utils/format.js";
 
     // İzleyici eğrisi: videonun her noktasına ulaşan izleyici yüzdesi (ViewsChart ile aynı görsel dil)
     const props = defineProps({
@@ -32,7 +32,7 @@
         ? `${linePath.value} L${points.value.at(-1).x},${pad.top + plotHeight} L${points.value[0].x},${pad.top + plotHeight} Z`
         : '')
 
-    const at = percent => props.duration ? useFormattedDuration(Math.round(props.duration * percent / 100)) : `%${percent}`
+    const at = percent => props.duration ? formatDuration(Math.round(props.duration * percent / 100)) : `%${percent}`
     const xLabels = computed(() => points.value.filter(point => point.percent % 25 === 0))
 
     const hovered = ref(null)
@@ -50,7 +50,7 @@
 <template>
 <div ref="container" class="relative" @mouseleave="hovered = null">
     <svg v-if="width > 0" :width="width" :height="height" class="block touch-none"
-         role="img" aria-label="İzleyici eğrisi; ayrıntılar aşağıdaki tabloda"
+         role="img" :aria-label="$t('İzleyici eğrisi; ayrıntılar aşağıdaki tabloda')"
          @mousemove="onMove" @pointerdown="onMove">
         <g>
             <template v-for="tick in yTicks" :key="tick">
@@ -81,13 +81,13 @@
         <p class="text-fg-muted tabular-nums">{{ at(hovered.percent) }} · videonun %{{ hovered.percent }}'i</p>
         <p class="mt-0.5 flex items-center gap-1.5 font-semibold">
             <span class="size-2 rounded-full bg-accent" aria-hidden="true"></span>
-            İzleyicilerin %{{ hovered.share }}'i buraya ulaştı
+            {{ $t('İzleyicilerin %:percent\'i buraya ulaştı', {percent: hovered.share}) }}
         </p>
     </div>
 
     <table class="sr-only">
-        <caption>Videonun her noktasına ulaşan izleyici yüzdesi</caption>
-        <thead><tr><th scope="col">Videodaki an</th><th scope="col">Ulaşan izleyici</th></tr></thead>
+        <caption>{{ $t('Videonun her noktasına ulaşan izleyici yüzdesi') }}</caption>
+        <thead><tr><th scope="col">{{ $t('Videodaki an') }}</th><th scope="col">{{ $t('Ulaşan izleyici') }}</th></tr></thead>
         <tbody>
             <tr v-for="point in curve" :key="point.percent">
                 <td>{{ at(point.percent) }} (%{{ point.percent }})</td>

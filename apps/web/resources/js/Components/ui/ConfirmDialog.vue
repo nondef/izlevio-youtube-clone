@@ -9,6 +9,7 @@
         AlertDialogTitle,
     } from "reka-ui";
     import Button from "./Button.vue";
+    import {t} from "@Utils/i18n.js";
 
     const open = defineModel('open', {type: Boolean, default: false})
 
@@ -17,7 +18,7 @@
         description: String,
         confirmLabel: {
             type: String,
-            default: 'Sil',
+            default: () => t('Sil'),
         },
         loading: Boolean,
     })
@@ -36,7 +37,7 @@
             </AlertDialogDescription>
             <div class="mt-6 flex justify-end gap-2">
                 <AlertDialogCancel as-child>
-                    <Button variant="ghost">Vazgeç</Button>
+                    <Button variant="ghost">{{ $t('Vazgeç') }}</Button>
                 </AlertDialogCancel>
                 <!-- Onay butonu diyaloğu kendisi kapatmaz; işlem bitince ebeveyn kapatır -->
                 <Button variant="danger" :loading="loading" @click="emit('confirm')">{{ confirmLabel }}</Button>

@@ -8,6 +8,6 @@
             <div class="h-3 w-2/3 rounded-full bg-muted"></div>
         </div>
     </div>
-    <span class="sr-only">Yükleniyor...</span>
+    <span class="sr-only">{{ $t('Yükleniyor...') }}</span>
 </div>
 </template>

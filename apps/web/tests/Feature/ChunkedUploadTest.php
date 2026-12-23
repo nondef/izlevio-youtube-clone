@@ -151,6 +151,51 @@ class ChunkedUploadTest extends TestCase
         $this->assertSame([], Storage::disk('local')->files('chunked-uploads'));
     }
 
+    public function test_final_step_can_be_retried_when_the_video_could_not_be_created(): void
+    {
+        $owner = $this->owner();
+        $content = $this->mp4Bytes(1000);
+        $id = $this->startUpload($owner, 'tatil.mp4', strlen($content))->json('id');
+
+        // Son parça ulaştı ama video kaydedilemedi (ör. veritabanı kesintisi)
+        $this->mock(\App\Actions\Uploads\CreateVideoFromUpload::class)
+            ->shouldReceive('__invoke')->once()->andThrow(new \RuntimeException('veritabanı yok'));
+        $this->withoutExceptionHandling([\RuntimeException::class]);
+
+        try {
+            $this->sendChunk($owner, $id, 0, $content);
+        } catch (\RuntimeException) {
+        }
+
+        $upload = VideoUpload::find($id);
+        $this->assertSame(1000, $upload->received);
+        Storage::disk('local')->assertExists($upload->proxyRawPath());
+
+        // Tarayıcı dosyanın sonundan boş parçayla son adımı yeniden dener
+        $this->app->forgetInstance(\App\Actions\Uploads\CreateVideoFromUpload::class);
+        $this->app->offsetUnset(\App\Actions\Uploads\CreateVideoFromUpload::class);
+
+        $this->sendChunk($owner, $id, 1000, '')->assertCreated()->assertJsonPath('video.title', 'tatil');
+
+        $video = Video::firstWhere('title', 'tatil');
+        $this->assertSame($upload->proxyRawPath(), $video->raw_file_path);
+        $this->assertSame($content, Storage::disk('local')->get($video->raw_file_path));
+        $this->assertSame(0, VideoUpload::count());
+    }
+
+    public function test_pruning_removes_a_completed_file_that_never_became_a_video(): void
+    {
+        $owner = $this->owner();
+        $id = $this->startUpload($owner, 'eski.mp4', 100)->json('id');
+        $upload = VideoUpload::find($id);
+        Storage::disk('local')->put($upload->proxyRawPath(), 'ham');
+        VideoUpload::whereKey($id)->update(['updated_at' => now()->subDays(2)]);
+
+        Artisan::call('model:prune', ['--model' => [VideoUpload::class]]);
+
+        Storage::disk('local')->assertMissing($upload->proxyRawPath());
+    }
+
     public function test_stale_uploads_are_pruned_with_their_files(): void
     {
         $owner = $this->owner();

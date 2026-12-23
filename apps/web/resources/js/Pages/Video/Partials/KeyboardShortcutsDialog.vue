@@ -10,33 +10,34 @@
     } from "reka-ui";
     import {X} from "@lucide/vue";
     import Button from "@Components/ui/Button.vue";
+    import {t} from "@Utils/i18n.js";
 
     const open = defineModel('open', {type: Boolean, default: false})
 
     // Oynatıcının (Plyr) kendi kısayolları ve video sayfasına eklenenler (t, Shift+N, ?)
     const groups = [
         {
-            title: 'Oynatma',
+            title: t('Oynatma'),
             shortcuts: [
-                {keys: ['Boşluk'], alt: ['k'], label: 'Oynat / duraklat'},
+                {keys: [t('Boşluk')], alt: ['k'], label: t('Oynat / duraklat')},
                 {keys: ['←'], alt: ['→'], label: '10 saniye geri / ileri'},
-                {keys: ['0'], alt: ['9'], range: true, label: 'Videonun başına / %90\'ına git'},
-                {keys: ['Shift', 'N'], label: 'Sıradaki video'},
+                {keys: ['0'], alt: ['9'], range: true, label: t('Videonun başına / %90\'ına git')},
+                {keys: ['Shift', 'N'], label: t('Sıradaki video')},
             ],
         },
         {
-            title: 'Ses',
+            title: t('Ses'),
             shortcuts: [
-                {keys: ['↑'], alt: ['↓'], label: 'Sesi aç / kıs'},
-                {keys: ['m'], label: 'Sesi kapat / aç'},
+                {keys: ['↑'], alt: ['↓'], label: t('Sesi aç / kıs')},
+                {keys: ['m'], label: t('Sesi kapat / aç')},
             ],
         },
         {
-            title: 'Görünüm',
+            title: t('Görünüm'),
             shortcuts: [
-                {keys: ['f'], label: 'Tam ekran'},
-                {keys: ['t'], label: 'Tiyatro modu'},
-                {keys: ['?'], label: 'Bu pencere'},
+                {keys: ['f'], label: t('Tam ekran')},
+                {keys: ['t'], label: t('Tiyatro modu')},
+                {keys: ['?'], label: t('Bu pencere')},
             ],
         },
     ]
@@ -48,14 +49,14 @@
         <DialogOverlay class="fixed inset-0 z-50 bg-overlay data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out"/>
         <DialogContent class="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line bg-surface-raised p-6 shadow-pop data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out">
             <div class="flex items-start justify-between gap-3">
-                <DialogTitle class="text-lg font-bold">Klavye kısayolları</DialogTitle>
+                <DialogTitle class="text-lg font-bold">{{ $t('Klavye kısayolları') }}</DialogTitle>
                 <DialogClose as-child>
-                    <Button variant="ghost" size="icon-sm" class="-mt-1 -mr-1" aria-label="Kapat">
+                    <Button variant="ghost" size="icon-sm" class="-mt-1 -mr-1" :aria-label="$t('Kapat')">
                         <X class="size-4"/>
                     </Button>
                 </DialogClose>
             </div>
-            <DialogDescription class="mt-1 text-sm text-fg-muted">Yazı yazarken (ör. yorum kutusunda) kısayollar çalışmaz.</DialogDescription>
+            <DialogDescription class="mt-1 text-sm text-fg-muted">{{ $t('Yazı yazarken (ör. yorum kutusunda) kısayollar çalışmaz.') }}</DialogDescription>
 
             <div class="mt-5 space-y-5">
                 <section v-for="group in groups" :key="group.title">

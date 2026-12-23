@@ -8,7 +8,7 @@
     import Logo from "@Components/Logo.vue";
     import Button from "@Components/ui/Button.vue";
     import ThemeToggle from "@Components/ui/ThemeToggle.vue";
-    import {prefersReducedMotion} from "@Composables/useViewTransition.js";
+    import {prefersReducedMotion} from "@Utils/viewTransition.js";
 
     /*
      * Tüm hata durumları için tek sayfa (bkz. bootstrap/app.php, App\Support\ErrorPage).
@@ -132,7 +132,7 @@
     <main class="flex flex-1 flex-col items-center justify-center px-4 pb-16 text-center">
         <div class="animate-pop-in relative mb-10 w-64 sm:w-80">
             <!-- Parazitli televizyon: tıklayınca kanal değişir, fareye doğru hafifçe eğilir -->
-            <button type="button" @click="changeChannel" aria-label="Kanalı değiştir"
+            <button type="button" @click="changeChannel" :aria-label="$t('Kanalı değiştir')"
                     class="tv-hover block w-full cursor-pointer rounded-[1.75rem] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
                 <div :style="tvStyle" class="relative transition-transform duration-300 ease-out">
                     <!-- Antenler -->
@@ -224,7 +224,7 @@
                         <span :key="remaining" class="text-[0.65rem] font-semibold tabular-nums text-fg">{{ remaining }}</span>
                     </Transition>
                 </span>
-                saniye sonra tekrar deneyebilirsiniz.
+                {{ $tc('saniye sonra tekrar deneyebilirsiniz.', remaining) }}
             </p>
         </Transition>
 
@@ -232,28 +232,28 @@
         <form v-if="status === 404" @submit.prevent="search" role="search"
               class="group/search animate-rise mt-8 flex w-full max-w-md items-center gap-2 rounded-full border border-line bg-surface py-1 pr-1 pl-4 shadow-card transition-[box-shadow,border-color] focus-within:border-fg-subtle focus-within:shadow-md [animation-delay:400ms]">
             <Search class="size-4 shrink-0 text-fg-subtle transition-[scale,color] group-focus-within/search:scale-110 group-focus-within/search:text-accent"/>
-            <input v-model="query" type="search" placeholder="Video, kanal ya da liste ara" aria-label="Ara"
+            <input v-model="query" type="search" :placeholder="$t('Video, kanal ya da liste ara')" :aria-label="$t('Ara')"
                    class="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm placeholder:text-fg-subtle focus:ring-0">
-            <Button type="submit" size="sm" :disabled="!query.trim()">Ara</Button>
+            <Button type="submit" size="sm" :disabled="!query.trim()">{{ $t('Ara') }}</Button>
         </form>
 
         <div class="animate-rise mt-8 flex flex-wrap items-center justify-center gap-2 [animation-delay:460ms]">
             <Button v-if="retryable" @click="reload" :disabled="remaining > 0"
                     :class="ready && 'animate-ring-pulse'" class="group">
                 <RotateCw class="size-4 transition-transform duration-500 group-hover:rotate-180"/>
-                {{ status === 419 ? 'Sayfayı yenile' : 'Tekrar dene' }}
+                {{ status === 419 ? $t('Sayfayı yenile') : $t('Tekrar dene') }}
             </Button>
             <Button v-if="status === 403 && !signedIn" :href="route('login')" class="group">
                 <LogIn class="size-4 transition-transform group-hover:translate-x-0.5"/>
-                Giriş yap
+                {{ $t('Giriş yap') }}
             </Button>
             <Button :href="route('home')" :variant="retryable || (status === 403 && !signedIn) ? 'secondary' : 'primary'" class="group">
                 <Home class="size-4 transition-transform group-hover:-translate-y-0.5"/>
-                Ana sayfa
+                {{ $t('Ana sayfa') }}
             </Button>
             <Button v-if="canGoBack" variant="ghost" @click="goBack" class="group">
                 <ArrowLeft class="size-4 transition-transform group-hover:-translate-x-0.5"/>
-                Geri dön
+                {{ $t('Geri dön') }}
             </Button>
         </div>
     </main>

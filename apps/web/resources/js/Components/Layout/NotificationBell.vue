@@ -5,9 +5,10 @@
     import {PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger} from "reka-ui";
     import Avatar from "../ui/Avatar.vue";
     import Button from "../ui/Button.vue";
-    import {listenForNotifications} from "@Composables/realtime.js";
-    import {timeAgo} from "@Composables/useRelativeTime.js";
+    import {listenForNotifications} from "@Services/realtime.js";
+    import {timeAgo} from "@Utils/date.js";
     import {useToast} from "@Composables/useToast.js";
+    import {t} from "@Utils/i18n.js";
 
     const page = usePage()
     const toast = useToast()
@@ -131,10 +132,10 @@
     // ---- Görünüm ----
 
     const kinds = {
-        comment: {icon: MessageSquare, text: () => 'videonuza yorum yaptı'},
-        reply: {icon: Reply, text: () => 'yorumunuza yanıt verdi'},
-        like: {icon: ThumbsUp, text: data => data.subject === 'comment' ? 'yorumunuzu beğendi' : 'videonuzu beğendi'},
-        new_video: {icon: PlaySquare, text: () => 'yeni bir video yükledi'},
+        comment: {icon: MessageSquare, text: () => t('videonuza yorum yaptı')},
+        reply: {icon: Reply, text: () => t('yorumunuza yanıt verdi')},
+        like: {icon: ThumbsUp, text: data => data.subject === 'comment' ? t('yorumunuzu beğendi') : t('videonuzu beğendi')},
+        new_video: {icon: PlaySquare, text: () => t('yeni bir video yükledi')},
     }
 
     const describe = ({type, data}) => ({
@@ -151,7 +152,7 @@
 <PopoverRoot v-model:open="open">
     <PopoverTrigger as-child>
         <Button variant="ghost" size="icon" class="relative"
-                :aria-label="unread ? `Bildirimler (${unread} okunmamış)` : 'Bildirimler'">
+                :aria-label="unread ? $t('Bildirimler (:count okunmamış)', {count: unread}) : $t('Bildirimler')">
             <Bell :class="ringing && 'animate-bell'" class="size-5" @animationend="ringing = false"/>
             <!-- Sayı değişince rozet zıplar, ilk gelişte büyüyerek belirir -->
             <Transition enter-from-class="scale-0" leave-to-class="scale-0"
@@ -171,12 +172,12 @@
                         class="z-50 flex max-h-[min(36rem,calc(100dvh-5rem))] w-[26rem] max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface-raised shadow-pop data-[state=open]:animate-pop-in data-[state=closed]:animate-pop-out">
             <!-- Başlık -->
             <div class="flex items-center gap-1 border-b border-line py-2 pr-2 pl-4">
-                <h2 class="flex-1 text-base font-bold">Bildirimler</h2>
+                <h2 class="flex-1 text-base font-bold">{{ $t('Bildirimler') }}</h2>
                 <Button variant="ghost" size="sm" :disabled="!unread" @click="markAllRead" class="group/read">
                     <CheckCheck class="size-4 group-hover/read:animate-[like-pop_450ms_cubic-bezier(0.3,1.5,0.5,1)]"/>
-                    Tümünü okundu say
+                    {{ $t('Tümünü okundu say') }}
                 </Button>
-                <Button variant="ghost" size="icon-sm" aria-label="Bildirim ayarları" class="group/settings"
+                <Button variant="ghost" size="icon-sm" :aria-label="$t('Bildirim ayarları')" class="group/settings"
                         :href="`${route('settings.index')}#bildirimler`" @click="open = false">
                     <Settings class="size-4 transition-transform duration-500 group-hover/settings:rotate-90"/>
                 </Button>
@@ -199,9 +200,9 @@
                 <span class="flex size-14 animate-pop-in items-center justify-center rounded-full bg-muted text-fg-muted">
                     <BellOff class="size-6 animate-bob"/>
                 </span>
-                <p class="mt-4 text-sm font-semibold">Henüz bildiriminiz yok</p>
+                <p class="mt-4 text-sm font-semibold">{{ $t('Henüz bildiriminiz yok') }}</p>
                 <p class="mt-1 text-sm text-fg-muted">
-                    Videolarınıza gelen yorumlar, beğeniler ve abone olduğunuz kanalların yeni videoları burada görünür.
+                    {{ $t('Videolarınıza gelen yorumlar, beğeniler ve abone olduğunuz kanalların yeni videoları burada görünür.') }}
                 </p>
             </div>
 
@@ -218,7 +219,7 @@
                         <span class="mt-4 size-1.5 shrink-0 rounded-full bg-accent transition-[scale,opacity] duration-300"
                               :class="notification.read_at ? 'scale-0 opacity-0' : 'scale-100'"
                               :style="sweeping ? {transitionDelay: `${index * 30}ms`} : null"
-                              :aria-label="notification.read_at ? undefined : 'Okunmadı'"></span>
+                              :aria-label="notification.read_at ? undefined : $t('Okunmadı')"></span>
 
                         <span class="relative shrink-0">
                             <Avatar :src="notification.data.actor?.photo" :name="notification.data.actor?.name ?? ''"/>
@@ -246,7 +247,7 @@
                         </span>
                     </button>
 
-                    <button type="button" aria-label="Bildirimi kaldır"
+                    <button type="button" :aria-label="$t('Bildirimi kaldır')"
                             class="absolute top-2 right-1.5 flex size-7 items-center justify-center rounded-full text-fg-muted opacity-0 transition hover:bg-muted-strong hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 max-sm:opacity-100"
                             @click="remove(notification)">
                         <X class="size-4 transition-transform hover:rotate-90"/>
@@ -255,7 +256,7 @@
 
                 <li v-if="nextCursor" key="more" class="p-1">
                     <Button variant="ghost" size="sm" class="w-full" :loading="loading" @click="fetchPage(nextCursor)">
-                        Daha fazla göster
+                        {{ $t('Daha fazla göster') }}
                     </Button>
                 </li>
             </TransitionGroup>
@@ -263,7 +264,7 @@
             <div class="border-t border-line px-4 py-2 text-center">
                 <Link :href="`${route('settings.index')}#bildirimler`" class="text-xs font-medium text-fg-muted hover:text-fg"
                       @click="open = false">
-                    Hangi bildirimleri alacağınızı seçin
+                    {{ $t('Hangi bildirimleri alacağınızı seçin') }}
                 </Link>
             </div>
         </PopoverContent>

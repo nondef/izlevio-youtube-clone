@@ -8,11 +8,11 @@ import NoContent from "@Components/NoContent.vue";
 import Button from "@Components/ui/Button.vue";
 import ConfirmDialog from "@Components/ui/ConfirmDialog.vue";
 import WatchProgressBar from "@Components/WatchProgressBar.vue";
-import { markHero } from "@Composables/useViewTransition.js";
+import { markHero } from "@Utils/viewTransition.js";
 import { useToast } from "@Composables/useToast.js";
-import { useCompactNumber } from "@Composables/useCompactNumber.js";
-import { useFormattedDuration } from "@Composables/useFormattedDuration.js";
-import { mergeById } from "@Composables/useLiveVideoList.js";
+import { formatCompactNumber, formatDuration } from "@Utils/format.js";
+import { mergeById } from "@Utils/array.js";
+import {intlLocale, t} from "@Utils/i18n.js";
 
 const props = defineProps({
     history: Object,
@@ -72,9 +72,9 @@ useIntersectionObserver(sentinel, ([entry]) => entry?.isIntersecting && loadMore
 
 // ---- Gün gün gruplama: Bugün, Dün, Pazartesi, 5 Ekim, 5 Ekim 2025 ----
 
-const weekday = new Intl.DateTimeFormat('tr', { weekday: 'long' })
-const dayMonth = new Intl.DateTimeFormat('tr', { day: 'numeric', month: 'long' })
-const fullDate = new Intl.DateTimeFormat('tr', { day: 'numeric', month: 'long', year: 'numeric' })
+const weekday = new Intl.DateTimeFormat(intlLocale, { weekday: 'long' })
+const dayMonth = new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'long' })
+const fullDate = new Intl.DateTimeFormat(intlLocale, { day: 'numeric', month: 'long', year: 'numeric' })
 
 const startOfDay = date => new Date(date.getFullYear(), date.getMonth(), date.getDate())
 
@@ -82,9 +82,9 @@ const dayLabel = date => {
     const today = startOfDay(new Date())
     const daysAgo = Math.round((today - startOfDay(date)) / 86_400_000)
 
-    if (daysAgo <= 0) return 'Bugün'
-    if (daysAgo === 1) return 'Dün'
-    if (daysAgo < 7) return weekday.format(date).replace(/^./, c => c.toLocaleUpperCase('tr'))
+    if (daysAgo <= 0) return t('Bugün')
+    if (daysAgo === 1) return t('Dün')
+    if (daysAgo < 7) return weekday.format(date).replace(/^./, c => c.toLocaleUpperCase(intlLocale))
 
     return date.getFullYear() === today.getFullYear() ? dayMonth.format(date) : fullDate.format(date)
 }
@@ -109,7 +109,7 @@ const remove = async item => {
 
     try {
         await axios.delete(route('feed.history.destroy', { watchHistory: item.id }))
-        toast.success('Video izleme geçmişinden kaldırıldı')
+        toast.success(t('Video izleme geçmişinden kaldırıldı'))
     } catch (error) {
         history.value.data.splice(index, 0, item)
         toast.error(error)
@@ -124,7 +124,7 @@ const clearAll = async () => {
         history.value = { ...history.value, data: [], next_page_url: null }
         query.value = ''
         confirmClear.value = false
-        toast.success('İzleme geçmişi temizlendi')
+        toast.success(t('İzleme geçmişi temizlendi'))
     } catch (error) {
         toast.error(error)
     } finally {
@@ -134,14 +134,14 @@ const clearAll = async () => {
 </script>
 
 <template>
-    <AppLayout head-title="İzleme geçmişi" :card="false" class="px-4 py-6 sm:px-6 lg:px-10">
+    <AppLayout :head-title="$t('İzleme geçmişi')" :card="false" class="px-4 py-6 sm:px-6 lg:px-10">
         <div class="mx-auto grid grid-cols-1 max-w-6xl gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
-            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl lg:col-span-2">İzleme geçmişi</h1>
+            <h1 class="text-2xl font-bold tracking-tight sm:text-3xl lg:col-span-2">{{ $t('İzleme geçmişi') }}</h1>
 
             <!-- Arama ve işlemler: masaüstünde sağda sabit, mobilde listenin üstünde -->
             <aside class="lg:order-last">
                 <div class="space-y-1 lg:sticky lg:top-20">
-                    <label for="history-search" class="sr-only">İzleme geçmişinde ara</label>
+                    <label for="history-search" class="sr-only">{{ $t('İzleme geçmişinde ara') }}</label>
                     <form role="search" class="relative" @submit.prevent="search">
                         <Search
                             class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-fg-subtle"/>
@@ -149,7 +149,7 @@ const clearAll = async () => {
                                v-model="query"
                                type="search"
                                enterkeyhint="search"
-                               placeholder="İzleme geçmişinde ara"
+                               :placeholder="$t('İzleme geçmişinde ara')"
                                autocomplete="off"
                                class="block h-11 w-full rounded-full border border-line bg-surface shadow-card pr-4 pl-10 text-sm text-fg placeholder:text-fg-subtle focus:border-accent focus:ring-3 focus:ring-accent/15">
                     </form>
@@ -159,20 +159,20 @@ const clearAll = async () => {
                         <Button variant="ghost" class="lg:justify-start" :disabled="isEmpty && !isSearching"
                                 @click="confirmClear = true">
                             <Trash2 class="size-4"/>
-                            Tüm izleme geçmişini temizle
+                            {{ $t('Tüm izleme geçmişini temizle') }}
                         </Button>
                     </div>
 
                     <p class="hidden px-4 pt-2 text-xs leading-relaxed text-fg-subtle lg:block">
-                        Geçmişten kaldırdığınız videolar yalnızca bu listeden silinir; görüntülenme sayıları değişmez.
+                        {{ $t('Geçmişten kaldırdığınız videolar yalnızca bu listeden silinir; görüntülenme sayıları değişmez.') }}
                     </p>
 
                     <!-- Ayarlar → Gizlilik -->
                     <div v-if="paused" class="animate-page-in mt-3 flex gap-3 rounded-2xl bg-muted p-4 text-sm">
                         <CirclePause class="size-5 shrink-0 text-fg-muted"/>
                         <p>
-                            İzleme geçmişi duraklatıldı; yeni izledikleriniz burada görünmez.
-                            <Link :href="`${route('settings.index')}#gizlilik`" class="font-medium underline">Ayarları aç</Link>
+                            {{ $t('İzleme geçmişi duraklatıldı; yeni izledikleriniz burada görünmez.') }}
+                            <Link :href="`${route('settings.index')}#gizlilik`" class="font-medium underline">{{ $t('Ayarları aç') }}</Link>
                         </p>
                     </div>
                 </div>
@@ -181,14 +181,14 @@ const clearAll = async () => {
             <section class="min-w-0">
                 <NoContent v-if="isEmpty && isSearching"
                            :icon="SearchX"
-                           title="Sonuç bulunamadı"
-                           :description="`İzleme geçmişinizde “${filters.q}” ile eşleşen bir video yok.`"/>
+                           :title="$t('Sonuç bulunamadı')"
+                           :description="$t('İzleme geçmişinizde “:query” ile eşleşen bir video yok.', {query: filters.q})"/>
 
                 <NoContent v-else-if="isEmpty"
                            :icon="History"
-                           title="İzleme geçmişiniz boş"
-                           description="İzlediğiniz videolar burada gün gün listelenir, böylece kaldığınız yere kolayca dönebilirsiniz."
-                           :link="{text: 'Videolara göz at', href: route('home')}"/>
+                           :title="$t('İzleme geçmişiniz boş')"
+                           :description="$t('İzlediğiniz videolar burada gün gün listelenir, böylece kaldığınız yere kolayca dönebilirsiniz.')"
+                           :link="{text: $t('Videolara göz at'), href: route('home')}"/>
 
                 <!-- Arama sonucu gelince liste yeniden kurulur, satırlar yine sırayla gelir -->
                 <div v-else :key="filters.q" class="space-y-8">
@@ -209,7 +209,7 @@ const clearAll = async () => {
                                              class="aspect-video w-full object-cover">
                                         <span v-if="item.video.duration"
                                               class="absolute right-1.5 bottom-1.5 rounded-md bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-                                        {{ useFormattedDuration(item.video.duration) }}
+                                        {{ formatDuration(item.video.duration) }}
                                     </span>
                                         <WatchProgressBar :progress="item.video.watch_progress"/>
                                     </Link>
@@ -228,7 +228,7 @@ const clearAll = async () => {
                                                 {{ item.video.channel.name }}
                                             </Link>
                                             <span aria-hidden="true"> · </span>
-                                            {{ useCompactNumber(item.video.view_count) }} görüntülenme
+                                            {{ $tc(':count görüntülenme', item.video.view_count, {count: formatCompactNumber(item.video.view_count)}) }}
                                         </p>
 
                                         <p v-if="item.video.description"
@@ -239,8 +239,8 @@ const clearAll = async () => {
 
                                     <Button variant="ghost" size="icon-sm"
                                             class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
-                                            :aria-label="`${item.video.title} videosunu geçmişten kaldır`"
-                                            title="İzleme geçmişinden kaldır"
+                                            :aria-label="$t(':title videosunu geçmişten kaldır', {title: item.video.title})"
+                                            :title="$t('İzleme geçmişinden kaldır')"
                                             @click="remove(item)">
                                         <X class="size-5"/>
                                     </Button>
@@ -257,7 +257,7 @@ const clearAll = async () => {
                                 <div class="h-3 w-1/3 rounded-full bg-muted"></div>
                             </div>
                         </div>
-                        <span class="sr-only">Yükleniyor...</span>
+                        <span class="sr-only">{{ $t('Yükleniyor...') }}</span>
                     </div>
                 </div>
 
@@ -267,9 +267,9 @@ const clearAll = async () => {
 
         <ConfirmDialog v-model:open="confirmClear"
                        :loading="clearing"
-                       title="İzleme geçmişi temizlensin mi?"
-                       description="İzlediğiniz tüm videolar bu listeden kaldırılır. Bu işlem geri alınamaz."
-                       confirm-label="Geçmişi temizle"
+                       :title="$t('İzleme geçmişi temizlensin mi?')"
+                       :description="$t('İzlediğiniz tüm videolar bu listeden kaldırılır. Bu işlem geri alınamaz.')"
+                       :confirm-label="$t('Geçmişi temizle')"
                        @confirm="clearAll"/>
     </AppLayout>
 </template>

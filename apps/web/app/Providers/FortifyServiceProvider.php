@@ -11,6 +11,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\ServiceProvider;
 use Inertia\Inertia;
@@ -64,7 +65,8 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::confirmPasswordView(fn () => Inertia::render('Auth/ConfirmPassword'));
 
         RateLimiter::for('login', function (Request $request) {
-            $email = (string) $request->email;
+            // Büyük/küçük harf değiştirilerek sınır aşılamasın (Ali@x.com ile ali@x.com aynı sayaç)
+            $email = Str::lower((string) $request->email);
 
             return Limit::perMinute(5)->by($email.$request->ip());
         });

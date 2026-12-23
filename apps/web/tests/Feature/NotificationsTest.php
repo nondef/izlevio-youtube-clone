@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Videos\DeleteVideo;
 use App\Enums\TranscodeStatus;
 use App\Models\Channel;
 use App\Models\Comment;
@@ -248,7 +249,7 @@ class NotificationsTest extends TestCase
         $owner = $this->ownerOf($video);
         $owner->notify(new LikedNotification($video, $this->userWithChannel()));
 
-        $video->delete();
+        app(DeleteVideo::class)($video);
 
         $this->assertSame(0, $owner->notifications()->count());
     }

@@ -16,7 +16,6 @@ return new class extends Migration {
             $table->foreignUlid('channel_id')->constrained()->cascadeOnDelete();
             $table->string('title');
             $table->text('description')->nullable();
-            // TODO: ulid id olabilir
             $table->string('category', 30)->nullable();
             $table->string('thumbnail')->nullable();
             $table->unsignedBigInteger('view_count')->default(0);

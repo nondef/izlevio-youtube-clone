@@ -10,8 +10,9 @@
     import VideoThumbnail from "@Components/Studio/VideoThumbnail.vue";
     import Avatar from "@Components/ui/Avatar.vue";
     import Button from "@Components/ui/Button.vue";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
+    import {formatCompactNumber} from "@Utils/format.js";
     import {useLiveVideoList} from "@Composables/useLiveVideoList.js";
+    import {intlLocale, t, tc} from "@Utils/i18n.js";
 
     const props = defineProps({
         channel: Object,
@@ -33,49 +34,49 @@
         {only: ['stats', 'series', 'periodDays'], preserveState: true, preserveScroll: true, replace: true},
     )
 
-    const periodLabel = computed(() => props.periodDays === 365 ? 'son 1 yılda' : `son ${props.periodDays} günde`)
+    const periodLabel = computed(() => props.periodDays === 365 ? t('son 1 yılda') : tc('son :count günde', props.periodDays))
 
-    const number = new Intl.NumberFormat('tr')
+    const number = new Intl.NumberFormat(intlLocale)
     const signed = value => value > 0 ? `+${number.format(value)}` : number.format(value)
 
     const greeting = computed(() => {
         const hour = new Date().getHours()
-        return hour < 6 ? 'İyi geceler' : hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar'
+        return hour < 6 ? t('İyi geceler') : hour < 12 ? t('Günaydın') : hour < 18 ? t('İyi günler') : t('İyi akşamlar')
     })
 </script>
 
 <template>
-<ChannelDashboard head-title="Genel bakış" :title="`${greeting}, ${channel.name}`"
-                  description="Kanalınızın son durumuna hızlı bir bakış.">
+<ChannelDashboard :head-title="$t('Genel bakış')" :title="`${greeting}, ${channel.name}`"
+                  :description="$t('Kanalınızın son durumuna hızlı bir bakış.')">
     <template #actions>
         <Button variant="outline" :href="route('channel-dashboard.videos.index', {channel: channel.id})">
-            <Clapperboard class="size-4"/> İçeriği yönet
+            <Clapperboard class="size-4"/> {{ $t('İçeriği yönet') }}
         </Button>
         <Button :href="route('channel-dashboard.video.upload.index', {channel: channel.id})">
-            <Upload class="size-4"/> Video yükle
+            <Upload class="size-4"/> {{ $t('Video yükle') }}
         </Button>
     </template>
 
     <!-- Metrikler -->
     <div class="stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard label="Toplam görüntülenme" :value="number.format(stats.views)" :icon="Eye"
+        <StatCard :label="$t('Toplam görüntülenme')" :value="number.format(stats.views)" :icon="Eye"
                   :hint="`${signed(stats.views_period)} ${periodLabel}`" :change="stats.views_change"/>
-        <StatCard label="Aboneler" :value="number.format(stats.subscribers)" :icon="Users"
+        <StatCard :label="$t('Aboneler')" :value="number.format(stats.subscribers)" :icon="Users"
                   :hint="`${signed(stats.subscribers_period)} ${periodLabel}`" :change="stats.subscribers_change"/>
-        <StatCard label="Videolar" :value="number.format(stats.videos)" :icon="Clapperboard"
-                  :hint="`${stats.published_videos} herkese açık`"/>
-        <StatCard label="Beğeniler" :value="number.format(stats.likes)" :icon="ThumbsUp"
-                  :hint="`${number.format(stats.comments)} yorum · ${signed(stats.comments_period)} ${periodLabel}`"/>
+        <StatCard :label="$t('Videolar')" :value="number.format(stats.videos)" :icon="Clapperboard"
+                  :hint="$t(':count herkese açık', {count: stats.published_videos})"/>
+        <StatCard :label="$t('Beğeniler')" :value="number.format(stats.likes)" :icon="ThumbsUp"
+                  :hint="`${$tc(':count yorum', stats.comments, {count: number.format(stats.comments)})} · ${signed(stats.comments_period)} ${periodLabel}`"/>
     </div>
 
     <!-- Grafik -->
     <section class="mt-6 rounded-2xl border border-line bg-surface shadow-card p-5 sm:p-6" aria-labelledby="chart-title">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-                <h2 id="chart-title" class="font-semibold">Görüntülenmeler</h2>
+                <h2 id="chart-title" class="font-semibold">{{ $t('Görüntülenmeler') }}</h2>
                 <p class="text-sm text-fg-muted">
                     <span class="font-semibold text-fg tabular-nums">{{ number.format(stats.views_period) }}</span>
-                    görüntülenme {{ periodLabel }}, günlük
+                    {{ $tc('görüntülenme :period, günlük', stats.views_period, {period: periodLabel}) }}
                 </p>
             </div>
             <PeriodSelect :model-value="periodDays" :periods="periods" @update:model-value="changePeriod"/>
@@ -89,18 +90,18 @@
         <!-- Son videolar -->
         <section class="rounded-2xl border border-line bg-surface shadow-card lg:col-span-3" aria-labelledby="recent-videos-title">
             <div class="flex items-center justify-between px-5 pt-5 sm:px-6">
-                <h2 id="recent-videos-title" class="font-semibold">Son videolar</h2>
+                <h2 id="recent-videos-title" class="font-semibold">{{ $t('Son videolar') }}</h2>
                 <Link :href="route('channel-dashboard.videos.index', {channel: channel.id})"
                       class="inline-flex items-center gap-1 text-sm font-medium text-fg-muted hover:text-fg">
-                    Tümü <ArrowRight class="size-4"/>
+                    {{ $t('Tümü') }} <ArrowRight class="size-4"/>
                 </Link>
             </div>
 
             <div v-if="recentVideos.length === 0" class="px-6 py-14 text-center">
-                <p class="font-medium">Henüz video yüklemediniz</p>
-                <p class="mt-1 text-sm text-fg-muted">İlk videonuzu yükleyin, istatistikler burada görünsün.</p>
+                <p class="font-medium">{{ $t('Henüz video yüklemediniz') }}</p>
+                <p class="mt-1 text-sm text-fg-muted">{{ $t('İlk videonuzu yükleyin, istatistikler burada görünsün.') }}</p>
                 <Button class="mt-5" size="sm" :href="route('channel-dashboard.video.upload.index', {channel: channel.id})">
-                    <Upload class="size-4"/> Video yükle
+                    <Upload class="size-4"/> {{ $t('Video yükle') }}
                 </Button>
             </div>
 
@@ -120,12 +121,12 @@
                         </div>
                         <dl class="hidden shrink-0 grid-cols-2 gap-x-6 text-right text-sm sm:grid">
                             <div>
-                                <dt class="sr-only">Görüntülenme</dt>
-                                <dd class="flex items-center justify-end gap-1.5 tabular-nums"><Eye class="size-3.5 text-fg-subtle"/>{{ useCompactNumber(video.view_count) }}</dd>
+                                <dt class="sr-only">{{ $t('Görüntülenme') }}</dt>
+                                <dd class="flex items-center justify-end gap-1.5 tabular-nums"><Eye class="size-3.5 text-fg-subtle"/>{{ formatCompactNumber(video.view_count) }}</dd>
                             </div>
                             <div>
-                                <dt class="sr-only">Beğeni</dt>
-                                <dd class="flex items-center justify-end gap-1.5 tabular-nums"><ThumbsUp class="size-3.5 text-fg-subtle"/>{{ useCompactNumber(video.up_votes_count) }}</dd>
+                                <dt class="sr-only">{{ $t('Beğeni') }}</dt>
+                                <dd class="flex items-center justify-end gap-1.5 tabular-nums"><ThumbsUp class="size-3.5 text-fg-subtle"/>{{ formatCompactNumber(video.up_votes_count) }}</dd>
                             </div>
                         </dl>
                     </Link>
@@ -136,16 +137,16 @@
         <!-- Son yorumlar -->
         <section class="rounded-2xl border border-line bg-surface shadow-card lg:col-span-2" aria-labelledby="recent-comments-title">
             <div class="flex items-center justify-between px-5 pt-5 sm:px-6">
-                <h2 id="recent-comments-title" class="font-semibold">Son yorumlar</h2>
+                <h2 id="recent-comments-title" class="font-semibold">{{ $t('Son yorumlar') }}</h2>
                 <Link :href="route('channel-dashboard.comments.index', {channel: channel.id})"
                       class="inline-flex items-center gap-1 text-sm font-medium text-fg-muted hover:text-fg">
-                    Tümü <ArrowRight class="size-4"/>
+                    {{ $t('Tümü') }} <ArrowRight class="size-4"/>
                 </Link>
             </div>
 
             <div v-if="recentComments.length === 0" class="flex flex-col items-center px-6 py-14 text-center text-fg-muted">
                 <MessageSquare class="size-6"/>
-                <p class="mt-2 text-sm">Videolarınıza henüz yorum yapılmadı.</p>
+                <p class="mt-2 text-sm">{{ $t('Videolarınıza henüz yorum yapılmadı.') }}</p>
             </div>
 
             <ul v-else class="stagger mt-3 divide-y divide-line">

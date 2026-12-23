@@ -21,7 +21,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -50,8 +49,13 @@ class Video extends Model
     /** Stüdyo sayfalarının işleme durumu için kullandığı alanlar (son dönüştürme denemesinden) */
     public const array TRANSCODE_ATTRIBUTES = ['transcode_status', 'transcode_error', 'processing_percentage'];
 
+    // Videolar sayfa verisinde ve sonsuz kaydırma JSON'larında model olarak gider: depolama
+    // ayrıntıları (dosya yolları, boyut) ve iç durum dışarı çıkmaz. Oynatma adresi video_url'dir.
     protected $hidden = [
         'raw_file_path',
+        'processed_file_path',
+        'storage_bytes',
+        'subscribers_notified_at',
         'latestTranscode',
     ];
 
@@ -97,19 +101,6 @@ class Video extends Model
     public function scopePublished(Builder $query): void
     {
         $query->whereNotNull('playable_at')->where('is_published', true)->whereNull('blocked_at');
-    }
-
-    public function updateVideoThumbnail(UploadedFile $uploadedFile)
-    {
-        tap($this->thumbnail, function ($previous) use ($uploadedFile) {
-            $this->forceFill([
-                'thumbnail' => Disks::media()->putFile($this->mediaDirectory().'/thumbnails', $uploadedFile),
-            ])->save();
-
-            if ($previous && ! Str::startsWith($previous, ['http://', 'https://'])) {
-                Disks::deleteQuietly(Disks::media(), $previous);
-            }
-        });
     }
 
     public function toSearchableArray(): array
@@ -192,7 +183,8 @@ class Video extends Model
 
     public function transcodeError(): Attribute
     {
-        return Attribute::get(fn () => $this->latestTranscode?->error);
+        // Bizim yazdığımız hata metinleri Türkçe kaynak metindir; izleyenin diline çevrilir
+        return Attribute::get(fn () => ($error = $this->latestTranscode?->error) === null ? null : __($error));
     }
 
     public function processingPercentage(): Attribute

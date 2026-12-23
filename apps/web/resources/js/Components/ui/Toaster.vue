@@ -21,7 +21,7 @@
             <CircleAlert v-if="toast.type === 'error'" class="size-5 shrink-0 text-accent"/>
             <CircleCheck v-else class="size-5 shrink-0 text-emerald-400 dark:text-emerald-600"/>
             <p class="flex-1">{{ toast.message }}</p>
-            <button type="button" @click="dismiss(toast.id)" class="rounded-full p-1 opacity-70 hover:opacity-100" aria-label="Kapat">
+            <button type="button" @click="dismiss(toast.id)" class="rounded-full p-1 opacity-70 hover:opacity-100" :aria-label="$t('Kapat')">
                 <X class="size-4"/>
             </button>
         </div>

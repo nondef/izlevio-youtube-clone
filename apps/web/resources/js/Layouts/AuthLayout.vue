@@ -4,8 +4,10 @@
     import {ArrowLeft, Ban, CheckCircle2, Clapperboard, MessageSquare, Play, Users} from "@lucide/vue";
     import Logo from "@Components/Logo.vue";
     import ThemeToggle from "@Components/ui/ThemeToggle.vue";
+    import LanguageSwitcher from "@Components/Layout/LanguageSwitcher.vue";
+    import {t} from "@Utils/i18n.js";
     import {TooltipProvider} from "reka-ui";
-    import {usePageEnter} from "@Composables/useViewTransition.js";
+    import {usePageEnter} from "@Composables/usePageEnter.js";
 
     // İlk açılışta ya da View Transitions olmayan tarayıcıda içerik belirerek gelir
     const pageEnter = usePageEnter()
@@ -28,9 +30,9 @@
     })
 
     const perks = [
-        {icon: Clapperboard, text: 'Videolarını yükle, kalite seçenekleriyle yayınla'},
-        {icon: Users, text: 'Sevdiğin kanallara abone ol, hiçbir şeyi kaçırma'},
-        {icon: MessageSquare, text: 'Yorum yap, tartış, topluluğun parçası ol'},
+        {icon: Clapperboard, text: t('Videolarını yükle, kalite seçenekleriyle yayınla')},
+        {icon: Users, text: t('Sevdiğin kanallara abone ol, hiçbir şeyi kaçırma')},
+        {icon: MessageSquare, text: t('Yorum yap, tartış, topluluğun parçası ol')},
     ]
 
     // Vitrin kolajı için soyut "video" kartları
@@ -77,7 +79,7 @@
             </div>
 
             <h2 :class="pageEnter && 'animate-rise [animation-delay:250ms]'" class="text-4xl leading-tight font-extrabold tracking-tight text-balance">
-                Hikâyeni anlat,<br>dünya izlesin.
+                {{ $t('Hikâyeni anlat,') }}<br>{{ $t('dünya izlesin.') }}
             </h2>
             <ul class="mt-8 space-y-3">
                 <li v-for="(perk, index) in perks" :key="perk.text"
@@ -98,9 +100,12 @@
     <main class="flex flex-1 flex-col" :class="pageEnter && 'animate-page-in'">
         <header class="flex items-center justify-between gap-3 p-4 sm:p-6">
             <Link :href="route('home')" class="group/back inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-fg-muted hover:bg-muted hover:text-fg">
-                <ArrowLeft class="size-4 transition-transform group-hover/back:-translate-x-0.5"/> Ana sayfa
+                <ArrowLeft class="size-4 transition-transform group-hover/back:-translate-x-0.5"/> {{ $t('Ana sayfa') }}
             </Link>
-            <ThemeToggle/>
+            <div class="flex items-center gap-1">
+                <LanguageSwitcher/>
+                <ThemeToggle/>
+            </div>
         </header>
 
         <div class="flex flex-1 items-center justify-center px-4 pb-16 sm:px-6">

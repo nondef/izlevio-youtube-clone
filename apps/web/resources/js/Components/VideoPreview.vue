@@ -1,6 +1,6 @@
 <script setup>
     import {onBeforeUnmount, onMounted, ref} from "vue";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
+    import {formatDuration} from "@Utils/format.js";
 
     // Kartın üzerine gelince sessiz önizleme; en düşük kalitede oynar
     const props = defineProps({
@@ -56,7 +56,7 @@
            @playing="playing = true" @timeupdate="onTimeUpdate"></video>
     <span v-if="playing && remaining"
           class="absolute right-2 bottom-2 rounded-md bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-        {{ useFormattedDuration(remaining) }}
+        {{ formatDuration(remaining) }}
     </span>
 </div>
 </template>

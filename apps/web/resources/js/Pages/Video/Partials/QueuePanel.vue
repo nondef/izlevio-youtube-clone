@@ -3,8 +3,8 @@
     import {Link} from "@inertiajs/vue3";
     import {ChevronDown, Play, SkipBack, SkipForward} from "@lucide/vue";
     import WatchProgressBar from "@Components/WatchProgressBar.vue";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
-    import {markHero} from "@Composables/useViewTransition.js";
+    import {formatDuration} from "@Utils/format.js";
+    import {markHero} from "@Utils/viewTransition.js";
 
     // Liste modu: video bir listeden açılınca sağda listenin kuyruğu (YouTube'daki gibi)
     const props = defineProps({
@@ -48,15 +48,15 @@
 
         <div class="flex shrink-0 items-center">
             <Link v-if="previous" :href="hrefFor(previous)" class="flex size-8 items-center justify-center rounded-full hover:bg-muted"
-                  aria-label="Önceki video" title="Önceki video">
+                  :aria-label="$t('Önceki video')" :title="$t('Önceki video')">
                 <SkipBack class="size-4"/>
             </Link>
             <Link v-if="next" :href="hrefFor(next)" class="flex size-8 items-center justify-center rounded-full hover:bg-muted"
-                  aria-label="Sonraki video" title="Sonraki video (Shift+N)">
+                  :aria-label="$t('Sonraki video')" :title="$t('Sonraki video (Shift+N)')">
                 <SkipForward class="size-4"/>
             </Link>
             <button type="button" class="flex size-8 items-center justify-center rounded-full hover:bg-muted"
-                    :aria-expanded="open" :aria-label="open ? 'Listeyi daralt' : 'Listeyi genişlet'" @click="open = !open">
+                    :aria-expanded="open" :aria-label="open ? $t('Listeyi daralt') : $t('Listeyi genişlet')" @click="open = !open">
                 <ChevronDown class="size-5 transition-transform" :class="open && 'rotate-180'"/>
             </button>
         </div>
@@ -69,14 +69,14 @@
                   class="group flex items-center gap-2 px-2 py-1.5 transition-colors hover:bg-muted"
                   :class="index === queue.index && 'bg-accent-soft hover:bg-accent-soft'">
                 <span class="flex w-5 shrink-0 justify-center text-xs text-fg-subtle tabular-nums">
-                    <Play v-if="index === queue.index" class="size-3.5 fill-current text-accent" aria-label="Oynatılıyor"/>
+                    <Play v-if="index === queue.index" class="size-3.5 fill-current text-accent" :aria-label="$t('Oynatılıyor')"/>
                     <template v-else>{{ index + 1 }}</template>
                 </span>
                 <span class="relative w-24 shrink-0 overflow-hidden rounded-lg bg-muted" data-hero>
                     <img :src="item.video_thumbnail" alt="" loading="lazy" class="aspect-video w-full object-cover">
                     <span v-if="item.duration"
                           class="absolute right-1 bottom-1 rounded bg-black/80 px-1 text-[10px] font-semibold text-white tabular-nums">
-                        {{ useFormattedDuration(item.duration) }}
+                        {{ formatDuration(item.duration) }}
                     </span>
                     <WatchProgressBar :progress="item.watch_progress"/>
                 </span>
@@ -90,8 +90,8 @@
     </Transition>
 
     <p v-if="open && queue.total > queue.items.length" class="border-t border-line px-4 py-2 text-xs text-fg-muted">
-        İlk {{ queue.items.length }} video gösteriliyor.
-        <Link :href="queue.href" class="font-medium text-fg hover:underline">Tümü</Link>
+        {{ $tc('İlk :count video gösteriliyor.', queue.items.length) }}
+        <Link :href="queue.href" class="font-medium text-fg hover:underline">{{ $t('Tümü') }}</Link>
     </p>
 </section>
 </template>

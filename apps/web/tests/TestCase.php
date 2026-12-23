@@ -17,6 +17,10 @@ abstract class TestCase extends BaseTestCase
 
         $this->withoutVite();
 
+        // Symfony test istekleri "Accept-Language: en-us" gönderir; testler Türkçe arayüzü bekler
+        // (dil seçimi: SetLocale, tests/Feature/LocaleTest)
+        $this->withHeader('Accept-Language', 'tr');
+
         // Testler gerçek depolama servisine (SeaweedFS) bağlanmaz
         Storage::fake('media');
         Storage::fake('uploads');

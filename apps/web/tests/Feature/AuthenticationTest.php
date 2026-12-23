@@ -67,6 +67,22 @@ class AuthenticationTest extends TestCase
         }
     }
 
+    public function test_people_with_the_same_name_get_different_channel_names(): void
+    {
+        foreach ([1, 2] as $index) {
+            $this->post(route('register.store'), [
+                'name' => 'Ahmet Yılmaz',
+                'email' => "ahmet{$index}@example.com",
+                'password' => 'guclu-parola-123',
+                'password_confirmation' => 'guclu-parola-123',
+            ])->assertRedirect('/');
+
+            auth()->logout();
+        }
+
+        $this->assertSame(2, Channel::distinct()->count('name'));
+    }
+
     public function test_user_is_not_created_when_the_channel_cannot_be_created(): void
     {
         Channel::creating(fn () => throw new RuntimeException('kanal oluşturulamadı'));

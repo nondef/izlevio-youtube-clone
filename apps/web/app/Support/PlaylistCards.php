@@ -20,14 +20,14 @@ final class PlaylistCards
         return [
             [
                 'id' => 'watch-later',
-                'title' => 'Daha sonra izle',
+                'title' => __('Daha sonra izle'),
                 'videos_count' => (clone $watchLater)->count(),
                 'thumbnail' => $watchLater->with('video')->latest()->first()?->video->video_thumbnail,
                 'href' => route('playlist.watchLater.index'),
             ],
             [
                 'id' => 'liked',
-                'title' => 'Beğendiğim videolar',
+                'title' => __('Beğendiğim videolar'),
                 'videos_count' => $user->videoLikes()->count(),
                 'thumbnail' => $user->videoLikes()->with('voteable')->latest('updated_at')->first()?->voteable->video_thumbnail,
                 'href' => route('playlist.videos.like.index'),

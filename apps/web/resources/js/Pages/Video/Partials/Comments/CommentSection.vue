@@ -14,7 +14,8 @@
     import CommentForm from "./CommentForm.vue";
     import CommentItem from "./CommentItem.vue";
     import {useToast} from "@Composables/useToast.js";
-    import {listen} from "@Composables/realtime.js";
+    import {listen} from "@Services/realtime.js";
+    import {t} from "@Utils/i18n.js";
 
     const props = defineProps({
         // İlk sayfa, "En iyi yorumlar" sırasıyla (bkz. App\Support\CommentFeed)
@@ -46,8 +47,8 @@
     // ---- Sıralama ----
 
     const sorts = [
-        {value: 'top', label: 'En iyi yorumlar'},
-        {value: 'newest', label: 'En yeniler'},
+        {value: 'top', label: t('En iyi yorumlar')},
+        {value: 'newest', label: t('En yeniler')},
     ]
     const sort = ref('top')
 
@@ -125,7 +126,7 @@
                 items.value = [comment, ...items.value.filter(item => item.id !== comment.id)]
             }
 
-            toast.success(data.pinned_at ? 'Yorum sabitlendi' : 'Sabitleme kaldırıldı')
+            toast.success(data.pinned_at ? t('Yorum sabitlendi') : t('Sabitleme kaldırıldı'))
         } catch (error) {
             toast.error(error)
         }
@@ -176,12 +177,12 @@
 <template>
 <section aria-labelledby="comments-title" class="mt-6">
     <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <h2 id="comments-title" class="text-lg font-bold">{{ count }} yorum</h2>
+        <h2 id="comments-title" class="text-lg font-bold">{{ $tc(':count yorum', count) }}</h2>
 
         <DropdownMenuRoot v-if="count > 0">
             <DropdownMenuTrigger class="flex h-9 items-center gap-2 rounded-full px-3 text-sm font-semibold hover:bg-muted">
                 <ListFilter class="size-4"/>
-                Sırala
+                {{ $t('Sırala') }}
                 <span class="sr-only">: {{ sorts.find(option => option.value === sort).label }}</span>
             </DropdownMenuTrigger>
             <DropdownMenuPortal>
@@ -205,13 +206,13 @@
         <button type="button" class="flex h-9 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg shadow-lg hover:bg-accent-hover"
                 @click="showPending">
             <ArrowUp class="size-4"/>
-            {{ pendingIds.length }} yeni yorum
+            {{ $tc(':count yeni yorum', pendingIds.length) }}
         </button>
     </div>
 
     <div v-if="items.length === 0 && !loading" class="mt-10 flex flex-col items-center text-center text-fg-muted">
         <MessageSquare class="size-8"/>
-        <p class="mt-3 text-sm">Henüz yorum yok. İlk yorumu siz yapın!</p>
+        <p class="mt-3 text-sm">{{ $t('Henüz yorum yok. İlk yorumu siz yapın!') }}</p>
     </div>
 
     <!-- İlk yorumlar sırayla gelir (stagger); sabitlenince yer değiştirmesi kayarak olur -->

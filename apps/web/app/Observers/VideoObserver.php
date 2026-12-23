@@ -5,19 +5,10 @@ namespace App\Observers;
 use App\Enums\TranscodeStatus;
 use App\Events\PublicVideosChanged;
 use App\Events\StudioVideoChanged;
-use App\Jobs\CancelTranscodingJobs;
 use App\Jobs\NotifySubscribersOfNewVideo;
 use App\Jobs\SubmitVideoForTranscoding;
-use App\Models\Comment;
-use App\Models\PlaylistItem;
-use App\Models\Report;
 use App\Models\Video;
-use App\Models\Vote;
-use App\Models\WatchLater;
-use App\Support\Disks;
 use App\Support\WordFilter;
-use Illuminate\Notifications\DatabaseNotification;
-use Illuminate\Support\Facades\DB;
 
 class VideoObserver
 {
@@ -86,55 +77,6 @@ class VideoObserver
 
         if ($video->isDirty('description')) {
             $video->description = WordFilter::mask($video->description);
-        }
-    }
-
-    public function deleting(Video $video): void
-    {
-        // Dönüştürme satırları cascade ile gidecek; "deleted" kuyruktaki yerin boşalıp boşalmadığını buradan bilir
-        $video->load('latestTranscode');
-
-        // Gizlenen yorumlar dahil
-        $commentIds = Comment::withHidden()->where('video_id', $video->id)->pluck('id');
-
-        Vote::where('voteable_type', Comment::class)->whereIn('voteable_id', $commentIds)->delete();
-        Comment::withHidden()->whereIn('id', $commentIds)->delete();
-        // Bekleyen şikayetler kapanır; kayıtlar geçmiş için kalır
-        Report::closeFor(Comment::class, $commentIds);
-        Report::closeFor(Video::class, [$video->id]);
-        $video->votes()->delete();
-        $video->watchHistory()->delete();
-        WatchLater::where('video_id', $video->id)->delete();
-        PlaylistItem::where('video_id', $video->id)->delete();
-        $video->tags()->detach();
-        // Zildeki bildirimler artık açılamayan bir videoya götürmesin
-        DatabaseNotification::where('data->video->id', $video->id)->delete();
-
-        // Dosyalar kayıt kesinleşince silinir: silme bir transaction içindeyse (ör. hesap silme) ve geri
-        // alınırsa video kayıtta kalır, dosyaları da yerinde olmalıdır. Transaction yoksa hemen silinir.
-        $mediaDirectory = $video->mediaDirectory();
-        $rawFile = $video->raw_file_path;
-
-        DB::afterCommit(function () use ($mediaDirectory, $rawFile) {
-            // Küçük resimler medya diskinde, HLS çıktısı video diskinde; ikisinde de aynı klasör
-            Disks::deleteDirectoryQuietly(Disks::media(), $mediaDirectory);
-            Disks::deleteDirectoryQuietly(Disks::videos(), $mediaDirectory);
-
-            if ($rawFile) {
-                Disks::deleteQuietly(Disks::rawVideos(), $rawFile);
-            }
-        });
-
-        // Serviste süren işler durdurulur; yoksa silinen videonun çıktısını herkese açık depolamaya
-        // yeniden yazarlar. İkinci temizlik, iptal ulaşmadan yüklenmekte olan son segmentler içindir.
-        $openJobs = $video->transcodes()
-            ->whereIn('status', [TranscodeStatus::Queued, TranscodeStatus::Processing])
-            ->pluck('id')
-            ->all();
-
-        if ($openJobs) {
-            CancelTranscodingJobs::dispatch($openJobs, $video->mediaDirectory())->afterCommit();
-            CancelTranscodingJobs::dispatch([], $video->mediaDirectory())->afterCommit()->delay(now()->addMinutes(2));
         }
     }
 }

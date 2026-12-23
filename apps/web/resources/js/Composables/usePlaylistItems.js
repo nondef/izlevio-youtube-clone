@@ -1,7 +1,7 @@
 import {ref, watch} from "vue";
 import {useIntersectionObserver} from "@vueuse/core";
 import {useToast} from "./useToast.js";
-import {mergeById} from "./useLiveVideoList.js";
+import {mergeById} from "../Utils/array.js";
 
 /**
  * Videoyu liste modunda açan adres (/view?v=...&list=...); sıralama listenin

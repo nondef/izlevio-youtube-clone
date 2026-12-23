@@ -1,6 +1,7 @@
 <script setup>
     import {TrendingDown, TrendingUp} from "@lucide/vue";
     import {useCountUp} from "@Composables/useCountUp.js";
+    import {intlLocale} from "@Utils/i18n.js";
 
     const props = defineProps({
         label: String,
@@ -12,7 +13,7 @@
         change: Number,
     })
 
-    const percent = new Intl.NumberFormat('tr', {maximumFractionDigits: 1})
+    const percent = new Intl.NumberFormat(intlLocale, {maximumFractionDigits: 1})
 
     // Sayı açılışta 0'dan, dönem değişince önceki değerden sayarak gelir
     const displayed = useCountUp(() => props.value)
@@ -40,7 +41,7 @@
             <TrendingDown v-else-if="change < 0" class="size-3.5"/>
             %{{ percent.format(Math.abs(change)) }}
         </span>
-        <span class="text-fg-muted">önceki döneme göre</span>
+        <span class="text-fg-muted">{{ $t('önceki döneme göre') }}</span>
     </p>
 </div>
 </template>

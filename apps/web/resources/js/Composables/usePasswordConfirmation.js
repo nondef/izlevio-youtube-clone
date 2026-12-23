@@ -1,4 +1,5 @@
 import {ref} from "vue";
+import {t} from "@Utils/i18n.js";
 
 /**
  * Fortify'ın "password.confirm" korumalı uç noktaları için: parola son birkaç
@@ -34,7 +35,7 @@ export function usePasswordConfirmation() {
             await pending?.()
             pending = null
         } catch (e) {
-            error.value = e.response?.data?.errors?.password?.[0] ?? 'Parola onaylanamadı.'
+            error.value = e.response?.data?.errors?.password?.[0] ?? t('Parola onaylanamadı.')
         } finally {
             processing.value = false
             password.value = ''

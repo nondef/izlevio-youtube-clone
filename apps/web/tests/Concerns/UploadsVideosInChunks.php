@@ -55,6 +55,7 @@ trait UploadsVideosInChunks
             'CONTENT_TYPE' => 'application/octet-stream',
             'HTTP_ACCEPT' => 'application/json',
             'HTTP_UPLOAD_OFFSET' => (string) $offset,
+            'HTTP_ACCEPT_LANGUAGE' => 'tr',
         ], $body);
     }
 

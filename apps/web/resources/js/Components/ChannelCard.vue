@@ -5,9 +5,8 @@
     import Avatar from "./ui/Avatar.vue";
     import Button from "./ui/Button.vue";
     import {useSubscription} from "@Composables/useSubscription.js";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
-    import {relativeTime} from "@Composables/useRelativeTime.js";
+    import {formatCompactNumber, formatDuration} from "@Utils/format.js";
+    import {relativeTime} from "@Utils/date.js";
 
     const props = defineProps({
         // {id, name, identifier, description, channel_photo_url, channel_cover_photo_url,
@@ -48,7 +47,7 @@
             <Button v-if="!owner" size="sm" class="relative z-10 mb-1" :variant="subscribed ? 'secondary' : 'primary'"
                     :disabled="processing" :aria-pressed="subscribed" @click="toggleSubscription">
                 <BellRing v-if="subscribed" class="size-3.5" :class="ring && 'animate-bell'" @animationend="ring = false"/>
-                {{ subscribed ? 'Abone olundu' : 'Abone ol' }}
+                {{ subscribed ? $t('Abone olundu') : $t('Abone ol') }}
             </Button>
         </div>
 
@@ -56,10 +55,10 @@
             <Link :href="url" class="after:absolute after:inset-0 focus-visible:outline-none">{{ channel.name }}</Link>
         </h2>
         <p class="truncate text-sm text-fg-muted">
-            @{{ channel.identifier }} · {{ useCompactNumber(count) }} abone · {{ channel.videos_count }} video
+            @{{ channel.identifier }} · {{ formatCompactNumber(count) }} abone · {{ channel.videos_count }} video
         </p>
         <p class="mt-2 line-clamp-2 min-h-10 text-sm text-fg-muted">
-            {{ channel.description || 'Bu kanal henüz bir açıklama eklememiş.' }}
+            {{ channel.description || $t('Bu kanal henüz bir açıklama eklememiş.') }}
         </p>
 
         <!-- Son videolar: kartın tamamı kanala gider, küçük resimler videoya (üstte kalır) -->
@@ -73,14 +72,14 @@
                     <span class="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-black/85 via-black/40 to-transparent p-1.5 text-white opacity-0 transition-opacity group-hover/video:opacity-100 group-focus-visible/video:opacity-100">
                         <span class="line-clamp-2 text-[10px] leading-tight font-semibold">{{ channel.recent_videos[index - 1].title }}</span>
                         <span v-if="channel.recent_videos[index - 1].duration" class="mt-0.5 text-[10px] text-white/80 tabular-nums">
-                            {{ useFormattedDuration(channel.recent_videos[index - 1].duration) }}
+                            {{ formatDuration(channel.recent_videos[index - 1].duration) }}
                         </span>
                     </span>
                 </Link>
                 <div v-else class="aspect-video rounded-lg bg-muted/60" aria-hidden="true"></div>
             </template>
         </div>
-        <p v-if="lastUpload" class="mt-2 text-xs text-fg-subtle">Son video {{ lastUpload }}</p>
+        <p v-if="lastUpload" class="mt-2 text-xs text-fg-subtle">{{ $t('Son video :time', {time: lastUpload}) }}</p>
     </div>
 </article>
 </template>

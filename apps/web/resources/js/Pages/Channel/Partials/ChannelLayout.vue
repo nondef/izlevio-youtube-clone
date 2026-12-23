@@ -1,5 +1,6 @@
 <script>
     import {router as inertiaRouter} from "@inertiajs/vue3";
+    import {t} from "@Utils/i18n.js";
 
     // Son görülen kanal: sekme değişiminde düzen yeniden kurulur, giriş animasyonu tekrar oynamasın.
     // Kanal sayfalarından çıkılınca sıfırlanır; aynı kanala dönüşte giriş yine canlanır.
@@ -21,7 +22,7 @@
     import Avatar from "@Components/ui/Avatar.vue";
     import Button from "@Components/ui/Button.vue";
     import {useSubscription} from "@Composables/useSubscription.js";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
+    import {formatCompactNumber} from "@Utils/format.js";
     import {useToast} from "@Composables/useToast.js";
 
     const props = defineProps({
@@ -46,10 +47,10 @@
     watch(subscribed, value => ring.value = value)
 
     const tabs = computed(() => [
-        {label: 'Ana sayfa', href: route('channel.home', {identifier: props.channel.identifier}), active: route().current('channel.home')},
-        {label: 'Videolar', href: route('channel.videos', {identifier: props.channel.identifier}), active: route().current('channel.videos')},
-        {label: 'Oynatma listeleri', href: route('channel.playlists', {identifier: props.channel.identifier}), active: route().current('channel.playlists')},
-        {label: 'Hakkında', href: route('channel.about', {identifier: props.channel.identifier}), active: route().current('channel.about')},
+        {label: t('Ana sayfa'), href: route('channel.home', {identifier: props.channel.identifier}), active: route().current('channel.home')},
+        {label: t('Videolar'), href: route('channel.videos', {identifier: props.channel.identifier}), active: route().current('channel.videos')},
+        {label: t('Oynatma listeleri'), href: route('channel.playlists', {identifier: props.channel.identifier}), active: route().current('channel.playlists')},
+        {label: t('Hakkında'), href: route('channel.about', {identifier: props.channel.identifier}), active: route().current('channel.about')},
     ])
 
     // ---- Kanal içi arama: sonuçlar Videolar sekmesinde açılır ----
@@ -85,7 +86,7 @@
     const {copy} = useClipboard({legacy: true})
     const share = async () => {
         await copy(route('channel.home', {identifier: props.channel.identifier}))
-        toast.success('Kanal bağlantısı kopyalandı')
+        toast.success(t('Kanal bağlantısı kopyalandı'))
     }
 </script>
 
@@ -112,13 +113,13 @@
                 <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
                     <span class="font-semibold">@{{ channel.identifier }}</span>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-fg-muted">
-                        <Users class="size-3.5"/> {{ useCompactNumber(count) }} abone
+                        <Users class="size-3.5"/> {{ $tc(':count abone', count, {count: formatCompactNumber(count)}) }}
                     </span>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-fg-muted">
-                        <Clapperboard class="size-3.5"/> {{ channel.videos_count }} video
+                        <Clapperboard class="size-3.5"/> {{ $tc(':count video', channel.videos_count) }}
                     </span>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-fg-muted">
-                        <Eye class="size-3.5"/> {{ useCompactNumber(channel.total_views) }} görüntülenme
+                        <Eye class="size-3.5"/> {{ $tc(':count görüntülenme', channel.total_views, {count: formatCompactNumber(channel.total_views)}) }}
                     </span>
                 </div>
 
@@ -131,18 +132,18 @@
             <div class="channel-actions flex shrink-0 flex-wrap items-center gap-2 lg:pb-2">
                 <template v-if="owner">
                     <Button variant="secondary" :href="route('channel-dashboard.settings.index', {channel: channel.id})">
-                        <Palette class="size-4"/> Kanalı özelleştir
+                        <Palette class="size-4"/> {{ $t('Kanalı özelleştir') }}
                     </Button>
                     <Button variant="secondary" :href="route('channel-dashboard.videos.index', {channel: channel.id})">
-                        <LayoutDashboard class="size-4"/> Videoları yönet
+                        <LayoutDashboard class="size-4"/> {{ $t('Videoları yönet') }}
                     </Button>
                 </template>
                 <Button v-else size="lg" :variant="subscribed ? 'secondary' : 'primary'" :disabled="processing"
                         :aria-pressed="subscribed" @click="toggleSubscription">
                     <BellRing v-if="subscribed" class="size-4" :class="ring && 'animate-bell'" @animationend="ring = false"/>
-                    {{ subscribed ? 'Abone olundu' : 'Abone ol' }}
+                    {{ subscribed ? $t('Abone olundu') : $t('Abone ol') }}
                 </Button>
-                <Button variant="secondary" size="icon" aria-label="Kanalı paylaş" @click="share">
+                <Button variant="secondary" size="icon" :aria-label="$t('Kanalı paylaş')" @click="share">
                     <Share2 class="size-4"/>
                 </Button>
             </div>
@@ -150,7 +151,7 @@
     </section>
 
     <!-- Sekmeler -->
-    <nav aria-label="Kanal bölümleri"
+    <nav :aria-label="$t('Kanal bölümleri')"
          class="sticky top-14 z-30 -mx-4 mt-8 border-b border-line bg-canvas/85 px-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:mr-[-2rem] lg:-ml-4 lg:pr-8 lg:pl-4">
         <div class="flex items-center gap-1 py-2 sm:px-6">
             <div class="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">
@@ -164,14 +165,14 @@
 
             <!-- Kanal içi arama -->
             <form v-if="searchOpen" role="search" class="relative ml-auto w-full max-w-60 shrink-0 sm:max-w-72" @submit.prevent="search">
-                <label for="channel-search" class="sr-only">{{ channel.name }} kanalında ara</label>
+                <label for="channel-search" class="sr-only">{{ $t(':name kanalında ara', {name: channel.name}) }}</label>
                 <Search class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle"/>
                 <input id="channel-search" ref="searchInput" v-model="query" type="search" enterkeyhint="search"
-                       autocomplete="off" placeholder="Kanalda ara"
+                       autocomplete="off" :placeholder="$t('Kanalda ara')"
                        class="block h-9 w-full rounded-full border border-line bg-surface shadow-card pr-9 pl-9 text-sm placeholder:text-fg-subtle focus:border-accent focus:ring-3 focus:ring-accent/15"
                        @keydown.esc="closeSearch">
                 <button type="button" class="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-fg-muted hover:bg-muted"
-                        aria-label="Aramayı kapat" @click="closeSearch">
+                        :aria-label="$t('Aramayı kapat')" @click="closeSearch">
                     <X class="size-4"/>
                 </button>
             </form>

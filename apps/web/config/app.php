@@ -81,9 +81,13 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'tr'),
 
-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+    // Çevirisi eksik bir metin Türkçe kaynağıyla görünür (çeviri anahtarları Türkçe metnin kendisidir)
+    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'tr'),
+
+    // Arayüzün sunulduğu diller; ilki varsayılandır (bkz. App\Http\Middleware\SetLocale)
+    'supported_locales' => ['tr', 'en'],
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 

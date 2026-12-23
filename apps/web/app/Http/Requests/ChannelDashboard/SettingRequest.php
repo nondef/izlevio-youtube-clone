@@ -52,11 +52,11 @@ class SettingRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'kanal adı',
-            'identifier' => 'kullanıcı adı',
-            'description' => 'açıklama',
-            'photo' => 'profil fotoğrafı',
-            'cover_photo' => 'kapak fotoğrafı',
+            'name' => __('kanal adı'),
+            'identifier' => __('kullanıcı adı'),
+            'description' => __('açıklama'),
+            'photo' => __('profil fotoğrafı'),
+            'cover_photo' => __('kapak fotoğrafı'),
         ];
     }
 }

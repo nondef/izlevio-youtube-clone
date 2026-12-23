@@ -4,7 +4,7 @@
     import Hls from "hls.js";
     import "plyr/dist/plyr.css";
     import "../../../css/player.css";
-    import {plyrBaseOptions} from "@Composables/plyrOptions.js";
+    import {plyrBaseOptions} from "@Config/plyr.js";
 
     // İndirilen kalitenin listesi (ses ayrıysa, kaliteyi ve sesi birlikte gösteren küçük ana liste)
     // oynatılır; listeler ve parçalar public/sw.js ile önbellekten gelir
@@ -49,8 +49,8 @@
     <video ref="videoElement" playsinline :poster="download.thumbnail" class="size-full"></video>
 
     <div v-if="failed" class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/80 p-6 text-center text-white">
-        <p class="font-semibold">Video oynatılamadı</p>
-        <p class="max-w-sm text-sm text-white/70">İndirilen dosyalar tarayıcı tarafından silinmiş olabilir. Videoyu kaldırıp yeniden indirin.</p>
+        <p class="font-semibold">{{ $t('Video oynatılamadı') }}</p>
+        <p class="max-w-sm text-sm text-white/70">{{ $t('İndirilen dosyalar tarayıcı tarafından silinmiş olabilir. Videoyu kaldırıp yeniden indirin.') }}</p>
     </div>
 </div>
 </template>

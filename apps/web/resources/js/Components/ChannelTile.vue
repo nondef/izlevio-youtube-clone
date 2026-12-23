@@ -5,8 +5,8 @@
     import Avatar from "./ui/Avatar.vue";
     import Button from "./ui/Button.vue";
     import {useSubscription} from "@Composables/useSubscription.js";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
-    import {relativeTime} from "@Composables/useRelativeTime.js";
+    import {formatCompactNumber} from "@Utils/format.js";
+    import {relativeTime} from "@Utils/date.js";
 
     // Kanallar sayfasındaki raflar için küçük kanal kutusu
     const props = defineProps({
@@ -36,19 +36,19 @@
     <h3 class="mt-3 w-full truncate font-bold">
         <Link :href="url" class="after:absolute after:inset-0 focus-visible:outline-none">{{ channel.name }}</Link>
     </h3>
-    <p class="w-full truncate text-xs text-fg-muted">@{{ channel.identifier }} · {{ useCompactNumber(count) }} abone</p>
+    <p class="w-full truncate text-xs text-fg-muted">@{{ channel.identifier }} · {{ $tc(':count abone', count, {count: formatCompactNumber(count)}) }}</p>
 
     <p v-if="channel.new_subscribers" class="mt-2 flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-        <TrendingUp class="size-3.5"/> Bu hafta +{{ useCompactNumber(channel.new_subscribers) }} abone
+        <TrendingUp class="size-3.5"/> {{ $tc('Bu hafta +:count abone', channel.new_subscribers, {count: formatCompactNumber(channel.new_subscribers)}) }}
     </p>
-    <p v-else-if="lastUpload" class="mt-2 text-xs text-fg-muted">Son video {{ lastUpload }}</p>
+    <p v-else-if="lastUpload" class="mt-2 text-xs text-fg-muted">{{ $t('Son video :time', {time: lastUpload}) }}</p>
 
     <!-- Buton kartın bağlantısının üstünde kalır; kutular eşit yükseklikte, buton hep altta -->
     <div v-if="!owner" class="relative z-10 mt-auto pt-4">
         <Button size="sm" :variant="subscribed ? 'secondary' : 'primary'"
                 :disabled="processing" :aria-pressed="subscribed" @click="toggleSubscription">
             <BellRing v-if="subscribed" class="size-3.5" :class="ring && 'animate-bell'" @animationend="ring = false"/>
-            {{ subscribed ? 'Abone olundu' : 'Abone ol' }}
+            {{ subscribed ? $t('Abone olundu') : $t('Abone ol') }}
         </Button>
     </div>
 </article>

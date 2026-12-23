@@ -7,8 +7,9 @@ import Hls from "hls.js";
 import "plyr/dist/plyr.css";
 import "../../../../css/player.css";
 import { ChevronsLeft, ChevronsRight, Hourglass, Maximize2, Pause, Play, RotateCcw, X } from "@lucide/vue";
-import { plyrBaseOptions } from "@Composables/plyrOptions.js";
-import { closestHeight, playerPreferences } from "@Composables/usePlayerPreferences.js";
+import { plyrBaseOptions } from "@Config/plyr.js";
+import { closestHeight } from "@Utils/video.js";
+import { playerPreferences } from "@Composables/usePlayerPreferences.js";
 import {
     keepDetachedPlayer,
     markContinuePlayback,
@@ -17,9 +18,10 @@ import {
     releaseDetachedPlayer,
     takeContinuePlayback,
 } from "@Composables/usePlayerControl.js";
-import { chapterAt, parseChapters } from "@Composables/useChapters.js";
-import { useFormattedDuration } from "@Composables/useFormattedDuration.js";
-import { prefersReducedMotion, supportsViewTransitions } from "@Composables/useViewTransition.js";
+import { chapterAt, parseChapters } from "@Utils/chapters.js";
+import { formatDuration } from "@Utils/format.js";
+import { prefersReducedMotion, supportsViewTransitions } from "@Utils/viewTransition.js";
+import {t} from "@Utils/i18n.js";
 
 const props = defineProps({
     video: {
@@ -105,7 +107,7 @@ const updateChapter = () => {
     currentChapter.value = chapter
     if (chapterButton) {
         chapterButton.textContent = chapter ? `• ${chapter.title}` : ''
-        chapterButton.setAttribute('aria-label', chapter ? `Bölüm: ${chapter.title}. Bölüm listesine git` : 'Bölümler')
+        chapterButton.setAttribute('aria-label', chapter ? t('Bölüm: :title. Bölüm listesine git', {title: chapter.title}) : t('Bölümler'))
     }
 }
 
@@ -255,7 +257,7 @@ const addTheaterButton = () => {
 
 const updateTheaterButton = () => {
     if (!theaterButton) return
-    const label = theater.value ? 'Varsayılan görünüm (t)' : 'Tiyatro modu (t)'
+    const label = theater.value ? t('Varsayılan görünüm (t)') : t('Tiyatro modu (t)')
     theaterButton.setAttribute('aria-label', label)
     theaterButton.setAttribute('aria-pressed', String(theater.value))
     theaterButton.title = label
@@ -327,7 +329,7 @@ const addAmbientMenuItem = () => {
     ambientMenuItem.type = 'button'
     ambientMenuItem.className = 'plyr__control ambient-toggle'
     ambientMenuItem.setAttribute('role', 'menuitemcheckbox')
-    ambientMenuItem.innerHTML = '<span>Ortam modu<span class="plyr__menu__value"></span></span>'
+    ambientMenuItem.innerHTML = `<span>${t('Ortam modu')}<span class="plyr__menu__value"></span></span>`
     ambientMenuItem.addEventListener('click', () => playerPreferences.value.ambient = !playerPreferences.value.ambient)
     menu.appendChild(ambientMenuItem)
     updateAmbientMenuItem()
@@ -336,7 +338,7 @@ const addAmbientMenuItem = () => {
 const updateAmbientMenuItem = () => {
     if (!ambientMenuItem) return
     ambientMenuItem.setAttribute('aria-checked', String(playerPreferences.value.ambient))
-    ambientMenuItem.querySelector('.plyr__menu__value').textContent = playerPreferences.value.ambient ? 'Açık' : 'Kapalı'
+    ambientMenuItem.querySelector('.plyr__menu__value').textContent = playerPreferences.value.ambient ? t('Açık') : t('Kapalı')
 }
 
 watch(() => playerPreferences.value.ambient, updateAmbientMenuItem)
@@ -420,8 +422,8 @@ const addNextButton = () => {
     nextButton = document.createElement('button')
     nextButton.type = 'button'
     nextButton.className = 'plyr__controls__item plyr__control'
-    nextButton.setAttribute('aria-label', 'Sonraki video (Shift+N)')
-    nextButton.title = 'Sonraki video (Shift+N)'
+    nextButton.setAttribute('aria-label', t('Sonraki video (Shift+N)'))
+    nextButton.title = t('Sonraki video (Shift+N)')
     nextButton.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M5 6.2v11.6a1 1 0 0 0 1.54.84L15 13.2V18a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v4.8L6.54 5.36A1 1 0 0 0 5 6.2Z"/></svg>'
     nextButton.addEventListener('click', () => props.next && playNext())
     play.after(nextButton)
@@ -654,8 +656,8 @@ const detach = () => {
                 <div
                     class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white">
                     <Hourglass class="size-10 opacity-80"/>
-                    <p class="text-lg font-semibold">Bu video henüz izlenmeye hazır değil</p>
-                    <p class="max-w-sm text-sm text-white/70">Video işleniyor olabilir. Biraz sonra tekrar deneyin.</p>
+                    <p class="text-lg font-semibold">{{ $t('Bu video henüz izlenmeye hazır değil') }}</p>
+                    <p class="max-w-sm text-sm text-white/70">{{ $t('Video işleniyor olabilir. Biraz sonra tekrar deneyin.') }}</p>
                 </div>
             </div>
 
@@ -663,11 +665,11 @@ const detach = () => {
             <div v-if="mini"
                  class="absolute inset-x-0 top-0 z-30 flex justify-between bg-linear-to-b from-black/70 to-transparent p-1.5 text-white">
                 <button type="button" class="flex size-8 items-center justify-center rounded-full hover:bg-white/20"
-                        aria-label="Oynatıcıya dön" title="Oynatıcıya dön" @click="backToPlayer">
+                        :aria-label="$t('Oynatıcıya dön')" :title="$t('Oynatıcıya dön')" @click="backToPlayer">
                     <Maximize2 class="size-4"/>
                 </button>
                 <button type="button" class="flex size-8 items-center justify-center rounded-full hover:bg-white/20"
-                        aria-label="Mini oynatıcıyı kapat" title="Kapat" @click="closeMini">
+                        :aria-label="$t('Mini oynatıcıyı kapat')" :title="$t('Kapat')" @click="closeMini">
                     <X class="size-4"/>
                 </button>
             </div>
@@ -686,7 +688,7 @@ const detach = () => {
                      :class="tapFeedback.side === 'forward' ? 'right-0 rounded-l-[50%]' : 'left-0 rounded-r-[50%]'">
                     <ChevronsRight v-if="tapFeedback.side === 'forward'" class="size-8"/>
                     <ChevronsLeft v-else class="size-8"/>
-                    <span class="text-sm font-semibold tabular-nums">{{ tapFeedback.seconds }} saniye</span>
+                    <span class="text-sm font-semibold tabular-nums">{{ $tc(':count saniye', tapFeedback.seconds) }}</span>
                 </div>
             </Transition>
 
@@ -695,12 +697,12 @@ const detach = () => {
                         enter-active-class="transition" leave-active-class="transition">
                 <div v-if="resumeNotice && !mini" role="status"
                      class="absolute top-3 left-3 z-10 flex items-center gap-3 rounded-full bg-black/80 py-1.5 pr-1.5 pl-4 text-sm text-white backdrop-blur">
-                    <span class="tabular-nums">{{ useFormattedDuration(startTime) }} anından devam ediliyor</span>
+                    <span class="tabular-nums">{{ $t(':time anından devam ediliyor', {time: formatDuration(startTime)}) }}</span>
                     <button type="button"
                             class="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 font-medium hover:bg-white/25"
                             @click="restart">
                         <RotateCcw class="size-3.5"/>
-                        Baştan başla
+                        {{ $t('Baştan başla') }}
                     </button>
                 </div>
             </Transition>
@@ -709,8 +711,7 @@ const detach = () => {
             <div v-if="countdown !== null && next"
                  class="animate-fade-in absolute inset-0 z-20 flex items-center justify-center bg-black/85 p-4 text-white">
                 <div class="w-full max-w-md text-center">
-                    <p class="text-sm text-white/70">{{ next.from }} · <span class="tabular-nums">{{ countdown }}</span>
-                        saniye içinde</p>
+                    <p class="text-sm text-white/70">{{ next.from }} · <span class="tabular-nums">{{ $tc(':count saniye içinde', countdown) }}</span></p>
                     <div class="mt-3 flex items-center gap-3 text-left">
                         <div class="relative w-36 shrink-0 overflow-hidden rounded-lg bg-white/10 sm:w-44">
                             <img :src="next.video_thumbnail" alt="" class="aspect-video w-full object-cover">
@@ -734,11 +735,11 @@ const detach = () => {
                     <div class="mt-5 flex justify-center gap-2">
                         <button type="button"
                                 class="h-9 rounded-full bg-white/15 px-4 text-sm font-medium hover:bg-white/25"
-                                @click="cancelCountdown">İptal
+                                @click="cancelCountdown">{{ $t('İptal') }}
                         </button>
                         <button type="button"
                                 class="h-9 rounded-full bg-white px-4 text-sm font-semibold text-black hover:bg-white/85"
-                                @click="playNext">Şimdi oynat
+                                @click="playNext">{{ $t('Şimdi oynat') }}
                         </button>
                     </div>
                 </div>

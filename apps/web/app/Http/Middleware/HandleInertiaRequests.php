@@ -41,7 +41,11 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 // Her sayfaya gider; yalnızca arayüzün ihtiyaç duyduğu alanlar
                 'user' => fn () => $request->user()?->only('id', 'name', 'email'),
-                'subscriptions' => fn () => $request->user()?->subscribedChannels()->get(),
+                // Kenar çubuğundaki abonelik listesi (SidebarNav.vue, useSubscription.js): her sayfaya
+                // gittiği için kanalın yalnızca listede gösterilen alanları
+                'subscriptions' => fn () => $request->user()?->subscribedChannels()
+                    ->get(['channels.id', 'channels.name', 'channels.identifier', 'channels.photo'])
+                    ->map(fn ($channel) => $channel->only('id', 'name', 'identifier', 'channel_photo_url')),
                 'channel' => fn () => $request->user()?->channel?->only('id', 'channel_photo_url', 'name', 'identifier', 'user_id'),
                 // Zildeki rozet (NotificationBell.vue)
                 'unreadNotifications' => fn () => $request->user()?->visibleNotifications()->whereNull('read_at')->count() ?? 0,
@@ -52,6 +56,9 @@ class HandleInertiaRequests extends Middleware
                 // Uygulama içinde bildirim olarak gösterilen hata (bkz. Toaster.vue)
                 'error' => fn () => $request->session()->get('error'),
             ],
+            // Arayüz dili (bkz. SetLocale, resources/js/i18n.js)
+            'locale' => fn () => app()->getLocale(),
+            'locales' => fn () => config('app.supported_locales'),
             'url' => config('app.url'),
             'appName' => config('app.name'),
         ]);

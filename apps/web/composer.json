@@ -1,7 +1,7 @@
 {
     "name": "izlevio/web",
     "description": "Izlevio video sharing platform: main Laravel + Inertia web application.",
-    "version": "2.0.0",
+    "version": "2.0.0-beta.1",
     "type": "project",
     "keywords": ["framework", "laravel"],
     "license": "MIT",

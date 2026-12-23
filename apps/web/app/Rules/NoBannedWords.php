@@ -15,7 +15,7 @@ class NoBannedWords implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (is_string($value) && WordFilter::blocks($value)) {
-            $fail(':attribute uygunsuz ifadeler içeriyor. Lütfen düzenleyip tekrar deneyin.');
+            $fail(__(':attribute uygunsuz ifadeler içeriyor. Lütfen düzenleyip tekrar deneyin.'));
         }
     }
 }

@@ -58,13 +58,13 @@
     <!-- Kenar okları: kaydırılacak içerik varsa görünür -->
     <div v-if="!arrivedState.left" class="pointer-events-none absolute inset-y-0 left-0 z-[3] hidden items-center bg-linear-to-r from-canvas via-canvas to-transparent pr-8 md:flex">
         <button type="button" class="pointer-events-auto flex size-8 items-center justify-center rounded-full hover:bg-muted"
-                aria-label="Geri kaydır" @click="x -= 300">
+                :aria-label="$t('Geri kaydır')" @click="x -= 300">
             <ChevronLeft class="size-5"/>
         </button>
     </div>
     <div v-if="!arrivedState.right" class="pointer-events-none absolute inset-y-0 right-0 z-[3] hidden items-center justify-end bg-linear-to-l from-canvas via-canvas to-transparent pl-8 md:flex">
         <button type="button" class="pointer-events-auto flex size-8 items-center justify-center rounded-full hover:bg-muted"
-                aria-label="İleri kaydır" @click="x += 300">
+                :aria-label="$t('İleri kaydır')" @click="x += 300">
             <ChevronRight class="size-5"/>
         </button>
     </div>

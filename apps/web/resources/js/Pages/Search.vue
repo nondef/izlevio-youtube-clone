@@ -11,6 +11,7 @@
     import SubscriptionRow from "@Components/Subscriptions/SubscriptionRow.vue";
     import PlaylistCard from "@Components/Playlist/PlaylistCard.vue";
     import {useToast} from "@Composables/useToast.js";
+    import {t} from "@Utils/i18n.js";
 
     const props = defineProps({
         // {q, type, date?, duration?, sort?}
@@ -28,28 +29,28 @@
     // ---- Filtreler ----
 
     const types = [
-        {value: 'all', label: 'Tümü'},
-        {value: 'videos', label: 'Videolar'},
-        {value: 'channels', label: 'Kanallar'},
-        {value: 'playlists', label: 'Oynatma listeleri'},
+        {value: 'all', label: t('Tümü')},
+        {value: 'videos', label: t('Videolar')},
+        {value: 'channels', label: t('Kanallar')},
+        {value: 'playlists', label: t('Oynatma listeleri')},
     ]
 
     const filterGroups = [
-        {key: 'date', label: 'Yükleme tarihi', options: [
-            {value: 'today', label: 'Bugün'},
-            {value: 'week', label: 'Bu hafta'},
-            {value: 'month', label: 'Bu ay'},
-            {value: 'year', label: 'Bu yıl'},
+        {key: 'date', label: t('Yükleme tarihi'), options: [
+            {value: 'today', label: t('Bugün')},
+            {value: 'week', label: t('Bu hafta')},
+            {value: 'month', label: t('Bu ay')},
+            {value: 'year', label: t('Bu yıl')},
         ]},
-        {key: 'duration', label: 'Süre', options: [
-            {value: 'short', label: '4 dakikadan kısa'},
-            {value: 'medium', label: '4–20 dakika'},
-            {value: 'long', label: '20 dakikadan uzun'},
+        {key: 'duration', label: t('Süre'), options: [
+            {value: 'short', label: t('4 dakikadan kısa')},
+            {value: 'medium', label: t('4–20 dakika')},
+            {value: 'long', label: t('20 dakikadan uzun')},
         ]},
-        {key: 'sort', label: 'Sıralama ölçütü', options: [
-            {value: 'relevance', label: 'Alaka düzeyi'},
-            {value: 'date', label: 'Yükleme tarihi'},
-            {value: 'views', label: 'Görüntülenme sayısı'},
+        {key: 'sort', label: t('Sıralama ölçütü'), options: [
+            {value: 'relevance', label: t('Alaka düzeyi')},
+            {value: 'date', label: t('Yükleme tarihi')},
+            {value: 'views', label: t('Görüntülenme sayısı')},
         ]},
     ]
 
@@ -116,10 +117,10 @@
 <AppLayout :head-title="filters.q ? `${filters.q} - Arama` : 'Arama'" :card="false" class="">
     <div class="mx-auto max-w-5xl pt-2">
         <form role="search" class="relative" @submit.prevent="search">
-            <label for="results-search" class="sr-only">Ara</label>
+            <label for="results-search" class="sr-only">{{ $t('Ara') }}</label>
             <Search class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-fg-subtle"/>
             <input id="results-search" v-model="query" type="search" enterkeyhint="search" autocomplete="off"
-                   placeholder="Video, kanal ya da liste ara"
+                   :placeholder="$t('Video, kanal ya da liste ara')"
                    class="block h-12 w-full rounded-full border border-line bg-surface shadow-card pr-4 pl-12 text-base placeholder:text-fg-subtle focus:border-accent focus:ring-3 focus:ring-accent/15">
         </form>
 
@@ -127,19 +128,19 @@
             <!-- Sekmeler ve filtreler -->
             <div class="mt-2 flex items-center gap-2">
                 <div class="min-w-0 flex-1">
-                    <FilterChips :options="types" :model-value="filters.type" label="Sonuç türü"
+                    <FilterChips :options="types" :model-value="filters.type" :label="$t('Sonuç türü')"
                                  @update:model-value="type => visit({type})"/>
                 </div>
                 <Button v-if="videoFilters" variant="ghost" size="sm" :aria-expanded="filtersOpen" @click="filtersOpen = !filtersOpen">
                     <SlidersHorizontal class="size-4"/>
-                    Filtreler
+                    {{ $t('Filtreler') }}
                     <span v-if="activeFilters.length" class="flex size-5 items-center justify-center rounded-full bg-accent text-xs text-accent-fg">
                         {{ activeFilters.length }}
                     </span>
                 </Button>
             </div>
 
-            <section v-if="videoFilters && filtersOpen" aria-label="Filtreler"
+            <section v-if="videoFilters && filtersOpen" :aria-label="$t('Filtreler')"
                      class="mt-2 grid grid-cols-1 gap-6 rounded-2xl border border-line bg-surface shadow-card p-5 sm:grid-cols-3">
                 <fieldset v-for="group in filterGroups" :key="group.key">
                     <legend class="border-b border-line pb-2 text-xs font-semibold tracking-wide text-fg-muted uppercase">{{ group.label }}</legend>
@@ -156,16 +157,16 @@
                     </ul>
                 </fieldset>
                 <div v-if="activeFilters.length" class="sm:col-span-3">
-                    <Button variant="ghost" size="sm" @click="clearFilters">Filtreleri temizle</Button>
+                    <Button variant="ghost" size="sm" @click="clearFilters">{{ $t('Filtreleri temizle') }}</Button>
                 </div>
             </section>
 
             <!-- Sonuç yok -->
             <NoContent v-if="empty && !loading" :icon="SearchX"
-                       :title="`“${filters.q}” için sonuç bulunamadı`"
-                       :description="activeFilters.length ? 'Filtreleri kaldırmayı ya da farklı kelimeler denemeyi deneyin.' : 'Yazımı kontrol edin ya da farklı kelimelerle arayın.'">
+                       :title="$t('“:query” için sonuç bulunamadı', {query: filters.q})"
+                       :description="activeFilters.length ? $t('Filtreleri kaldırmayı ya da farklı kelimeler denemeyi deneyin.') : $t('Yazımı kontrol edin ya da farklı kelimelerle arayın.')">
                 <template #link>
-                    <Button v-if="activeFilters.length" variant="secondary" @click="clearFilters">Filtreleri temizle</Button>
+                    <Button v-if="activeFilters.length" variant="secondary" @click="clearFilters">{{ $t('Filtreleri temizle') }}</Button>
                 </template>
             </NoContent>
 
@@ -198,15 +199,15 @@
                             <div class="h-3 w-1/3 rounded-full bg-muted"></div>
                         </div>
                     </div>
-                    <span class="sr-only">Yükleniyor...</span>
+                    <span class="sr-only">{{ $t('Yükleniyor...') }}</span>
                 </div>
             </div>
 
             <div ref="sentinel" aria-hidden="true"></div>
         </template>
 
-        <NoContent v-else :icon="Search" title="Ne izlemek istersiniz?"
-                   description="Video başlığı, kanal adı ya da açıklamada geçen kelimelerle arayın."/>
+        <NoContent v-else :icon="Search" :title="$t('Ne izlemek istersiniz?')"
+                   :description="$t('Video başlığı, kanal adı ya da açıklamada geçen kelimelerle arayın.')"/>
     </div>
 </AppLayout>
 </template>

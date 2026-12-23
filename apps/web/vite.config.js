@@ -35,6 +35,11 @@ export default defineConfig({
         alias: [
             {find: '@Components', replacement: fileURLToPath(new URL('./resources/js/Components', import.meta.url))},
             {find: '@Composables', replacement: fileURLToPath(new URL('./resources/js/Composables', import.meta.url))},
+            {find: '@Utils', replacement: fileURLToPath(new URL('./resources/js/Utils', import.meta.url))},
+            {find: '@Config', replacement: fileURLToPath(new URL('./resources/js/Config', import.meta.url))},
+            {find: '@Api', replacement: fileURLToPath(new URL('./resources/js/Api', import.meta.url))},
+            {find: '@Services', replacement: fileURLToPath(new URL('./resources/js/Services', import.meta.url))},
+            {find: '@Stores', replacement: fileURLToPath(new URL('./resources/js/Stores', import.meta.url))},
             {find: '@', replacement: fileURLToPath(new URL('./resources/js/', import.meta.url))},
         ]
     }

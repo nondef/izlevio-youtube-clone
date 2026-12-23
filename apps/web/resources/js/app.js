@@ -1,12 +1,19 @@
 import './bootstrap';
+// Inter yazı tipi uygulamayla birlikte paketlenir (dış CDN yok); tarayıcı yalnızca
+// sayfadaki karakterlerin alt kümesini (unicode-range) indirir
+import '@fontsource/inter/400.css'
+import '@fontsource/inter/500.css'
+import '@fontsource/inter/600.css'
+import '@fontsource/inter/700.css'
 import '../css/app.css'
 
 import { createApp, h } from 'vue'
 import { createInertiaApp } from "@inertiajs/vue3";
 import { resolvePageComponent } from "laravel-vite-plugin/inertia-helpers";
 import { ZiggyVue } from 'ziggy-js'
-import { setupRealtime } from './Composables/realtime.js'
-import { visitOptions } from './Composables/useViewTransition.js'
+import { setupRealtime } from "@Services/realtime.js";
+import { visitOptions } from "@Utils/viewTransition.js";
+import { i18n } from "@Utils/i18n.js";
 
 // Canlı güncellemeler (Reverb / WebSocket)
 setupRealtime()
@@ -40,6 +47,7 @@ await createInertiaApp({
         createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)
+            .use(i18n)
             .mount(el)
     },
     progress: {

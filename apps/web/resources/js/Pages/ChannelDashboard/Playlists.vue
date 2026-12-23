@@ -8,6 +8,7 @@
     import ConfirmDialog from "@Components/ui/ConfirmDialog.vue";
     import PlaylistFormDialog from "@Components/Playlist/PlaylistFormDialog.vue";
     import {useToast} from "@Composables/useToast.js";
+    import {t} from "@Utils/i18n.js";
 
     const props = defineProps({
         channel: Object,
@@ -31,7 +32,7 @@
                 description: playlist.description,
                 is_public: isPublic,
             })
-            toast.success(isPublic ? `"${playlist.title}" kanalınızda görünüyor` : `"${playlist.title}" gizlendi`)
+            toast.success(isPublic ? t('":name" kanalınızda görünüyor', {name: playlist.title}) : t('":name" gizlendi', {name: playlist.title}))
         } catch (error) {
             playlist.is_public = previous
             toast.error(error)
@@ -49,7 +50,7 @@
 
     const saved = playlist => {
         reload()
-        toast.success(editing.value ? 'Liste güncellendi' : `"${playlist.title}" listesi oluşturuldu`)
+        toast.success(editing.value ? t('Liste güncellendi') : t('":name" listesi oluşturuldu', {name: playlist.title}))
     }
 
     // ---- Sil ----
@@ -68,7 +69,7 @@
         try {
             await axios.delete(route('playlist.destroy', {playlist: pendingDelete.value.id}))
             confirmOpen.value = false
-            toast.success(`"${pendingDelete.value.title}" listesi silindi`)
+            toast.success(t('":name" listesi silindi', {name: pendingDelete.value.title}))
             reload()
         } catch (error) {
             toast.error(error)
@@ -79,27 +80,27 @@
 </script>
 
 <template>
-<ChannelDashboard head-title="Oynatma listeleri" title="Oynatma listeleri"
-                  description="Herkese açık listeler kanal sayfanızın “Oynatma listeleri” sekmesinde görünür.">
+<ChannelDashboard :head-title="$t('Oynatma listeleri')" :title="$t('Oynatma listeleri')"
+                  :description="$t('Herkese açık listeler kanal sayfanızın “Oynatma listeleri” sekmesinde görünür.')">
     <template #actions>
         <Button variant="outline" :href="route('channel.playlists', {identifier: channel.identifier})">
-            <ExternalLink class="size-4"/> Kanalda gör
+            <ExternalLink class="size-4"/> {{ $t('Kanalda gör') }}
         </Button>
         <Button @click="openForm()">
-            <Plus class="size-4"/> Yeni liste
+            <Plus class="size-4"/> {{ $t('Yeni liste') }}
         </Button>
     </template>
 
     <div v-if="playlists.length === 0" class="flex flex-col items-center rounded-2xl border border-line bg-surface shadow-card px-6 py-20 text-center">
         <span class="flex size-14 items-center justify-center rounded-2xl bg-muted text-fg-muted"><ListVideo class="size-7"/></span>
-        <p class="mt-4 font-semibold">Henüz oynatma listeniz yok</p>
-        <p class="mt-1 max-w-sm text-sm text-fg-muted">Videolarınızı konularına göre gruplayın; herkese açık listeler izleyicilerin kanalınızı keşfetmesine yardım eder.</p>
-        <Button class="mt-6" @click="openForm()"><Plus class="size-4"/> Yeni liste</Button>
+        <p class="mt-4 font-semibold">{{ $t('Henüz oynatma listeniz yok') }}</p>
+        <p class="mt-1 max-w-sm text-sm text-fg-muted">{{ $t('Videolarınızı konularına göre gruplayın; herkese açık listeler izleyicilerin kanalınızı keşfetmesine yardım eder.') }}</p>
+        <Button class="mt-6" @click="openForm()"><Plus class="size-4"/> {{ $t('Yeni liste') }}</Button>
     </div>
 
-    <section v-else class="overflow-hidden rounded-2xl border border-line bg-surface shadow-card" aria-label="Oynatma listeleri">
+    <section v-else class="overflow-hidden rounded-2xl border border-line bg-surface shadow-card" :aria-label="$t('Oynatma listeleri')">
         <p class="border-b border-line px-5 py-3 text-sm text-fg-muted sm:px-6">
-            {{ playlists.length }} liste · {{ publicCount }} herkese açık
+            {{ $tc(':count liste', playlists.length) }} · {{ $t(':count herkese açık', {count: publicCount}) }}
         </p>
 
         <ul class="stagger divide-y divide-line">
@@ -107,27 +108,27 @@
                 <Link :href="playlist.href" class="relative w-28 shrink-0 overflow-hidden rounded-lg bg-muted">
                     <img v-if="playlist.thumbnail" :src="playlist.thumbnail" alt="" class="aspect-video w-full object-cover">
                     <span v-else class="flex aspect-video items-center justify-center text-fg-subtle"><ListVideo class="size-6"/></span>
-                    <span class="absolute right-1 bottom-1 rounded bg-black/80 px-1 text-[10px] font-semibold text-white tabular-nums">{{ playlist.videos_count }} video</span>
+                    <span class="absolute right-1 bottom-1 rounded bg-black/80 px-1 text-[10px] font-semibold text-white tabular-nums">{{ $tc(':count video', playlist.videos_count) }}</span>
                 </Link>
 
                 <div class="min-w-0 flex-1">
                     <Link :href="playlist.href" class="block truncate text-sm font-medium hover:underline">{{ playlist.title }}</Link>
-                    <p class="truncate text-xs text-fg-muted">{{ playlist.description || 'Açıklama yok' }}</p>
-                    <p class="mt-0.5 text-xs text-fg-subtle">{{ playlist.updated_at }} güncellendi</p>
+                    <p class="truncate text-xs text-fg-muted">{{ playlist.description || $t('Açıklama yok') }}</p>
+                    <p class="mt-0.5 text-xs text-fg-subtle">{{ $t(':date güncellendi', {date: playlist.updated_at}) }}</p>
                 </div>
 
                 <label class="flex items-center gap-2 text-sm">
                     <component :is="playlist.is_public ? Globe : Lock" class="size-4 text-fg-subtle"/>
-                    <span class="w-24 text-fg-muted">{{ playlist.is_public ? 'Herkese açık' : 'Gizli' }}</span>
-                    <Switch :model-value="playlist.is_public" :aria-label="`${playlist.title}: herkese açık`"
+                    <span class="w-24 text-fg-muted">{{ playlist.is_public ? $t('Herkese açık') : $t('Gizli') }}</span>
+                    <Switch :model-value="playlist.is_public" :aria-label="$t(':name: herkese açık', {name: playlist.title})"
                             @update:model-value="value => setVisibility(playlist, value)"/>
                 </label>
 
                 <div class="flex gap-0.5 opacity-100 transition-opacity lg:opacity-0 lg:group-focus-within:opacity-100 lg:group-hover:opacity-100">
-                    <Button variant="ghost" size="icon-sm" aria-label="Düzenle" title="Düzenle" @click="openForm(playlist)">
+                    <Button variant="ghost" size="icon-sm" :aria-label="$t('Düzenle')" :title="$t('Düzenle')" @click="openForm(playlist)">
                         <Pencil class="size-4"/>
                     </Button>
-                    <Button variant="ghost" size="icon-sm" aria-label="Sil" title="Sil" @click="askDelete(playlist)">
+                    <Button variant="ghost" size="icon-sm" :aria-label="$t('Sil')" :title="$t('Sil')" @click="askDelete(playlist)">
                         <Trash2 class="size-4"/>
                     </Button>
                 </div>
@@ -138,8 +139,8 @@
     <PlaylistFormDialog v-model:open="formOpen" :playlist="editing" @saved="saved"/>
 
     <ConfirmDialog v-model:open="confirmOpen" :loading="deleting"
-                   title="Liste silinsin mi?"
-                   :description="pendingDelete ? `“${pendingDelete.title}” listesi kalıcı olarak silinir. Listedeki videolar silinmez.` : ''"
+                   :title="$t('Liste silinsin mi?')"
+                   :description="pendingDelete ? $t('“:name” listesi kalıcı olarak silinir. Listedeki videolar silinmez.', {name: pendingDelete.title}) : ''"
                    confirm-label="Listeyi sil"
                    @confirm="destroy"/>
 </ChannelDashboard>

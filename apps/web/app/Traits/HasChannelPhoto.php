@@ -2,11 +2,14 @@
 
 namespace App\Traits;
 
-use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Http\UploadedFile;
+use App\Actions\Media\ReplaceStoredImage;
 use App\Support\Disks;
-use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
+/**
+ * Kanal fotoğrafı ve kapağının adresleri. Dosya işlemleri action'larda:
+ * Media/ReplaceStoredImage (yükleme), Channels/RemoveChannelPhoto (silme).
+ */
 trait HasChannelPhoto
 {
     use HasColors;
@@ -16,18 +19,19 @@ trait HasChannelPhoto
      */
     public function hasCustomPhoto(): Attribute
     {
-        return Attribute::get(fn () => $this->photo && ! self::isRemote($this->photo));
+        return Attribute::get(fn () => $this->photo && ! ReplaceStoredImage::isRemote($this->photo));
     }
 
-    public function deleteChannelPhoto(): void
+    /** Kanal adından rastgele renkli otomatik avatar adresi */
+    public function generatedAvatar(): string
     {
-        if (! $this->has_custom_photo) {
-            return;
-        }
+        return $this->avatar($this->name);
+    }
 
-        Disks::deleteQuietly(Disks::media(), $this->photo);
-
-        $this->forceFill(['photo' => $this->avatar($this->name)])->save();
+    /** Kanal fotoğraflarının medya diskindeki klasörü */
+    public function photoDirectory(): string
+    {
+        return "channels/channel-{$this->id}";
     }
 
     /**
@@ -39,7 +43,7 @@ trait HasChannelPhoto
             return;
         }
 
-        $this->update(['photo' => $this->avatar($this->name)]);
+        $this->update(['photo' => $this->generatedAvatar()]);
     }
 
     public function channelPhotoUrl(): Attribute
@@ -52,37 +56,9 @@ trait HasChannelPhoto
         return Attribute::get(fn () => self::publicUrl($this->cover_photo));
     }
 
-    public function updateChannelPhoto(UploadedFile $uploadedFile): void
-    {
-        $this->replaceStoredImage('photo', $uploadedFile);
-    }
-
-    public function updateChannelCoverPhoto(UploadedFile $uploadedFile): void
-    {
-        $this->replaceStoredImage('cover_photo', $uploadedFile);
-    }
-
-    private function replaceStoredImage(string $column, UploadedFile $uploadedFile): void
-    {
-        $previous = $this->{$column};
-
-        $this->forceFill([
-            $column => Disks::media()->putFile("channels/channel-{$this->id}", $uploadedFile),
-        ])->save();
-
-        if ($previous && ! self::isRemote($previous)) {
-            Disks::deleteQuietly(Disks::media(), $previous);
-        }
-    }
-
-    private static function isRemote(?string $path): bool
-    {
-        return Str::startsWith((string) $path, ['http://', 'https://']);
-    }
-
     private static function publicUrl(?string $path): ?string
     {
-        if (! $path || self::isRemote($path)) {
+        if (! $path || ReplaceStoredImage::isRemote($path)) {
             return $path;
         }
 

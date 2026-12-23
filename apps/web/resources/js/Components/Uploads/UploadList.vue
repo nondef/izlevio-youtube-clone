@@ -3,6 +3,7 @@
     import {Pencil, RefreshCw, X} from "@lucide/vue";
     import VideoThumbnail from "@Components/Studio/VideoThumbnail.vue";
     import {useUploadManager} from "@Composables/useUploadManager.js";
+    import {t} from "@Utils/i18n.js";
 
     const {uploads, cancel, dismiss, resume, retryTranscode} = useUploadManager()
 
@@ -16,19 +17,19 @@
 
     // Satırda gösterilecek durum
     const describe = item => {
-        if (item.state === 'uploading') return {text: `Yükleniyor %${item.progress}`, progress: item.progress, tone: 'accent'}
-        if (item.state === 'canceled') return {text: 'İptal edildi', tone: 'muted'}
+        if (item.state === 'uploading') return {text: t('Yükleniyor %:percent', {percent: item.progress}), progress: item.progress, tone: 'accent'}
+        if (item.state === 'canceled') return {text: t('İptal edildi'), tone: 'muted'}
         if (item.state === 'failed') return {text: item.error, tone: 'error'}
 
         switch (item.transcode.status) {
-            case 'ready': return {text: 'İzlenmeye hazır', tone: 'success'}
-            case 'failed': return {text: item.transcode.error || 'İşlenemedi', tone: 'error'}
+            case 'ready': return {text: t('İzlenmeye hazır'), tone: 'success'}
+            case 'failed': return {text: item.transcode.error || t('İşlenemedi'), tone: 'error'}
             case 'processing': return {
-                text: item.transcode.playable ? `İzlenebilir · diğer kaliteler %${item.transcode.progress}` : `İşleniyor %${item.transcode.progress}`,
+                text: item.transcode.playable ? t('İzlenebilir · diğer kaliteler %:percent', {percent: item.transcode.progress}) : t('İşleniyor %:percent', {percent: item.transcode.progress}),
                 progress: item.transcode.progress,
                 tone: 'muted',
             }
-            default: return {text: 'Sırada bekliyor', progress: 0, tone: 'muted'}
+            default: return {text: t('Sırada bekliyor'), progress: 0, tone: 'muted'}
         }
     }
 </script>
@@ -58,25 +59,25 @@
 
         <div class="flex shrink-0 items-center">
             <button v-if="item.state === 'uploading'" type="button" @click="cancel(item)"
-                    class="rounded-full p-1.5 text-fg-muted hover:bg-muted hover:text-fg" aria-label="Yüklemeyi iptal et">
+                    class="rounded-full p-1.5 text-fg-muted hover:bg-muted hover:text-fg" :aria-label="$t('Yüklemeyi iptal et')">
                 <X class="size-4"/>
             </button>
             <button v-else-if="item.state === 'failed' && item.uploadId" type="button" @click="resume(item)"
-                    class="rounded-full p-1.5 text-fg-muted hover:bg-muted hover:text-fg" aria-label="Yüklemeye devam et" title="Devam et">
+                    class="rounded-full p-1.5 text-fg-muted hover:bg-muted hover:text-fg" :aria-label="$t('Yüklemeye devam et')" :title="$t('Devam et')">
                 <RefreshCw class="size-4"/>
             </button>
             <template v-else-if="item.video">
                 <button v-if="item.transcode.status === 'failed'" type="button" @click="retryTranscode(item)"
-                        class="rounded-full p-1.5 text-fg-muted hover:bg-muted hover:text-fg" aria-label="Tekrar dene">
+                        class="rounded-full p-1.5 text-fg-muted hover:bg-muted hover:text-fg" :aria-label="$t('Tekrar dene')">
                     <RefreshCw class="size-4"/>
                 </button>
                 <Link :href="route('channel-dashboard.videos.edit', {video: item.video.id})"
-                      class="rounded-full p-1.5 text-fg-muted hover:bg-muted hover:text-fg" aria-label="Ayrıntıları düzenle">
+                      class="rounded-full p-1.5 text-fg-muted hover:bg-muted hover:text-fg" :aria-label="$t('Ayrıntıları düzenle')">
                     <Pencil class="size-4"/>
                 </Link>
             </template>
             <button v-if="item.state !== 'uploading'" type="button" @click="dismiss(item)"
-                    class="rounded-full p-1.5 text-fg-muted hover:bg-muted hover:text-fg" aria-label="Listeden kaldır">
+                    class="rounded-full p-1.5 text-fg-muted hover:bg-muted hover:text-fg" :aria-label="$t('Listeden kaldır')">
                 <X class="size-4"/>
             </button>
         </div>

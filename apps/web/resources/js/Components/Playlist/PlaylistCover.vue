@@ -32,7 +32,7 @@
             <img :src="video.video_thumbnail" alt="" class="aspect-video w-full object-cover transition duration-500 group-hover:scale-105">
             <span class="absolute inset-0 flex items-center justify-center gap-2 bg-black/50 text-sm font-semibold opacity-0 transition-opacity group-hover:opacity-100">
                 <Play class="size-5 fill-current"/>
-                Oynat
+                {{ $t('Oynat') }}
             </span>
         </Link>
         <div v-else class="flex aspect-video items-center justify-center rounded-2xl bg-white/10 sm:w-72 lg:w-full">
@@ -52,10 +52,10 @@
                 <span class="inline-flex overflow-hidden tabular-nums">
                     <Transition name="count" mode="out-in"><span :key="total">{{ total }}</span></Transition>
                 </span>
-                video
+                {{ $tc('video', total) }}
                 <span aria-hidden="true">·</span>
-                <template v-if="isPublic"><Globe class="size-3.5"/> Herkese açık</template>
-                <template v-else><Lock class="size-3.5"/> Gizli</template>
+                <template v-if="isPublic"><Globe class="size-3.5"/> {{ $t('Herkese açık') }}</template>
+                <template v-else><Lock class="size-3.5"/> {{ $t('Gizli') }}</template>
             </p>
             <p v-if="description" class="mt-3 line-clamp-4 text-sm whitespace-pre-line text-white/80">{{ description }}</p>
 
@@ -63,7 +63,7 @@
                 <Link v-if="video" :href="playHref ?? route('view', {v: video.id})"
                       class="inline-flex h-10 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-white/85">
                     <Play class="size-4 fill-current"/>
-                    Oynat
+                    {{ $t('Oynat') }}
                 </Link>
                 <slot name="actions"/>
             </div>

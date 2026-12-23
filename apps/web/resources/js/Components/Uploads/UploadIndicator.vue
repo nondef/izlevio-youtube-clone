@@ -1,5 +1,5 @@
 <script setup>
-    import {computed, watch} from "vue";
+    import {computed} from "vue";
     import {Link, usePage} from "@inertiajs/vue3";
     import {Check, CircleAlert, Upload} from "@lucide/vue";
     import {PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger} from "reka-ui";
@@ -7,11 +7,8 @@
     import {useUploadManager} from "@Composables/useUploadManager.js";
 
     // Ana sitede kullanılan küçük gösterge: üst barda ilerleme halkası, tıklanınca liste
-    const {uploads, busy, canClose, failedCount, summary, overallProgress, clearFinished, restore} = useUploadManager()
+    const {uploads, busy, canClose, failedCount, summary, overallProgress, clearFinished} = useUploadManager()
     const page = usePage()
-
-    // Sayfa yenilendiyse liste geri kurulur
-    watch(() => page.props.auth?.user?.id, () => restore(page.props.auth), {immediate: true})
 
     // Halka çizimi (yarıçap 15, çevre ≈ 94.2)
     const circumference = 2 * Math.PI * 15
@@ -20,7 +17,7 @@
 
 <template>
 <PopoverRoot v-if="uploads.length">
-    <PopoverTrigger :aria-label="busy ? `${summary}, %${overallProgress}, ayrıntıları göster` : `${summary}, ayrıntıları göster`"
+    <PopoverTrigger :aria-label="busy ? $t(':summary, %:percent, ayrıntıları göster', {summary, percent: overallProgress}) : $t(':summary, ayrıntıları göster', {summary})"
                     :class="busy ? 'pr-3 pl-1' : ''"
                     class="inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full hover:bg-muted">
         <span class="relative flex size-9 shrink-0 items-center justify-center">
@@ -45,7 +42,7 @@
             <header class="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
                 <h2 class="text-sm font-semibold" aria-live="polite">{{ summary }}</h2>
                 <button v-if="canClose" type="button" @click="clearFinished" class="text-xs font-medium text-fg-muted hover:text-fg">
-                    Temizle
+                    {{ $t('Temizle') }}
                 </button>
             </header>
 
@@ -54,7 +51,7 @@
             <footer v-if="page.props.auth.channel" class="border-t border-line px-4 py-2.5">
                 <Link :href="route('channel-dashboard.videos.index', {channel: page.props.auth.channel.id})"
                       class="text-sm font-medium text-accent hover:underline">
-                    Stüdyoda içeriği aç
+                    {{ $t('Stüdyoda içeriği aç') }}
                 </Link>
             </footer>
         </PopoverContent>

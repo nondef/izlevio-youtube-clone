@@ -28,8 +28,8 @@
     <img v-if="showImage" :src="src" alt="" class="absolute inset-0 size-full object-cover" @error="broken = true">
     <div v-else class="absolute inset-0 flex items-center justify-center text-fg-subtle"
          :class="processing && 'animate-pulse'">
-        <Loader2 v-if="processing" :class="iconClass" class="animate-spin" aria-label="İşleniyor"/>
-        <CircleAlert v-else-if="status === 'failed'" :class="iconClass" class="text-red-500" aria-label="İşlenemedi"/>
+        <Loader2 v-if="processing" :class="iconClass" class="animate-spin" :aria-label="$t('İşleniyor')"/>
+        <CircleAlert v-else-if="status === 'failed'" :class="iconClass" class="text-red-500" :aria-label="$t('İşlenemedi')"/>
         <FileVideo v-else :class="iconClass" aria-hidden="true"/>
     </div>
     <slot/>

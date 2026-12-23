@@ -8,7 +8,7 @@ use App\Models\Subscription;
 use App\Models\Tag;
 use App\Models\Video;
 use App\Models\WatchHistory;
-use App\Models\WatchLater;
+use App\Support\HomeShelves;
 use App\Support\WatchProgress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,9 +20,6 @@ class HomeController extends Controller
      * ?channel=identifier, ?category=music, ?tag=laravel
      */
     private const array FILTERS = ['all', 'subscriptions', 'unwatched', 'today', 'week', 'popular'];
-
-    /** Her raftaki video sayısı */
-    private const int SHELF_SIZE = 12;
 
     public function __invoke(Request $request)
     {
@@ -81,7 +78,7 @@ class HomeController extends Controller
                 ->limit(8)
                 ->get()
                 ->map->only('id', 'name', 'identifier', 'channel_photo_url'),
-            'shelves' => $user && $selected === 'all' ? $this->shelves($request) : null,
+            'shelves' => $user && $selected === 'all' ? HomeShelves::for($user) : null,
         ]);
     }
 
@@ -97,32 +94,5 @@ class HomeController extends Controller
         return VideoCategory::options(
             array_filter(VideoCategory::cases(), fn (VideoCategory $case) => $used->contains($case))
         );
-    }
-
-    /** Giriş yapan kullanıcıya ızgaranın üstünde gösterilen raflar */
-    private function shelves(Request $request): array
-    {
-        $user = $request->user();
-
-        $shelves = [
-            'subscriptions' => Video::published()
-                ->whereIn('channel_id', Subscription::select('channel_id')->where('user_id', $user->id))
-                ->where('created_at', '>=', now()->subWeeks(2))
-                ->with('channel')
-                ->latest()
-                ->limit(self::SHELF_SIZE)
-                ->get(),
-            'watchLater' => $user->watchLater()
-                ->whereHas('video', fn ($query) => $query->published())
-                ->with('video.channel')
-                ->latest()
-                ->limit(self::SHELF_SIZE)
-                ->get()
-                ->map(fn (WatchLater $item) => $item->video),
-        ];
-
-        WatchProgress::attach($user, [...$shelves['subscriptions'], ...$shelves['watchLater']]);
-
-        return $shelves;
     }
 }

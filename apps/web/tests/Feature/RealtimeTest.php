@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Videos\DeleteVideo;
 use App\Enums\TranscodeStatus;
 use App\Events\PublicVideosChanged;
 use App\Events\StudioVideoChanged;
@@ -48,7 +49,7 @@ class RealtimeTest extends TestCase
 
         // İşlenmekte olan video silinince iş serviste de iptal edilir (bkz. TranscodingTest)
         Http::fake();
-        $video->delete();
+        app(DeleteVideo::class)($video);
         Event::assertDispatched(StudioVideoChanged::class, fn ($event) => $event->payload['type'] === 'deleted');
     }
 

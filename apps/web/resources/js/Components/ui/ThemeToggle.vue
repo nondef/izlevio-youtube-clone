@@ -4,14 +4,15 @@
     import {TooltipContent, TooltipPortal, TooltipRoot, TooltipTrigger} from "reka-ui";
     import {useTheme} from "@Composables/useTheme.js";
     import Button from "./Button.vue";
+    import {t} from "@Utils/i18n.js";
 
     const {mode, cycle} = useTheme()
 
     const current = computed(() => ({
-        auto: {icon: Monitor, label: 'Tema: sistem'},
-        light: {icon: Sun, label: 'Tema: açık'},
-        dark: {icon: Moon, label: 'Tema: koyu'},
-    })[mode.value] ?? {icon: Monitor, label: 'Tema: sistem'})
+        auto: {icon: Monitor, label: t('Tema: sistem')},
+        light: {icon: Sun, label: t('Tema: açık')},
+        dark: {icon: Moon, label: t('Tema: koyu')},
+    })[mode.value] ?? {icon: Monitor, label: t('Tema: sistem')})
 </script>
 
 <template>

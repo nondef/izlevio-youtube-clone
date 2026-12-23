@@ -21,11 +21,20 @@ class CreateChannelForUser
     {
         return $user->channel()->create([
             'identifier' => $this->identifier($user->name),
-            // Kanal adları benzersiz olduğu için sona rastgele ek gelir
-            'name' => Str::upper(Str::limit($user->name, 54, '').Str::random(5)),
+            'name' => $this->name($user->name),
             'cover_photo' => self::DEFAULT_COVER,
             'photo' => $this->avatar($user->name),
         ]);
+    }
+
+    /** Kanal adları benzersiz (veritabanında da unique) olduğu için sona rastgele ek gelir */
+    private function name(string $name): string
+    {
+        do {
+            $channelName = Str::upper(Str::limit($name, 54, '').Str::random(5));
+        } while (Channel::where('name', $channelName)->exists());
+
+        return $channelName;
     }
 
     /** "ayse-yilmaz-k3m9x" biçiminde, benzersiz; Latin olmayan adlarda (slug boş kalır) "kanal-k3m9x" */

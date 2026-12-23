@@ -30,8 +30,8 @@ final class ErrorPage
 
         return [
             'status' => $status,
-            'title' => $title,
-            'description' => $description,
+            'title' => __($title),
+            'description' => __($description),
             // 429 / 503: kaç saniye sonra tekrar denenebileceği (Retry-After)
             'retryAfter' => $retryAfter,
             // Hata, paylaşılan verileri ekleyen ara katmandan önce de oluşabilir

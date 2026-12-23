@@ -3,9 +3,8 @@
     import {X} from "@lucide/vue";
     import Button from "@Components/ui/Button.vue";
     import WatchProgressBar from "@Components/WatchProgressBar.vue";
-    import {useCompactNumber} from "@Composables/useCompactNumber.js";
-    import {useFormattedDuration} from "@Composables/useFormattedDuration.js";
-    import {markHero} from "@Composables/useViewTransition.js";
+    import {formatDuration, formatViews} from "@Utils/format.js";
+    import {markHero} from "@Utils/viewTransition.js";
 
     defineProps({
         video: Object,
@@ -29,11 +28,11 @@
         <img :src="video.video_thumbnail" loading="lazy" alt="" class="aspect-video w-full object-cover">
         <span v-if="watched"
               class="absolute top-1.5 left-1.5 rounded-md bg-black/80 px-1.5 py-0.5 text-[11px] font-semibold text-white">
-            İzlendi
+            {{ $t('İzlendi') }}
         </span>
         <span v-if="video.duration"
               class="absolute right-1.5 bottom-1.5 rounded-md bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-            {{ useFormattedDuration(video.duration) }}
+            {{ formatDuration(video.duration) }}
         </span>
         <!-- Konum bilinmiyorsa (eski kayıtlar) izlenen video dolu çubukla gösterilir -->
         <WatchProgressBar :progress="video.watch_progress ?? (watched ? 1 : 0)"/>
@@ -50,7 +49,7 @@
                 {{ video.channel.name }}
             </Link>
             <span aria-hidden="true"> · </span>
-            {{ useCompactNumber(video.view_count) }} görüntülenme
+            {{ formatViews(video.view_count) }}
             <span aria-hidden="true"> · </span>
             {{ video.video_created_at }}
         </p>

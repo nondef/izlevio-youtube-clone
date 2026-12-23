@@ -11,8 +11,9 @@
         DropdownMenuTrigger,
     } from "reka-ui";
     import Avatar from "../ui/Avatar.vue";
-    import {clearOfflineData} from "@Composables/useOfflineDownloads.js";
-    import {leavePrivateChannels} from "@Composables/realtime.js";
+    import {t} from "@Utils/i18n.js";
+    import {clearOfflineData} from "@Services/offlineDownloads.js";
+    import {leavePrivateChannels} from "@Services/realtime.js";
 
     const page = usePage()
     const user = computed(() => page.props.auth.user)
@@ -27,10 +28,10 @@
     })
 
     const items = computed(() => channel.value ? [
-        {label: 'Kanalım', icon: SquareUserRound, href: route('channel.home', {identifier: channel.value.identifier})},
-        {label: 'Kontrol paneli', icon: LayoutDashboard, href: route('channel-dashboard.index', {channel: channel.value.id})},
-        {label: 'Video yükle', icon: Upload, href: route('channel-dashboard.video.upload.index', {channel: channel.value.id})},
-        {label: 'Ayarlar', icon: Settings, href: route('settings.index')},
+        {label: t('Kanalım'), icon: SquareUserRound, href: route('channel.home', {identifier: channel.value.identifier})},
+        {label: t('Kontrol paneli'), icon: LayoutDashboard, href: route('channel-dashboard.index', {channel: channel.value.id})},
+        {label: t('Video yükle'), icon: Upload, href: route('channel-dashboard.video.upload.index', {channel: channel.value.id})},
+        {label: t('Ayarlar'), icon: Settings, href: route('settings.index')},
     ] : [])
 
     const itemClass = 'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm outline-none data-highlighted:bg-muted'
@@ -38,7 +39,7 @@
 
 <template>
 <DropdownMenuRoot>
-    <DropdownMenuTrigger class="rounded-full" aria-label="Hesap menüsü">
+    <DropdownMenuTrigger class="rounded-full" :aria-label="$t('Hesap menüsü')">
         <Avatar :src="channel?.channel_photo_url" :name="channel?.name ?? user?.name" size="sm"/>
     </DropdownMenuTrigger>
 
@@ -65,7 +66,7 @@
 
             <DropdownMenuItem :class="itemClass" @select="logout">
                 <LogOut class="size-4 text-fg-muted"/>
-                Çıkış yap
+                {{ $t('Çıkış yap') }}
             </DropdownMenuItem>
         </DropdownMenuContent>
     </DropdownMenuPortal>

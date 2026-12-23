@@ -4,6 +4,7 @@
     import Avatar from "@Components/ui/Avatar.vue";
     import Button from "@Components/ui/Button.vue";
     import {useAuthPrompt} from "@Composables/useAuthPrompt.js";
+    import {t} from "@Utils/i18n.js";
 
     const props = defineProps({
         // async (text) => void; hata fırlatırsa metin korunur
@@ -13,11 +14,11 @@
         },
         placeholder: {
             type: String,
-            default: 'Yorum ekleyin...',
+            default: () => t('Yorum ekleyin...'),
         },
         submitLabel: {
             type: String,
-            default: 'Yorum yap',
+            default: () => t('Yorum yap'),
         },
         initialText: {
             type: String,
@@ -109,7 +110,7 @@
                   class="field-sizing-content block max-h-60 min-h-8 w-full resize-none border-0 border-b border-line bg-transparent px-0 pt-1 pb-1.5 text-sm text-fg placeholder:text-fg-subtle focus:border-fg focus:ring-0 focus-visible:outline-none"></textarea>
 
         <div v-if="focused" class="mt-2 flex justify-end gap-2">
-            <Button variant="ghost" size="sm" @click="cancel">İptal</Button>
+            <Button variant="ghost" size="sm" @click="cancel">{{ $t('İptal') }}</Button>
             <Button type="submit" size="sm" :disabled="!canSubmit" :loading="processing">{{ submitLabel }}</Button>
         </div>
     </div>

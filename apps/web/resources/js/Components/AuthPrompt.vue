@@ -15,6 +15,7 @@
     import Logo from "./Logo.vue";
     import Button from "./ui/Button.vue";
     import Input from "./ui/Input.vue";
+    import {t} from "@Utils/i18n.js";
 
     const {open} = useAuthPrompt()
 
@@ -50,7 +51,7 @@
         } catch (error) {
             errors.value = error.response?.status === 422
                 ? Object.fromEntries(Object.entries(error.response.data.errors).map(([key, value]) => [key, value[0]]))
-                : {email: 'Giriş yapılamadı, lütfen tekrar deneyin.'}
+                : {email: t('Giriş yapılamadı, lütfen tekrar deneyin.')}
         } finally {
             processing.value = false
         }
@@ -63,40 +64,40 @@
         <DialogOverlay class="fixed inset-0 z-50 bg-overlay backdrop-blur-sm data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out"/>
         <DialogContent class="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-surface-raised p-6 shadow-pop data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out sm:p-8">
             <DialogClose as-child>
-                <Button variant="ghost" size="icon-sm" class="absolute top-3 right-3" aria-label="Kapat">
+                <Button variant="ghost" size="icon-sm" class="absolute top-3 right-3" :aria-label="$t('Kapat')">
                     <X class="size-4"/>
                 </Button>
             </DialogClose>
 
             <Logo custom-class="size-10"/>
-            <DialogTitle class="mt-5 text-xl font-bold tracking-tight">Devam etmek için giriş yapın</DialogTitle>
+            <DialogTitle class="mt-5 text-xl font-bold tracking-tight">{{ $t('Devam etmek için giriş yapın') }}</DialogTitle>
             <DialogDescription class="mt-1.5 text-sm text-fg-muted">
-                Beğenmek, yorum yapmak ve abone olmak için hesabınızla giriş yapın.
+                {{ $t('Beğenmek, yorum yapmak ve abone olmak için hesabınızla giriş yapın.') }}
             </DialogDescription>
 
             <form @submit.prevent="submit" class="mt-6 space-y-4">
-                <Input id="auth-prompt-email" v-model="form.email" type="email" label="E-posta" autocomplete="email"
+                <Input id="auth-prompt-email" v-model="form.email" type="email" :label="$t('E-posta')" autocomplete="email"
                        required :error="errors.email"/>
-                <Input id="auth-prompt-password" v-model="form.password" type="password" label="Parola"
+                <Input id="auth-prompt-password" v-model="form.password" type="password" :label="$t('Parola')"
                        autocomplete="current-password" required :error="errors.password"/>
 
                 <div class="flex items-center justify-between text-sm">
                     <label class="flex items-center gap-2">
                         <input v-model="form.remember" type="checkbox"
                                class="size-4 rounded border-line bg-surface text-accent focus:ring-accent">
-                        Beni hatırla
+                        {{ $t('Beni hatırla') }}
                     </label>
                     <Link :href="route('password.request')" class="font-medium text-fg-muted hover:text-fg">
-                        Parolamı unuttum
+                        {{ $t('Parolamı unuttum') }}
                     </Link>
                 </div>
 
-                <Button type="submit" class="w-full" :loading="processing">Giriş yap</Button>
+                <Button type="submit" class="w-full" :loading="processing">{{ $t('Giriş yap') }}</Button>
             </form>
 
             <p class="mt-6 text-center text-sm text-fg-muted">
-                Hesabınız yok mu?
-                <Link :href="route('register')" class="font-semibold text-fg hover:underline">Kayıt olun</Link>
+                {{ $t('Hesabınız yok mu?') }}
+                <Link :href="route('register')" class="font-semibold text-fg hover:underline">{{ $t('Kayıt olun') }}</Link>
             </p>
         </DialogContent>
     </DialogPortal>
