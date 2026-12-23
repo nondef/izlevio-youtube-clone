@@ -27,16 +27,16 @@ class BannedWord extends SiteModel
         static::saving(fn (BannedWord $word) => $word->word = static::normalize($word->word));
 
         // İşlem geçmişi: panelden ekleme, düzenleme, silme (toplu silme de tek tek düşer)
-        static::created(fn (BannedWord $word) => Audit::log(AuditAction::BannedWordCreated, $word, ['action' => $word->action?->getLabel()]));
-        static::deleted(fn (BannedWord $word) => Audit::log(AuditAction::BannedWordDeleted, $word, ['action' => $word->action?->getLabel()]));
+        static::created(fn (BannedWord $word) => Audit::log(AuditAction::BannedWordCreated, $word, ['action' => Audit::inSourceLanguage(fn () => $word->action?->getLabel())]));
+        static::deleted(fn (BannedWord $word) => Audit::log(AuditAction::BannedWordDeleted, $word, ['action' => Audit::inSourceLanguage(fn () => $word->action?->getLabel())]));
         static::updated(function (BannedWord $word) {
             $labels = ['word' => 'Kelime', 'action' => 'Eylem'];
             $display = fn ($value) => $value instanceof BannedWordAction ? $value->getLabel() : (BannedWordAction::tryFrom((string) $value)?->getLabel() ?? $value);
 
-            $changes = collect($word->getChanges())
+            $changes = Audit::inSourceLanguage(fn () => collect($word->getChanges())
                 ->only(array_keys($labels))
                 ->mapWithKeys(fn ($new, string $field) => [$labels[$field] => ['old' => $display($word->getOriginal($field)), 'new' => $display($new)]])
-                ->all();
+                ->all());
 
             if ($changes) {
                 Audit::log(AuditAction::BannedWordUpdated, $word, ['changes' => $changes]);

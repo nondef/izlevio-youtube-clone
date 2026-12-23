@@ -139,11 +139,11 @@ class ModerationPanelTest extends TestCase
         $site = DB::connection('site');
         foreach ([$comment, $reply] as $voted) {
             $site->table('votes')->insert(['id' => (string) Str::ulid(), 'voteable_type' => 'App\Models\Comment', 'voteable_id' => $voted->id, 'type' => 'up', 'user_id' => $voter->id]);
-            $site->table('notifications')->insert(['id' => (string) Str::uuid(), 'type' => 'like', 'notifiable_type' => 'App\Models\User', 'notifiable_id' => $author->id, 'data' => json_encode(['subject_id' => $voted->id])]);
+            $site->table('notifications')->insert(['id' => (string) Str::uuid(), 'type' => 'like', 'notifiable_type' => 'App\Models\User', 'notifiable_id' => $author->id, 'video_id' => $video->id, 'comment_id' => $voted->id, 'data' => json_encode(['subject_id' => $voted->id])]);
         }
         // Başka bir içeriğe ait oy ve bildirim kalır
         $site->table('votes')->insert(['id' => (string) Str::ulid(), 'voteable_type' => 'App\Models\Video', 'voteable_id' => $video->id, 'type' => 'up', 'user_id' => $voter->id]);
-        $site->table('notifications')->insert(['id' => (string) Str::uuid(), 'type' => 'like', 'notifiable_type' => 'App\Models\User', 'notifiable_id' => $author->id, 'data' => json_encode(['subject_id' => $video->id])]);
+        $site->table('notifications')->insert(['id' => (string) Str::uuid(), 'type' => 'like', 'notifiable_type' => 'App\Models\User', 'notifiable_id' => $author->id, 'video_id' => $video->id, 'data' => json_encode(['subject_id' => $video->id])]);
 
         Livewire::test(ManageReports::class)
             ->callAction(TestAction::make('deleteComment')->table($report));

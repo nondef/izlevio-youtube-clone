@@ -33,31 +33,31 @@ class BanUserAction
     public static function make(string $name, Closure $user): Action
     {
         return Action::make($name)
-            ->label('Yasakla')
+            ->label(__('Yasakla'))
             ->icon(Heroicon::OutlinedNoSymbol)
             ->color('danger')
             ->visible(fn (Model $record) => ($target = $user($record)) && ! $target->isBanned())
-            ->modalHeading(fn (Model $record) => $user($record)?->name.' yasaklansın mı?')
-            ->modalDescription('Kullanıcı siteye giriş yapamaz; açık oturumu bir sonraki isteğinde kapanır ve yasak nedenini görür.')
-            ->modalSubmitActionLabel('Yasakla')
+            ->modalHeading(fn (Model $record) => __(':name yasaklansın mı?', ['name' => $user($record)?->name]))
+            ->modalDescription(__('Kullanıcı siteye giriş yapamaz; açık oturumu bir sonraki isteğinde kapanır ve yasak nedenini görür.'))
+            ->modalSubmitActionLabel(__('Yasakla'))
             ->schema([
                 Select::make('duration')
-                    ->label('Süre')
-                    ->options(self::DURATIONS)
+                    ->label(__('Süre'))
+                    ->options(array_map(__(...), self::DURATIONS))
                     ->default('7')
                     ->required(),
                 Textarea::make('reason')
-                    ->label('Neden')
-                    ->helperText('Kullanıcı giriş ekranında bu metni görür.')
+                    ->label(__('Neden'))
+                    ->helperText(__('Kullanıcı giriş ekranında bu metni görür.'))
                     ->required()
                     ->maxLength(500)
                     ->rows(3),
                 Toggle::make('block_videos')
-                    ->label('Kanalın yayındaki videolarını da kaldır')
-                    ->helperText('Yasak kalkınca videolar kendiliğinden geri gelmez; Videolar ekranından tek tek geri alınır.'),
+                    ->label(__('Kanalın yayındaki videolarını da kaldır'))
+                    ->helperText(__('Yasak kalkınca videolar kendiliğinden geri gelmez; Videolar ekranından tek tek geri alınır.')),
                 Toggle::make('hide_comments')
-                    ->label('Yorumlarını gizle')
-                    ->helperText('Yorumlar silinmez, sitede hiçbir yerde görünmez; yasak kaldırılırken geri getirilebilir.'),
+                    ->label(__('Yorumlarını gizle'))
+                    ->helperText(__('Yorumlar silinmez, sitede hiçbir yerde görünmez; yasak kaldırılırken geri getirilebilir.')),
             ])
             ->action(function (Model $record, array $data) use ($user) {
                 $target = $user($record);
@@ -77,10 +77,10 @@ class BanUserAction
                 ]);
 
                 Notification::make()
-                    ->title("{$target->name} yasaklandı")
+                    ->title(__(':name yasaklandı', ['name' => $target->name]))
                     ->body(collect([
-                        $blocked ? "{$blocked} video kaldırıldı." : null,
-                        $hidden ? "{$hidden} yorum gizlendi." : null,
+                        $blocked ? trans_choice(':count video kaldırıldı.', $blocked) : null,
+                        $hidden ? trans_choice(':count yorum gizlendi.', $hidden) : null,
                     ])->filter()->implode(' ') ?: null)
                     ->success()
                     ->send();
@@ -90,16 +90,16 @@ class BanUserAction
     public static function unban(string $name, Closure $user): Action
     {
         return Action::make($name)
-            ->label('Yasağı kaldır')
+            ->label(__('Yasağı kaldır'))
             ->icon(Heroicon::OutlinedArrowUturnLeft)
             ->color('gray')
             ->visible(fn (Model $record) => $user($record)?->isBanned() ?? false)
-            ->modalHeading(fn (Model $record) => $user($record)?->name.' için yasak kaldırılsın mı?')
-            ->modalDescription('Kullanıcı yeniden giriş yapabilir. Kaldırılan videoları geri gelmez; Videolar ekranından geri alınır.')
-            ->modalSubmitActionLabel('Yasağı kaldır')
+            ->modalHeading(fn (Model $record) => __(':name için yasak kaldırılsın mı?', ['name' => $user($record)?->name]))
+            ->modalDescription(__('Kullanıcı yeniden giriş yapabilir. Kaldırılan videoları geri gelmez; Videolar ekranından geri alınır.'))
+            ->modalSubmitActionLabel(__('Yasağı kaldır'))
             ->schema([
                 Toggle::make('restore_comments')
-                    ->label('Gizlenen yorumlarını geri getir')
+                    ->label(__('Gizlenen yorumlarını geri getir'))
                     ->default(true),
             ])
             ->action(function (Model $record, array $data) use ($user) {
@@ -110,8 +110,8 @@ class BanUserAction
                 Audit::log(AuditAction::UserUnbanned, $target, ['restored_comments' => $restored]);
 
                 Notification::make()
-                    ->title("{$target->name} için yasak kaldırıldı")
-                    ->body($restored ? "{$restored} yorum geri getirildi." : null)
+                    ->title(__(':name için yasak kaldırıldı', ['name' => $target->name]))
+                    ->body($restored ? trans_choice(':count yorum geri getirildi.', $restored) : null)
                     ->success()
                     ->send();
             });

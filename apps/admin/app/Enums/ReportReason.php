@@ -20,7 +20,7 @@ enum ReportReason: string implements HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Spam => 'Spam veya yanıltıcı',
             self::Harassment => 'Taciz veya zorbalık',
             self::Hate => 'Nefret söylemi',
@@ -29,6 +29,6 @@ enum ReportReason: string implements HasLabel
             self::Misinformation => 'Yanlış bilgi',
             self::Copyright => 'Telif hakkı ihlali',
             self::Other => 'Diğer',
-        };
+        });
     }
 }

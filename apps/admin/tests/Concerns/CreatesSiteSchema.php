@@ -86,6 +86,9 @@ trait CreatesSiteSchema
             $table->uuid('id')->primary();
             $table->string('type');
             $table->ulidMorphs('notifiable');
+            $table->ulid('actor_id')->nullable()->index();
+            $table->ulid('video_id')->nullable()->index();
+            $table->ulid('comment_id')->nullable()->index();
             $table->text('data');
             $table->timestamp('read_at')->nullable();
             $table->timestamps();

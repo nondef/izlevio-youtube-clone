@@ -27,13 +27,31 @@ class VideoResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFilm;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Moderasyon';
+    public static function getNavigationGroup(): string|UnitEnum|null
+
+    {
+
+        return __('Moderasyon');
+
+    }
 
     protected static ?int $navigationSort = 2;
 
-    protected static ?string $modelLabel = 'video';
+    public static function getModelLabel(): string
 
-    protected static ?string $pluralModelLabel = 'Videolar';
+    {
+
+        return __('video');
+
+    }
+
+    public static function getPluralModelLabel(): string
+
+    {
+
+        return __('Videolar');
+
+    }
 
     public static function canCreate(): bool
     {
@@ -47,61 +65,62 @@ class VideoResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('title')
-                    ->label('Başlık')
+                    ->label(__('Başlık'))
                     ->searchable()
                     ->limit(70)
                     ->wrap()
                     ->url(fn (Video $record) => $record->siteUrl(), shouldOpenInNewTab: true),
                 TextColumn::make('channel.name')
-                    ->label('Kanal')
+                    ->label(__('Kanal'))
                     ->url(fn (Video $record) => $record->channel?->siteUrl(), shouldOpenInNewTab: true),
                 TextColumn::make('visibility')
-                    ->label('Durum')
+                    ->label(__('Durum'))
                     ->badge()
                     ->state(fn (Video $record) => match (true) {
                         $record->isBlocked() => 'Kaldırıldı',
                         $record->is_published => 'Herkese açık',
                         default => 'Gizli',
                     })
+                    ->formatStateUsing(fn (string $state) => __($state))
                     ->color(fn (string $state) => match ($state) {
                         'Kaldırıldı' => 'danger',
                         'Herkese açık' => 'success',
                         default => 'gray',
                     }),
                 TextColumn::make('view_count')
-                    ->label('İzlenme')
+                    ->label(__('İzlenme'))
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('created_at')
-                    ->label('Yüklenme')
+                    ->label(__('Yüklenme'))
                     ->since()
                     ->dateTimeTooltip()
                     ->sortable(),
             ])
             ->filters([
                 TernaryFilter::make('blocked_at')
-                    ->label('Kaldırılanlar')
+                    ->label(__('Kaldırılanlar'))
                     ->nullable()
-                    ->trueLabel('Yalnızca kaldırılanlar')
-                    ->falseLabel('Kaldırılmayanlar'),
+                    ->trueLabel(__('Yalnızca kaldırılanlar'))
+                    ->falseLabel(__('Kaldırılmayanlar')),
             ])
             ->recordActions([
                 Action::make('block')
-                    ->label('Kaldır')
+                    ->label(__('Kaldır'))
                     ->icon(Heroicon::OutlinedNoSymbol)
                     ->color('danger')
                     ->visible(fn (Video $record) => ! $record->isBlocked())
                     ->requiresConfirmation()
-                    ->modalDescription('Video sitede kimseye gösterilmez ve kanal sahibi yeniden yayınlayamaz. Bekleyen şikayetleri kapatılır.')
+                    ->modalDescription(__('Video sitede kimseye gösterilmez ve kanal sahibi yeniden yayınlayamaz. Bekleyen şikayetleri kapatılır.'))
                     ->action(function (Video $record) {
                         $record->block();
                         Report::closeFor($record->getMorphClass(), [$record->id], resolvedBy: auth()->user()?->email);
                         Audit::log(AuditAction::VideoBlocked, $record, ['via' => 'Videolar']);
 
-                        Notification::make()->title('Video kaldırıldı')->success()->send();
+                        Notification::make()->title(__('Video kaldırıldı'))->success()->send();
                     }),
                 Action::make('unblock')
-                    ->label('Geri al')
+                    ->label(__('Geri al'))
                     ->icon(Heroicon::OutlinedArrowUturnLeft)
                     ->color('gray')
                     ->visible(fn (Video $record) => $record->isBlocked())
@@ -110,7 +129,7 @@ class VideoResource extends Resource
                         $record->unblock();
                         Audit::log(AuditAction::VideoUnblocked, $record, ['via' => 'Videolar']);
 
-                        Notification::make()->title('Video geri yüklendi')->success()->send();
+                        Notification::make()->title(__('Video geri yüklendi'))->success()->send();
                     }),
             ]);
     }

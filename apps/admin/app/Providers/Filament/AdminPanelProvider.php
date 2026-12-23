@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Http\Middleware\SetLocale;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -10,6 +12,8 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -55,6 +59,16 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            // Livewire istekleri de aynı dilde yanıtlansın diye kalıcı
+            ->middleware([SetLocale::class], isPersistent: true)
+            ->userMenuItems([
+                // Diğer dile geçiş: etiket o dilin kendi adıyla
+                Action::make('locale')
+                    ->label(fn () => app()->getLocale() === 'tr' ? 'English' : 'Türkçe')
+                    ->icon(Heroicon::OutlinedLanguage)
+                    ->url(fn () => route('locale.update', app()->getLocale() === 'tr' ? 'en' : 'tr')),
+            ])
+            ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('filament.locale-links'))
             ->authMiddleware([
                 Authenticate::class,
             ]);

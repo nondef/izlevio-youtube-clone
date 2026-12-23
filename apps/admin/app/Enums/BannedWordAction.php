@@ -17,10 +17,10 @@ enum BannedWordAction: string implements HasColor, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Block => 'Engelle',
             self::Mask => 'Yıldızla',
-        };
+        });
     }
 
     public function getColor(): string

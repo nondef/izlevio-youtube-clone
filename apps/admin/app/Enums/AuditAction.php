@@ -27,7 +27,7 @@ enum AuditAction: string implements HasColor, HasIcon, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::ReportDismissed => 'Şikayet reddedildi',
             self::VideoBlocked => 'Video kaldırıldı',
             self::VideoUnblocked => 'Video geri yüklendi',
@@ -40,7 +40,7 @@ enum AuditAction: string implements HasColor, HasIcon, HasLabel
             self::AdminLogin => 'Giriş',
             self::AdminLogout => 'Çıkış',
             self::AdminLoginFailed => 'Başarısız giriş',
-        };
+        });
     }
 
     public function getColor(): string

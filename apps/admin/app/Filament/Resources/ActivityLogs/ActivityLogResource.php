@@ -30,13 +30,31 @@ class ActivityLogResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sistem';
+    public static function getNavigationGroup(): string|UnitEnum|null
+
+    {
+
+        return __('Sistem');
+
+    }
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $modelLabel = 'işlem';
+    public static function getModelLabel(): string
 
-    protected static ?string $pluralModelLabel = 'İşlem geçmişi';
+    {
+
+        return __('işlem');
+
+    }
+
+    public static function getPluralModelLabel(): string
+
+    {
+
+        return __('İşlem geçmişi');
+
+    }
 
     public static function canCreate(): bool
     {
@@ -63,19 +81,19 @@ class ActivityLogResource extends Resource
     {
         return $schema
             ->components([
-                TextEntry::make('created_at')->label('Zaman')->dateTime('d.m.Y H:i:s'),
-                TextEntry::make('action')->label('İşlem')->badge(),
-                TextEntry::make('admin_email')->label('Yönetici')->placeholder('—'),
-                TextEntry::make('ip')->label('IP')->placeholder('—'),
+                TextEntry::make('created_at')->label(__('Zaman'))->dateTime('d.m.Y H:i:s'),
+                TextEntry::make('action')->label(__('İşlem'))->badge(),
+                TextEntry::make('admin_email')->label(__('Yönetici'))->placeholder('—'),
+                TextEntry::make('ip')->label(__('IP'))->placeholder('—'),
                 TextEntry::make('subject_label')
-                    ->label('Konu')
+                    ->label(__('Konu'))
                     ->placeholder('—')
                     ->url(fn (ActivityLog $record) => $record->subject_url, shouldOpenInNewTab: true)
                     ->columnSpanFull(),
                 KeyValueEntry::make('properties')
-                    ->label('Ayrıntılar')
-                    ->keyLabel('Alan')
-                    ->valueLabel('Değer')
+                    ->label(__('Ayrıntılar'))
+                    ->keyLabel(__('Alan'))
+                    ->valueLabel(__('Değer'))
                     // İç içe değerler (ör. kelime değişiklikleri) tek satıra yazılır
                     ->state(fn (ActivityLog $record) => collect($record->properties ?? [])
                         ->map(fn ($value) => is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : (string) $value)
@@ -91,19 +109,19 @@ class ActivityLogResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('created_at')
-                    ->label('Zaman')
+                    ->label(__('Zaman'))
                     ->since()
                     ->dateTimeTooltip('d.m.Y H:i:s')
                     ->sortable(),
                 TextColumn::make('admin_email')
-                    ->label('Yönetici')
+                    ->label(__('Yönetici'))
                     ->placeholder('—')
                     ->searchable(),
                 TextColumn::make('action')
-                    ->label('İşlem')
+                    ->label(__('İşlem'))
                     ->badge(),
                 TextColumn::make('subject_label')
-                    ->label('Konu')
+                    ->label(__('Konu'))
                     ->placeholder('—')
                     ->description(fn (ActivityLog $record) => $record->summary())
                     ->url(fn (ActivityLog $record) => $record->subject_url, shouldOpenInNewTab: true)
@@ -111,17 +129,17 @@ class ActivityLogResource extends Resource
                     ->wrap()
                     ->searchable(),
                 TextColumn::make('ip')
-                    ->label('IP')
+                    ->label(__('IP'))
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('action')
-                    ->label('İşlem')
+                    ->label(__('İşlem'))
                     ->options(AuditAction::class)
                     ->multiple(),
                 SelectFilter::make('admin_email')
-                    ->label('Yönetici')
+                    ->label(__('Yönetici'))
                     ->options(fn () => ActivityLog::query()
                         ->whereNotNull('user_id')
                         ->distinct()
@@ -129,17 +147,17 @@ class ActivityLogResource extends Resource
                         ->pluck('admin_email', 'admin_email')
                         ->all()),
                 Filter::make('created_at')
-                    ->label('Tarih aralığı')
+                    ->label(__('Tarih aralığı'))
                     ->schema([
-                        DatePicker::make('from')->label('Başlangıç'),
-                        DatePicker::make('until')->label('Bitiş'),
+                        DatePicker::make('from')->label(__('Başlangıç')),
+                        DatePicker::make('until')->label(__('Bitiş')),
                     ])
                     ->query(fn (Builder $query, array $data) => $query
                         ->when($data['from'] ?? null, fn (Builder $query, $date) => $query->whereDate('created_at', '>=', $date))
                         ->when($data['until'] ?? null, fn (Builder $query, $date) => $query->whereDate('created_at', '<=', $date))),
             ])
             ->recordActions([
-                ViewAction::make()->label('Ayrıntı')->icon(Heroicon::OutlinedEye),
+                ViewAction::make()->label(__('Ayrıntı'))->icon(Heroicon::OutlinedEye),
             ]);
     }
 

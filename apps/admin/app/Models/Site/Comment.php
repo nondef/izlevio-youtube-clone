@@ -50,7 +50,7 @@ class Comment extends SiteModel
         // Sitedeki silmeyle aynı: polimorfik oylar (yabancı anahtar yok) ve beğeni bildirimleri de gider
         $site = $this->getConnection();
         $site->table('votes')->where('voteable_type', $this->getMorphClass())->whereIn('voteable_id', $ids)->delete();
-        $site->table('notifications')->where('type', 'like')->whereIn('data->subject_id', $ids)->delete();
+        $site->table('notifications')->where('type', 'like')->whereIn('comment_id', $ids)->delete();
 
         $this->replies()->delete();
         $this->delete();

@@ -24,18 +24,18 @@ class ModerationStats extends StatsOverviewWidget
         $pending = Report::pending()->count();
 
         return [
-            Stat::make('Bekleyen şikayet', $pending)
-                ->description($pending ? 'İncelenmeyi bekliyor' : 'Hepsi incelendi')
+            Stat::make(__('Bekleyen şikayet'), $pending)
+                ->description($pending ? __('İncelenmeyi bekliyor') : __('Hepsi incelendi'))
                 ->descriptionIcon(Heroicon::OutlinedFlag)
                 ->color($pending ? 'warning' : 'success')
                 ->url(ReportResource::getUrl()),
-            Stat::make('Son 7 günde şikayet', Report::where('created_at', '>=', now()->subWeek())->count())
+            Stat::make(__('Son 7 günde şikayet'), Report::where('created_at', '>=', now()->subWeek())->count())
                 ->url(ReportResource::getUrl()),
-            Stat::make('Kaldırılan video', Video::blocked()->count())
+            Stat::make(__('Kaldırılan video'), Video::blocked()->count())
                 ->url(VideoResource::getUrl()),
-            Stat::make('Yasaklı kullanıcı', User::banned()->count())
+            Stat::make(__('Yasaklı kullanıcı'), User::banned()->count())
                 ->url(UserResource::getUrl()),
-            Stat::make('Yasaklı kelime', BannedWord::count())
+            Stat::make(__('Yasaklı kelime'), BannedWord::count())
                 ->url(BannedWordResource::getUrl()),
         ];
     }

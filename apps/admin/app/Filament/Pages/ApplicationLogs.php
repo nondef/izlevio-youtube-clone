@@ -28,11 +28,23 @@ class ApplicationLogs extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Sistem';
+    public static function getNavigationGroup(): string|UnitEnum|null
+
+    {
+
+        return __('Sistem');
+
+    }
 
     protected static ?int $navigationSort = 2;
 
-    protected static ?string $title = 'Uygulama logları';
+    public function getTitle(): string|\Illuminate\Contracts\Support\Htmlable
+
+    {
+
+        return __('Uygulama logları');
+
+    }
 
     protected static ?string $slug = 'logs';
 
@@ -62,15 +74,15 @@ class ApplicationLogs extends Page implements HasTable
             ->searchable()
             ->paginated([25, 50, 100])
             ->defaultPaginationPageOption(25)
-            ->emptyStateHeading('Kayıt yok')
-            ->emptyStateDescription('Seçilen kaynakta bu filtrelere uyan log kaydı bulunamadı.')
+            ->emptyStateHeading(__('Kayıt yok'))
+            ->emptyStateDescription(__('Seçilen kaynakta bu filtrelere uyan log kaydı bulunamadı.'))
             ->columns([
                 TextColumn::make('time')
-                    ->label('Zaman')
+                    ->label(__('Zaman'))
                     ->dateTime('d.m.Y H:i:s')
                     ->description(fn (array $record) => $record['file']),
                 TextColumn::make('level')
-                    ->label('Seviye')
+                    ->label(__('Seviye'))
                     ->badge()
                     ->formatStateUsing(fn (string $state) => strtoupper($state))
                     ->color(fn (string $state) => match ($state) {
@@ -80,38 +92,38 @@ class ApplicationLogs extends Page implements HasTable
                         default => 'gray',
                     }),
                 TextColumn::make('env')
-                    ->label('Ortam')
+                    ->label(__('Ortam'))
                     ->badge()
                     ->color('gray'),
                 TextColumn::make('message')
-                    ->label('Mesaj')
+                    ->label(__('Mesaj'))
                     ->wrap()
                     ->fontFamily('mono')
                     ->size('sm'),
             ])
             ->filters([
                 SelectFilter::make('source')
-                    ->label('Kaynak')
+                    ->label(__('Kaynak'))
                     ->options(collect(LogReader::sources())->map(fn (array $source) => $source['label'])->all())
                     ->default('web')
                     ->selectablePlaceholder(false),
                 SelectFilter::make('level')
-                    ->label('Seviye')
+                    ->label(__('Seviye'))
                     ->multiple()
                     ->options(collect(LogReader::LEVELS)->mapWithKeys(fn (string $level) => [$level => strtoupper($level)])->all()),
                 SelectFilter::make('env')
-                    ->label('Ortam')
+                    ->label(__('Ortam'))
                     ->options(['local' => 'local', 'production' => 'production', 'testing' => 'testing']),
             ])
             ->recordActions([
                 Action::make('details')
-                    ->label('Ayrıntı')
+                    ->label(__('Ayrıntı'))
                     ->icon(Heroicon::OutlinedEye)
                     ->color('gray')
                     ->modalHeading(fn (array $record) => strtoupper($record['level']).' · '.$record['time'])
                     ->modalWidth('7xl')
                     ->modalSubmitAction(false)
-                    ->modalCancelActionLabel('Kapat')
+                    ->modalCancelActionLabel(__('Kapat'))
                     ->modalContent(fn (array $record) => new HtmlString(
                         '<pre style="white-space: pre-wrap; word-break: break-word; font-size: 12px; max-height: 70vh; overflow: auto;">'
                         .e($record['details']).'</pre>'

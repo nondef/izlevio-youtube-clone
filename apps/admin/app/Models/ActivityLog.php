@@ -36,25 +36,25 @@ class ActivityLog extends Model
 
         $parts = match ($this->action) {
             AuditAction::UserBanned => [
-                $p['duration'] ?? null,
-                isset($p['reason']) ? "Neden: {$p['reason']}" : null,
-                ! empty($p['blocked_videos']) ? "{$p['blocked_videos']} video kaldırıldı" : null,
-                ! empty($p['hidden_comments']) ? "{$p['hidden_comments']} yorum gizlendi" : null,
+                isset($p['duration']) ? __($p['duration']) : null,
+                isset($p['reason']) ? __('Neden: :reason', ['reason' => $p['reason']]) : null,
+                ! empty($p['blocked_videos']) ? trans_choice(':count video kaldırıldı', $p['blocked_videos']) : null,
+                ! empty($p['hidden_comments']) ? trans_choice(':count yorum gizlendi', $p['hidden_comments']) : null,
             ],
             AuditAction::UserUnbanned => [
-                ! empty($p['restored_comments']) ? "{$p['restored_comments']} yorum geri getirildi" : null,
+                ! empty($p['restored_comments']) ? trans_choice(':count yorum geri getirildi', $p['restored_comments']) : null,
             ],
             AuditAction::ReportDismissed, AuditAction::VideoBlocked, AuditAction::VideoUnblocked => [
-                isset($p['report_reason']) ? "Şikayet: {$p['report_reason']}" : null,
-                isset($p['via']) ? "({$p['via']})" : null,
+                isset($p['report_reason']) ? __('Şikayet: :reason', ['reason' => __($p['report_reason'])]) : null,
+                isset($p['via']) ? '('.__($p['via']).')' : null,
             ],
             AuditAction::CommentDeleted => [
-                ! empty($p['replies']) ? "{$p['replies']} yanıtıyla" : null,
-                isset($p['report_reason']) ? "Şikayet: {$p['report_reason']}" : null,
+                ! empty($p['replies']) ? trans_choice(':count yanıtıyla', $p['replies']) : null,
+                isset($p['report_reason']) ? __('Şikayet: :reason', ['reason' => __($p['report_reason'])]) : null,
             ],
-            AuditAction::BannedWordCreated, AuditAction::BannedWordDeleted => [$p['action'] ?? null],
+            AuditAction::BannedWordCreated, AuditAction::BannedWordDeleted => [isset($p['action']) ? __($p['action']) : null],
             AuditAction::BannedWordUpdated => collect($p['changes'] ?? [])
-                ->map(fn (array $change, string $field) => "{$field}: {$change['old']} → {$change['new']}")
+                ->map(fn (array $change, string $field) => __($field).': '.__((string) $change['old']).' → '.__((string) $change['new']))
                 ->values()
                 ->all(),
             default => [],

@@ -24,6 +24,22 @@ final class Audit
      * @param  array<string, mixed>  $properties  ayrıntılar (neden, süre, sayılar…)
      * @param  User|null  $admin  verilmezse oturumdaki yönetici (giriş olayında henüz oturum yoktur)
      */
+    /**
+     * Kayda yazılan etiketler yöneticinin diline bağlı olmasın: kaynak dilde (Türkçe) saklanır,
+     * gösterilirken __() ile o anki dile çevrilir.
+     */
+    public static function inSourceLanguage(callable $callback): mixed
+    {
+        $locale = app()->getLocale();
+        app()->setLocale('tr');
+
+        try {
+            return $callback();
+        } finally {
+            app()->setLocale($locale);
+        }
+    }
+
     public static function log(AuditAction $action, ?Model $subject = null, array $properties = [], ?User $admin = null, ?string $email = null): ActivityLog
     {
         $admin ??= auth()->user();

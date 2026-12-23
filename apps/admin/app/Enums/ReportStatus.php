@@ -19,11 +19,11 @@ enum ReportStatus: string implements HasColor, HasLabel
 
     public function getLabel(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Pending => 'Bekliyor',
             self::Resolved => 'İşlem yapıldı',
             self::Dismissed => 'Reddedildi',
-        };
+        });
     }
 
     public function getColor(): string

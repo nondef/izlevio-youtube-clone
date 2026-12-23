@@ -70,7 +70,7 @@ class Report extends SiteModel
         return match (true) {
             $this->reportable instanceof Video => $this->reportable->title,
             $this->reportable instanceof Comment => Str::limit($this->reportable->content, 120),
-            default => 'Silinmiş içerik',
+            default => __('Silinmiş içerik'),
         };
     }
 

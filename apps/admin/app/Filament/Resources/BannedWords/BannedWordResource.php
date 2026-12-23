@@ -26,13 +26,31 @@ class BannedWordResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleBottomCenterText;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Moderasyon';
+    public static function getNavigationGroup(): string|UnitEnum|null
+
+    {
+
+        return __('Moderasyon');
+
+    }
 
     protected static ?int $navigationSort = 4;
 
-    protected static ?string $modelLabel = 'yasaklı kelime';
+    public static function getModelLabel(): string
 
-    protected static ?string $pluralModelLabel = 'Yasaklı kelimeler';
+    {
+
+        return __('yasaklı kelime');
+
+    }
+
+    public static function getPluralModelLabel(): string
+
+    {
+
+        return __('Yasaklı kelimeler');
+
+    }
 
     protected static ?string $recordTitleAttribute = 'word';
 
@@ -41,17 +59,17 @@ class BannedWordResource extends Resource
         return $schema
             ->components([
                 TextInput::make('word')
-                    ->label('Kelime ya da ifade')
+                    ->label(__('Kelime ya da ifade'))
                     ->required()
                     ->maxLength(100)
                     ->unique(ignoreRecord: true)
-                    ->helperText('Bütün kelime olarak eşleşir; sonuna * eklenirse ekli halleri de: "aptal*" → aptalsın, aptallar. Kaçış yazımları da yakalanır: a.p.t.a.l, @ptal, aaaptal, a p t a l; Türkçe harfli kelime ASCII yazımını da kapsar ("şerefsiz" → serefsiz).'),
+                    ->helperText(__('Bütün kelime olarak eşleşir; sonuna * eklenirse ekli halleri de: "aptal*" → aptalsın, aptallar. Kaçış yazımları da yakalanır: a.p.t.a.l, @ptal, aaaptal, a p t a l; Türkçe harfli kelime ASCII yazımını da kapsar ("şerefsiz" → serefsiz).')),
                 Select::make('action')
-                    ->label('Eylem')
+                    ->label(__('Eylem'))
                     ->options(BannedWordAction::class)
                     ->default(BannedWordAction::Mask)
                     ->required()
-                    ->helperText('Engelle: yorum, video ya da kanal bilgisi kaydedilmez. Yıldızla: kaydedilir, kelime *** olarak görünür. Yeni içerikte hemen geçerli olur; eski yorum ve videolar birkaç dakika içinde taranıp yıldızlanır (Engelle kelimeleri de).'),
+                    ->helperText(__('Engelle: yorum, video ya da kanal bilgisi kaydedilmez. Yıldızla: kaydedilir, kelime *** olarak görünür. Yeni içerikte hemen geçerli olur; eski yorum ve videolar birkaç dakika içinde taranıp yıldızlanır (Engelle kelimeleri de).')),
             ]);
     }
 
@@ -61,21 +79,21 @@ class BannedWordResource extends Resource
             ->defaultSort('word')
             ->columns([
                 TextColumn::make('word')
-                    ->label('Kelime')
+                    ->label(__('Kelime'))
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('action')
-                    ->label('Eylem')
+                    ->label(__('Eylem'))
                     ->badge(),
                 TextColumn::make('created_at')
-                    ->label('Eklenme')
+                    ->label(__('Eklenme'))
                     ->since()
                     ->dateTimeTooltip()
                     ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('action')
-                    ->label('Eylem')
+                    ->label(__('Eylem'))
                     ->options(BannedWordAction::class),
             ])
             ->recordActions([

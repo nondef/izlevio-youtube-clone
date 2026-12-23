@@ -78,11 +78,15 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // Ana dil Türkçe; panel yöneticinin seçtiği dile (çerez) ya da tarayıcının diline geçer
+    'locale' => env('APP_LOCALE', 'tr'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
+
+    // Panelin sunduğu diller; ilki varsayılan
+    'supported_locales' => ['tr', 'en'],
 
     /*
     |--------------------------------------------------------------------------
