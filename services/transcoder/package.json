@@ -1,6 +1,6 @@
 {
   "name": "video-transcoder",
-  "version": "2.0.0",
+  "version": "2.0.0-beta.1",
   "description": "Redis kuyruğundan aldığı videoları FFmpeg ile HLS'e dönüştüren ve sonucu imzalı webhook ile bildiren hafif servis.",
   "private": true,
   "type": "module",

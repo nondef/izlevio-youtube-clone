@@ -14,9 +14,11 @@ export const RENDITIONS = Object.freeze([
  * Kaynak en küçük basamaktan bile küçükse (ör. 240p), kendi yüksekliğinde tek kalite üretilir.
  *
  * Dikey videolarda "kalite" kısa kenara göre belirlenir (1080x1920 dikey video = 1080p).
+ *
+ * @param maxHeight  üretilecek en yüksek kalite (Laravel'den, ör. depolama dolarken 720); yoksa sınır yok
  */
-export function selectRenditions({width, height}) {
-    const shortSide = Math.min(width, height)
+export function selectRenditions({width, height}, {maxHeight = null} = {}) {
+    const shortSide = Math.min(width, height, maxHeight ?? Infinity)
     const selected = RENDITIONS.filter(rendition => rendition.height <= shortSide)
 
     if (selected.length) {

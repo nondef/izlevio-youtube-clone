@@ -8,7 +8,21 @@ import {AUDIO_BITRATE, scaleFilter} from './ladder.js'
  */
 export const SOURCE_FORMATS = 'mov'
 
-const SOURCE_INPUT_OPTIONS = ['-format_whitelist', SOURCE_FORMATS]
+/**
+ * Kaynağın açılabileceği protokoller. Biçim kısıtına ek olarak: izin verilen biçimin içinden bile
+ * başka bir adrese (iç ağ, metadata servisi) ya da yerel dosyaya ulaşılamaz. Yerel kaynak yalnızca
+ * dosya olarak, imzalı adresten gelen kaynak yalnızca HTTP(S) olarak okunur.
+ */
+export const FILE_PROTOCOLS = 'file'
+export const HTTP_PROTOCOLS = 'http,https,tcp,tls'
+
+/** Kaynak videonun girdi seçenekleri (her "-i"den önce) */
+export function sourceInputOptions(input) {
+    return [
+        '-format_whitelist', SOURCE_FORMATS,
+        '-protocol_whitelist', /^https?:\/\//i.test(input) ? HTTP_PROTOCOLS : FILE_PROTOCOLS,
+    ]
+}
 
 /** ffprobe'un en uzun süresi; takılan bir bağlantı yuvayı süresiz meşgul etmesin */
 export const PROBE_TIMEOUT_MS = 60_000
@@ -24,7 +38,7 @@ const MAX_STDOUT_BYTES = 8 * 1024 * 1024
 export async function probe(ffprobePath, input, runCommand = run, {signal, timeoutMs = PROBE_TIMEOUT_MS, source = true} = {}) {
     const {stdout} = await runCommand(ffprobePath, [
         '-v', 'error',
-        ...(source ? SOURCE_INPUT_OPTIONS : []),
+        ...(source ? sourceInputOptions(input) : []),
         '-print_format', 'json',
         '-show_format',
         '-show_streams',
@@ -148,7 +162,7 @@ export function buildAudioArgs({input, outputDir, segmentSeconds}) {
 
 /** Ortak başlangıç seçenekleri; girdi bir adresse bağlantı koparsa kaldığı yerden yeniden bağlanır */
 function inputPrefix(input) {
-    const args = ['-hide_banner', '-nostats', '-loglevel', 'error', '-y', ...SOURCE_INPUT_OPTIONS]
+    const args = ['-hide_banner', '-nostats', '-loglevel', 'error', '-y', ...sourceInputOptions(input)]
 
     if (/^https?:\/\//.test(input)) {
         args.push('-reconnect', '1', '-reconnect_on_network_error', '1', '-reconnect_delay_max', '5')
@@ -165,7 +179,7 @@ export function buildThumbnailArgs({input, output, duration}) {
     const at = Math.min(Math.max(duration * 0.1, Math.min(1, duration / 2)), 30)
 
     return [
-        '-hide_banner', '-nostats', '-loglevel', 'error', '-y', ...SOURCE_INPUT_OPTIONS,
+        '-hide_banner', '-nostats', '-loglevel', 'error', '-y', ...sourceInputOptions(input),
         '-ss', at.toFixed(2),
         '-i', input,
         '-frames:v', '1',

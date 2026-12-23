@@ -49,6 +49,9 @@ test('iş hazırlanır, her parçanın her kalitesi ayrı işlenir, en düşük 
     assert.equal(job.result.playlist, 'media/video-1/hls/master.m3u8')
     assert.equal(job.result.thumbnail, 'media/video-1/hls/thumbnail.jpg')
     assert.deepEqual(job.result.renditions.map(r => r.name), ['720p', '480p', '360p'])
+    // Segmentlerin toplam boyutu: 3 kalite × 3 parça (20 sn / 6 sn, kalan son parçaya) × "ts" (2 bayt)
+    // + 4 ses segmenti × "aac" (3 bayt)
+    assert.equal(job.result.storage_bytes, 3 * 3 * 2 + 4 * 3)
     assert.equal(await h.pendingCount(), 0, 'bütün mesajlar onaylanmalı')
 
     // Tek yuvada: önce hazırlık, sonra öncelikli 360p, ardından küçükten büyüğe
@@ -138,6 +141,28 @@ test('bir kalitenin parçası üretilemezse kalitenin kalanı atlanır, video ka
         assert.equal(stats.runs, 7)
     })
 })
+
+test('Laravel\'in sınırlarını aşan video dönüştürülmeden reddedilir; üst kalite sınırı uygulanır', {skip}, () => withHarness({runCommand: fakeFfmpeg()}, async h => {
+    // Sahte kaynak 20 sn, 1280x720
+    const {jobId: tooLong} = await h.enqueue({max_duration: '15'})
+    const {jobId: tooLarge} = await h.enqueue({max_source_height: '480'})
+    const {jobId: capped} = await h.enqueue({max_duration: '900', max_rendition: '480'})
+    const worker = h.makeWorker()
+    await worker.start()
+
+    await waitFor(async () => (await Promise.all([tooLong, tooLarge, capped].map(id => finished(h, id)))).every(Boolean))
+    await worker.stop()
+
+    const long = await h.statuses.get(tooLong)
+    assert.equal(long.status, STATUS.FAILED)
+    assert.equal(long.error, 'Video en fazla 0 dk 15 sn olabilir; bu video 0 dk 20 sn.')
+    assert.equal((await h.statuses.get(tooLarge)).error, 'Video çözünürlüğü en fazla 480p olabilir; bu video 720p.')
+
+    const job = await h.statuses.get(capped)
+    assert.equal(job.status, STATUS.COMPLETED)
+    assert.deepEqual(job.result.renditions.map(r => r.name), ['480p', '360p'])
+    assert.equal(await h.pendingCount(), 0)
+}))
 
 test('hiçbir kalite üretilemezse iş başarısız olur ve yine onaylanır', {skip}, () => withHarness({runCommand: fakeFfmpeg({fail: true})}, async h => {
     const {jobId} = await h.enqueue()

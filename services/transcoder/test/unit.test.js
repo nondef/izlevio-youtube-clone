@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import {loadConfig} from '../src/config.js'
 import {AUDIO_UNIT, chunkLength, planChunks, renditionState, totalUnits, unitId} from '../src/chunks.js'
-import {buildAudioArgs, buildChunkArgs, buildThumbnailArgs, probe, PROBE_TIMEOUT_MS, SOURCE_FORMATS} from '../src/ffmpeg.js'
+import {buildAudioArgs, buildChunkArgs, buildThumbnailArgs, FILE_PROTOCOLS, HTTP_PROTOCOLS, probe, PROBE_TIMEOUT_MS, SOURCE_FORMATS} from '../src/ffmpeg.js'
+import {checkLimits, jobLimits} from '../src/worker.js'
 import {outputSize, RENDITIONS, scaleFilter, selectRenditions} from '../src/ladder.js'
 import {buildMasterPlaylist, buildMediaPlaylist, parseMediaPlaylist} from '../src/playlist.js'
 import {PathError, resolveInside} from '../src/paths.js'
@@ -237,6 +238,52 @@ test('kaynak yalnızca MP4/MOV olarak açılır (".mp4" adlı HLS listesi ya da 
     // Kendi ürettiğimiz HLS çıktısı ölçülürken kısıt uygulanmaz
     await probe('ffprobe', 'index.m3u8', fake, {source: false})
     assert.ok(!probed.args.includes('-format_whitelist'))
+    assert.ok(!probed.args.includes('-protocol_whitelist'))
+})
+
+test('kaynak yalnızca kendi protokolüyle açılır: yerel dosya "file", imzalı adres HTTP(S)', async () => {
+    const protocols = args => {
+        const at = args.indexOf('-protocol_whitelist')
+        // ffprobe girdiyi "-i" olmadan, en sonda alır
+        const input = args.includes('-i') ? args.indexOf('-i') : args.length - 1
+        assert.ok(at !== -1 && at < input, 'her kaynak girdisinden önce')
+        return args[at + 1]
+    }
+    const source = {width: 1920, height: 1080, duration: 60}
+    const chunk = {start: 0, duration: null, startNumber: 0, total: 1}
+    const signed = 'https://storage.example.test/uploads/a.mp4?X-Amz-Signature=x'
+
+    for (const [input, expected] of [['/data/input/a.mp4', FILE_PROTOCOLS], ['C:\\data\\a.mp4', FILE_PROTOCOLS], [signed, HTTP_PROTOCOLS]]) {
+        assert.equal(protocols(buildThumbnailArgs({input, output: 'b', duration: 10})), expected)
+        assert.equal(protocols(buildAudioArgs({input, outputDir: 'o', segmentSeconds: 4})), expected)
+        assert.equal(protocols(buildChunkArgs({input, outputDir: 'o', source, rendition: RENDITIONS[0], chunk, encoder: 'cpu', segmentSeconds: 4})), expected)
+    }
+
+    assert.equal(FILE_PROTOCOLS, 'file')
+    assert.ok(!HTTP_PROTOCOLS.split(',').includes('file'), 'adresten okunan kaynak yerel dosya açamaz')
+
+    let probed
+    await probe('ffprobe', signed, async (command, args) => {
+        probed = args
+        return {stdout: JSON.stringify({streams: [{codec_type: 'video', width: 2, height: 2}], format: {duration: '1'}})}
+    })
+    assert.equal(protocols(probed), HTTP_PROTOCOLS)
+})
+
+test('Laravel\'in gönderdiği sınırlar: eksik ya da geçersiz alan sınır yok demektir', () => {
+    assert.deepEqual(jobLimits({}), {maxDuration: null, maxSourceHeight: null, maxRendition: null})
+    assert.deepEqual(jobLimits({max_duration: '900', max_source_height: '2160', max_rendition: '720'}), {maxDuration: 900, maxSourceHeight: 2160, maxRendition: 720})
+    assert.deepEqual(jobLimits({max_duration: '0', max_source_height: 'abc', max_rendition: '-1'}), {maxDuration: null, maxSourceHeight: null, maxRendition: null})
+
+    const source = {duration: 901, width: 3840, height: 2160}
+    assert.throws(() => checkLimits(source, {maxDuration: 900}), /en fazla 15 dakika olabilir; bu video 15 dk 1 sn/)
+    assert.throws(() => checkLimits(source, {maxSourceHeight: 1080}), /en fazla 1080p/)
+    assert.doesNotThrow(() => checkLimits(source, {}))
+    // Dikey video: kısa kenar
+    assert.doesNotThrow(() => checkLimits({duration: 10, width: 1080, height: 1920}, {maxSourceHeight: 1080}))
+
+    assert.deepEqual(selectRenditions({width: 1920, height: 1080}, {maxHeight: 720}).map(r => r.name), ['720p', '480p', '360p'])
+    assert.deepEqual(selectRenditions({width: 1920, height: 1080}, {maxHeight: null}).map(r => r.name), ['1080p', '720p', '480p', '360p'])
 })
 
 

@@ -128,6 +128,13 @@ Laravel şu alanlarla `XADD transcode:jobs MAXLEN ~ 10000 * ...` yapar:
 | `external_id` | Video kimliği; olaylarda geri gönderilir |
 | `input` | Kaynak dosyanın anahtarı (`uploads` bucket'ında; fs kipinde `INPUT_ROOT`'a göre) |
 | `output_dir` | Çıktı klasörü (`videos` bucket'ında; fs kipinde `OUTPUT_ROOT`'a göre). Laravel her iş için ayrı klasör verir (`.../hls/<job_id>`) |
+| `max_duration` | İsteğe bağlı: en uzun süre (sn). Aşan kaynak `ffprobe` sonrası, dönüştürülmeden kalıcı hatayla reddedilir |
+| `max_source_height` | İsteğe bağlı: kaynağın kısa kenarı için üst sınır (ör. 2160); aşan reddedilir |
+| `max_rendition` | İsteğe bağlı: üretilecek en yüksek kalite (ör. 720; Laravel depolama dolarken gönderir) |
+
+Sınır alanı yoksa ya da geçersizse o sınır uygulanmaz (eski sürümün kuyruğa yazdığı işler etkilenmez).
+Kaynak yalnızca MP4/MOV biçiminde (`-format_whitelist mov`) ve kendi protokolüyle (`-protocol_whitelist`: yerel
+dosyada `file`, imzalı adreste `http,https,tcp,tls`) açılır.
 
 Hazırlık bu işi **iş birimlerine** böler (`transcode:tasks` ve öncelikli `transcode:tasks:high`; ad
 `REDIS_TASKS_STREAM` ile değişir): ses için bir birim (`unit=audio`) ve her parçanın her kalitesi için bir
@@ -152,7 +159,7 @@ Servis her olayı `XADD transcode:events MAXLEN ~ 100000 * ...` ile yazar:
 |---|---|
 | `event` | `job.started`, `job.progress` (en fazla 3 sn'de bir, %5 adımlarla), `job.rendition_ready` (bir kalite hazır, iş sürüyor), `job.completed`, `job.failed`, `job.canceled` |
 | `job_id`, `external_id` | Hangi iş, hangi video |
-| `payload` | JSON: `status`, `progress` (bütün birimlerin piksel sayısı × parça uzunluğuna göre ağırlıklı ortalaması), `job.rendition_ready` ve bitişte `result` (oynatma listesi, küçük resim, süre, hazır kaliteler), hatada `error` |
+| `payload` | JSON: `status`, `progress` (bütün birimlerin piksel sayısı × parça uzunluğuna göre ağırlıklı ortalaması), `job.rendition_ready` ve bitişte `result` (oynatma listesi, küçük resim, süre, hazır kaliteler, `storage_bytes`: segmentlerin toplam boyutu), hatada `error` |
 
 İlk `job.rendition_ready` ile video izlenebilir olur; aynı `master.m3u8` sonraki kaliteler bittikçe büyür.
 

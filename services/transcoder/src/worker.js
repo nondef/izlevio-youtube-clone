@@ -150,6 +150,7 @@ export class Worker {
             externalId: fields.external_id,
             input: fields.input,
             outputDir: fields.output_dir,
+            limits: jobLimits(fields),
         }
 
         if (await this.statuses.isCanceled(job.id)) {
@@ -212,7 +213,8 @@ export class Worker {
             const {input, outputDir: workDir} = prepared
 
             const source = await probe(this.config.ffprobePath, input, this.runCommand, {signal})
-            const renditions = selectRenditions(source)
+            checkLimits(source, job.limits)
+            const renditions = selectRenditions(source, {maxHeight: job.limits.maxRendition})
             const chunks = planChunks(source.duration, this.config)
             log.info({source, renditions: renditions.map(r => r.name), chunks: chunks.length}, 'Kaynak analiz edildi')
 
@@ -319,6 +321,13 @@ export class Worker {
             segments = parseMediaPlaylist(await fs.readFile(path.join(outputDir, 'index.m3u8'), 'utf8'))
             if (!segments.length) throw new Error(`${unit} hiç segment üretmedi`)
 
+            // Segment boyutları birimin kaydıyla birlikte saklanır: yeniden işlenen birim üzerine yazar,
+            // toplam (storage_bytes) iki kez sayılmaz
+            segments = await Promise.all(segments.map(async segment => ({
+                ...segment,
+                bytes: (await fs.stat(path.join(outputDir, segment.uri))).size,
+            })))
+
             await this.storage.publishSegments(job, outputDir, rendition ? rendition.name : AUDIO_UNIT)
         } catch (error) {
             if (error instanceof CanceledError || isShutdown(signal) || isTransient(error)) {
@@ -405,7 +414,7 @@ export class Worker {
 
         if (accounted) {
             if (await this.statuses.claimFinish(job.id)) {
-                const result = this.#result(job, plan, state.complete)
+                const result = await this.#result(job, plan, state.complete, done)
                 await this.statuses.complete(job.id, result)
                 log.info({seconds: result.processing_seconds, renditions: state.complete}, 'İş tamamlandı')
                 await this.#send(job, 'job.completed', STATUS.COMPLETED, {progress: 100, result}, {retries: 6})
@@ -415,7 +424,7 @@ export class Worker {
         }
 
         if (playableChanged) {
-            const result = this.#result(job, plan, state.complete)
+            const result = await this.#result(job, plan, state.complete, done)
             await this.statuses.partial(job.id, result)
             this.#send(job, 'job.rendition_ready', STATUS.PROCESSING, {
                 progress: await this.statuses.overallProgress(job.id),
@@ -442,8 +451,9 @@ export class Worker {
         })
     }
 
-    #result(job, plan, completeNames) {
+    async #result(job, plan, completeNames, doneUnits) {
         const location = this.storage.location(job)
+        const segments = await this.statuses.segments(job.id, doneUnits)
 
         return {
             playlist: `${location}/master.m3u8`,
@@ -455,6 +465,9 @@ export class Worker {
                 .filter(rendition => completeNames.includes(rendition.name))
                 .map(({name, height, videoBitrate}) => ({name, height, bitrate: videoBitrate})),
             processing_seconds: Math.round((Date.now() - plan.startedAt) / 1000),
+            // Depolamada kapladığı yer (segmentler; oynatma listeleri ve küçük resim birkaç KB).
+            // Başarısız kalitelerin üretilmiş parçaları da depolamadadır, onlar da sayılır.
+            storage_bytes: segments.reduce((total, segment) => total + (segment.bytes ?? 0), 0),
         }
     }
 
@@ -544,6 +557,42 @@ export class Worker {
             {retries, logger: this.logger},
         )
     }
+}
+
+/**
+ * Laravel'in işle gönderdiği sınırlar. Alan yoksa (eski sürümün kuyruğa yazdığı iş) sınır yoktur.
+ */
+export function jobLimits(fields) {
+    const positive = value => {
+        const number = Number(value)
+        return Number.isInteger(number) && number > 0 ? number : null
+    }
+
+    return {
+        maxDuration: positive(fields.max_duration),
+        maxSourceHeight: positive(fields.max_source_height),
+        maxRendition: positive(fields.max_rendition),
+    }
+}
+
+/** Sınırı aşan kaynak dönüştürülmeden reddedilir; hata kalıcıdır (yeniden denenmez) ve kullanıcıya gösterilir */
+export function checkLimits(source, {maxDuration = null, maxSourceHeight = null} = {}) {
+    if (maxDuration && source.duration > maxDuration) {
+        throw new Error(`Video en fazla ${formatMinutes(maxDuration)} olabilir; bu video ${formatMinutes(source.duration)}.`)
+    }
+
+    const shortSide = Math.min(source.width, source.height)
+
+    if (maxSourceHeight && shortSide > maxSourceHeight) {
+        throw new Error(`Video çözünürlüğü en fazla ${maxSourceHeight}p olabilir; bu video ${shortSide}p.`)
+    }
+}
+
+function formatMinutes(seconds) {
+    const minutes = Math.floor(seconds / 60)
+    const rest = Math.round(seconds % 60)
+
+    return rest ? `${minutes} dk ${rest} sn` : `${minutes} dakika`
 }
 
 function isShutdown(signal) {
