@@ -8,7 +8,7 @@
 
 [English](#english) · [Türkçe](#turkce)
 
-![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Version](https://img.shields.io/badge/version-2.0.0--beta.1-orange)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
 ![Vue](https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white)
@@ -30,6 +30,9 @@
 
 **English** · [Türkçe](#turkce)
 
+> [!WARNING]
+> **v2.0.0-beta.1 is a pre-release for testing.** Don't use it in production. There is no migration path from v1 yet.
+
 ## Overview
 
 Izlevio is a YouTube-style platform where users upload, watch and discuss videos. Version 2.0 turns the project into a monorepo with three cooperating parts:
@@ -37,7 +40,8 @@ Izlevio is a YouTube-style platform where users upload, watch and discuss videos
 - **Web app**: the site itself, built with Laravel, Inertia.js and Vue 3.
 - **Transcoder**: a standalone Node.js service that converts uploads into adaptive HLS with FFmpeg and can be scaled horizontally.
 - **Admin panel**: a Filament dashboard for moderating users, videos, comments and reports.
-- **Mobile app** *(coming soon)*: a native mobile client is on the way.
+
+A native **mobile app** is planned but not part of this release.
 
 Uploads go straight from the browser to object storage, transcoding happens outside the web request, and progress is pushed back to the browser in real time. A video becomes watchable as soon as its first quality is ready.
 
@@ -45,7 +49,7 @@ Uploads go straight from the browser to object storage, transcoding happens outs
 
 Izlevio started in 2023 as **v1.0.0**, built with Laravel 10, Inertia.js, Vue 3 and Tailwind CSS. Laravel 10 later reached end of life and stopped receiving security fixes, and so did Laravel 11 after it. That left v1 on an unsupported stack, so **v1 is now deprecated**.
 
-**v2.0.0** is a rewrite, not a simple upgrade. It skips Laravel 11 and 12 and goes straight to Laravel 13 and PHP 8.4. It also turns the project into a monorepo and rebuilds video processing as a separate, scalable service. The old code is still available under the [`v1.0.0`](https://github.com/nondef/izlevio-youtube-clone/tree/v1.0.0) tag.
+**v2.0.0-beta.1** is a full rewrite. It skips Laravel 11 and 12 and goes straight to Laravel 13 and PHP 8.4. It also turns the project into a monorepo and rebuilds video processing as a separate, scalable service. The old code is still available under the [`v1.0.0`](https://github.com/nondef/izlevio-youtube-clone/tree/v1.0.0) tag.
 
 ## Highlights
 
@@ -55,6 +59,7 @@ Izlevio started in 2023 as **v1.0.0**, built with Laravel 10, Inertia.js, Vue 3 
 - Playable from the first finished quality; higher qualities are added as they complete
 - Live upload and transcoding progress over **WebSockets (Laravel Reverb)**
 - Embeddable player and resume-where-you-left-off
+- Per-channel upload quotas, daily limits and storage capacity checks
 
 ### ⚙️ Scalable transcoding
 - Jobs and results flow through **Redis Streams**, so nothing is lost if a service restarts
@@ -68,6 +73,7 @@ Izlevio started in 2023 as **v1.0.0**, built with Laravel 10, Inertia.js, Vue 3 
 - Subscriptions, a subscription feed and notifications with per-user preferences
 - Playlists (public or private), Watch Later and watch history
 - Categories, tags and search (`Ctrl + K`)
+- Turkish and English interface
 
 ### 📊 Channel studio
 - Manage videos, visibility and metadata
@@ -327,6 +333,8 @@ Run `./run.sh help` for the full list. Ports can be overridden, e.g. `ADMIN_PORT
 ./run.sh test transcoder   # a single target
 ```
 
+`./run.sh test` doesn't include the frontend unit tests; run those with `npm test` in `apps/web`.
+
 Unit and feature tests don't need a database. For load testing concurrent uploads in real browsers, see [`tools/load-test`](tools/load-test).
 
 ### Load testing site traffic (k6)
@@ -348,7 +356,7 @@ Live charts are at http://localhost:5665 while a test runs, and an HTML report i
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for release notes. **2.0.0** is a breaking release: the Laravel app moved from the repository root to `apps/web`.
+See [CHANGELOG.md](CHANGELOG.md) for release notes. **v2.0.0-beta.1** is a pre-release for testing. The Laravel app moved from the repository root to `apps/web`.
 
 ---
 
@@ -358,6 +366,9 @@ See [CHANGELOG.md](CHANGELOG.md) for release notes. **2.0.0** is a breaking rele
 
 [English](#english) · **Türkçe**
 
+> [!WARNING]
+> **v2.0.0-beta.1 test amaçlı bir ön sürümdür.** Üretimde kullanmayın. v1'den veri geçişi henüz yok.
+
 ## Genel Bakış
 
 Izlevio, kullanıcıların video yükleyip izlediği ve yorumladığı YouTube benzeri bir platformdur. 2.0 sürümüyle proje, birlikte çalışan üç parçadan oluşan bir monorepo'ya dönüştü:
@@ -365,7 +376,8 @@ Izlevio, kullanıcıların video yükleyip izlediği ve yorumladığı YouTube b
 - **Web uygulaması:** Laravel, Inertia.js ve Vue 3 ile geliştirilmiş sitenin kendisi.
 - **Transcoder:** Yüklenen videoları FFmpeg ile HLS'e dönüştüren, yatay ölçeklenebilen bağımsız bir Node.js servisi.
 - **Yönetim paneli:** Kullanıcıları, videoları, yorumları ve şikâyetleri denetlemek için Filament tabanlı bir panel.
-- **Mobil uygulama** *(yakında)*: Yerel mobil istemci hazırlanıyor.
+
+Yerel bir **mobil uygulama** planlanıyor, ancak bu sürümde yer almıyor.
 
 Videolar tarayıcıdan doğrudan nesne depolamaya yüklenir. Dönüştürme işi web isteğinin dışında yapılır ve ilerleme tarayıcıya anlık olarak iletilir. Video, ilk kalitesi hazır olur olmaz izlenebilir.
 
@@ -373,7 +385,7 @@ Videolar tarayıcıdan doğrudan nesne depolamaya yüklenir. Dönüştürme işi
 
 Izlevio, 2023'te **v1.0.0** olarak Laravel 10, Inertia.js, Vue 3 ve Tailwind CSS ile geliştirildi. Laravel 10'un desteği daha sonra sona erdi ve güvenlik güncellemeleri kesildi. Ardından Laravel 11'in desteği de sona erdi. v1 artık desteklenmeyen bir altyapı üzerinde kaldığı için **kullanımdan kaldırıldı (deprecated)**.
 
-**v2.0.0** basit bir sürüm yükseltmesi değil, yeniden yazım. Laravel 11 ve 12 atlanarak doğrudan Laravel 13 ve PHP 8.4'e geçildi. Proje monorepo yapısına dönüştürüldü ve video işleme ayrı, ölçeklenebilir bir servis olarak yeniden kuruldu. Eski kod [`v1.0.0`](https://github.com/nondef/izlevio-youtube-clone/tree/v1.0.0) etiketinde duruyor.
+**v2.0.0-beta.1** için uygulama baştan yazıldı. Laravel 11 ve 12 atlanarak doğrudan Laravel 13 ve PHP 8.4'e geçildi. Proje monorepo yapısına dönüştürüldü ve video işleme ayrı, ölçeklenebilir bir servis olarak yeniden kuruldu. Eski kod [`v1.0.0`](https://github.com/nondef/izlevio-youtube-clone/tree/v1.0.0) etiketinde duruyor.
 
 ## Öne Çıkanlar
 
@@ -383,6 +395,7 @@ Izlevio, 2023'te **v1.0.0** olarak Laravel 10, Inertia.js, Vue 3 ve Tailwind CSS
 - İlk kalite biter bitmez oynatma; diğer kaliteler hazır oldukça eklenir
 - **WebSocket (Laravel Reverb)** ile anlık yükleme ve dönüştürme ilerlemesi
 - Gömülebilir oynatıcı ve kaldığı yerden izleme
+- Kanal başına yükleme kotaları, günlük sınırlar ve depolama doluluğu denetimi
 
 ### ⚙️ Ölçeklenebilir dönüştürme
 - İşler ve sonuçlar **Redis Streams** üzerinden akar; bir servis yeniden başlasa bile hiçbir şey kaybolmaz
@@ -396,6 +409,7 @@ Izlevio, 2023'te **v1.0.0** olarak Laravel 10, Inertia.js, Vue 3 ve Tailwind CSS
 - Abonelikler, abonelik akışı ve kullanıcı bazlı tercihli bildirimler
 - Oynatma listeleri (herkese açık veya gizli), Daha Sonra İzle ve izleme geçmişi
 - Kategoriler, etiketler ve arama (`Ctrl + K`)
+- Türkçe ve İngilizce arayüz
 
 ### 📊 Kanal stüdyosu
 - Videoları, görünürlüklerini ve bilgilerini yönetme
@@ -655,6 +669,8 @@ Tüm liste için `./run.sh help`. Portlar değiştirilebilir, örneğin `ADMIN_P
 ./run.sh test transcoder   # tek hedef
 ```
 
+`./run.sh test` arayüz birim testlerini kapsamaz; onları `apps/web` içinde `npm test` ile çalıştırın.
+
 Birim ve özellik testleri veritabanı gerektirmez. Gerçek tarayıcılarla eşzamanlı yükleme testi için [`tools/load-test`](tools/load-test) klasörüne bakın.
 
 ### Site trafiği yük testi (k6)
@@ -676,4 +692,4 @@ Test sürerken canlı grafikler http://localhost:5665 adresinde görünür. HTML
 
 ## Değişiklik Günlüğü
 
-Sürüm notları için [CHANGELOG.md](CHANGELOG.md). **2.0.0** geriye dönük uyumsuz bir sürümdür: Laravel uygulaması depo kökünden `apps/web` klasörüne taşındı.
+Sürüm notları için [CHANGELOG.md](CHANGELOG.md). **v2.0.0-beta.1** test amaçlı bir ön sürümdür. Laravel uygulaması depo kökünden `apps/web` klasörüne taşındı.

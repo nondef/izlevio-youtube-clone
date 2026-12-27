@@ -130,10 +130,10 @@ flowchart TD
 | Responsibility | File |
 |---|---|
 | File selection and details form | `apps/web/resources/js/Pages/ChannelDashboard/Upload.vue` |
-| Uploading and resuming in the browser | `apps/web/resources/js/Composables/useUploadManager.js` |
-| Storing the file in IndexedDB | `apps/web/resources/js/Composables/uploadFileStore.js` |
-| Upload session, parts and completion | `apps/web/app/Http/Controllers/ChannelDashboard/UploadSessionController.php` |
-| Size limits and part sizes | `apps/web/app/Http/Requests/ChannelDashboard/UploadRequest.php` |
+| Uploading and resuming in the browser | `apps/web/resources/js/Stores/uploadStore.js`, `apps/web/resources/js/Services/uploads/` (`transports.js`) |
+| Storing the file in IndexedDB | `apps/web/resources/js/Services/uploads/uploadFileStore.js` |
+| Upload session, parts and completion | `apps/web/app/Http/Controllers/ChannelDashboard/Upload/UploadSessionController.php`, `apps/web/app/Actions/Uploads/` |
+| Size limits and part sizes | `apps/web/app/Http/Requests/ChannelDashboard/Upload/UploadRequest.php` |
 | S3 multipart operations | `apps/web/app/Services/Storage/S3MultipartUploads.php` |
 | Submitting the transcoding job from Laravel | `apps/web/app/Jobs/SubmitVideoForTranscoding.php` |
 | Writing to the Redis job stream | `apps/web/app/Services/Transcoding/RedisStreamTranscoder.php` |
@@ -281,10 +281,10 @@ flowchart TD
 | Sorumluluk | Dosya |
 |---|---|
 | Dosya seçimi ve ayrıntı formu | `apps/web/resources/js/Pages/ChannelDashboard/Upload.vue` |
-| Tarayıcıda yükleme ve devam ettirme | `apps/web/resources/js/Composables/useUploadManager.js` |
-| Dosyanın IndexedDB'de saklanması | `apps/web/resources/js/Composables/uploadFileStore.js` |
-| Yükleme oturumu, parçalar ve tamamlanma | `apps/web/app/Http/Controllers/ChannelDashboard/UploadSessionController.php` |
-| Boyut sınırları ve parça boyutları | `apps/web/app/Http/Requests/ChannelDashboard/UploadRequest.php` |
+| Tarayıcıda yükleme ve devam ettirme | `apps/web/resources/js/Stores/uploadStore.js`, `apps/web/resources/js/Services/uploads/` (`transports.js`) |
+| Dosyanın IndexedDB'de saklanması | `apps/web/resources/js/Services/uploads/uploadFileStore.js` |
+| Yükleme oturumu, parçalar ve tamamlanma | `apps/web/app/Http/Controllers/ChannelDashboard/Upload/UploadSessionController.php`, `apps/web/app/Actions/Uploads/` |
+| Boyut sınırları ve parça boyutları | `apps/web/app/Http/Requests/ChannelDashboard/Upload/UploadRequest.php` |
 | S3 multipart işlemleri | `apps/web/app/Services/Storage/S3MultipartUploads.php` |
 | Laravel'den dönüştürme işinin gönderilmesi | `apps/web/app/Jobs/SubmitVideoForTranscoding.php` |
 | Redis iş stream'ine yazma | `apps/web/app/Services/Transcoding/RedisStreamTranscoder.php` |

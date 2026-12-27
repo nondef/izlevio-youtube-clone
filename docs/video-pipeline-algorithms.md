@@ -23,8 +23,8 @@ The individual parts, however, can comfortably be called algorithms:
 
 | Algorithm / technique | Where | What it does |
 |---|---|---|
-| **Chunking** | `sendDirect`, `file.slice` ([useUploadManager.js](../apps/web/resources/js/Composables/useUploadManager.js)) | Splits the file into fixed-size byte ranges |
-| **Part size calculation** | `UploadRequest::partSizeBytes` ([UploadRequest.php](../apps/web/app/Http/Requests/ChannelDashboard/UploadRequest.php)) | Satisfies both the minimum 8 MB and maximum 10,000 parts constraints: `max(8MB, ⌈size/10000⌉)` |
+| **Chunking** | `sendDirect`, `file.slice` ([transports.js](../apps/web/resources/js/Services/uploads/transports.js)) | Splits the file into fixed-size byte ranges |
+| **Part size calculation** | `UploadRequest::partSizeBytes` ([UploadRequest.php](../apps/web/app/Http/Requests/ChannelDashboard/Upload/UploadRequest.php)) | Satisfies both the minimum 8 MB and maximum 10,000 parts constraints: `max(8MB, ⌈size/10000⌉)` |
 | **Exponential backoff** | retry loops | `min(30s, 1s × 2^attempt)`, at most 5 attempts |
 | **Resume / send the difference** | `uploaded_parts`, `Upload-Offset` | Compares server state with local state and sends only the missing parts |
 | **Mutual exclusion** | `navigator.locks`, `Cache::lock` | Ensures only one process touches the same upload at a time |
@@ -77,8 +77,8 @@ Sistemin parçalarına ise rahatlıkla "algoritma" denebilir:
 
 | Algoritma / teknik | Nerede | Ne yapıyor |
 |---|---|---|
-| **Parçalama (chunking)** | `sendDirect`, `file.slice` ([useUploadManager.js](../apps/web/resources/js/Composables/useUploadManager.js)) | Dosyayı sabit boyutlu bayt aralıklarına bölüyor |
-| **Parça boyutu hesabı** | `UploadRequest::partSizeBytes` ([UploadRequest.php](../apps/web/app/Http/Requests/ChannelDashboard/UploadRequest.php)) | En az 8 MB ve en fazla 10.000 parça kısıtlarını birlikte sağlıyor: `max(8MB, ⌈boyut/10000⌉)` |
+| **Parçalama (chunking)** | `sendDirect`, `file.slice` ([transports.js](../apps/web/resources/js/Services/uploads/transports.js)) | Dosyayı sabit boyutlu bayt aralıklarına bölüyor |
+| **Parça boyutu hesabı** | `UploadRequest::partSizeBytes` ([UploadRequest.php](../apps/web/app/Http/Requests/ChannelDashboard/Upload/UploadRequest.php)) | En az 8 MB ve en fazla 10.000 parça kısıtlarını birlikte sağlıyor: `max(8MB, ⌈boyut/10000⌉)` |
 | **Üstel geri çekilme (exponential backoff)** | yeniden deneme döngüleri | `min(30s, 1s × 2^deneme)`, en fazla 5 deneme |
 | **Devam ettirme / farkı gönderme** | `uploaded_parts`, `Upload-Offset` | Sunucudaki durumla yereldeki durumu karşılaştırıp yalnızca eksik parçaları gönderiyor |
 | **Karşılıklı dışlama (mutual exclusion)** | `navigator.locks`, `Cache::lock` | Aynı yüklemeye aynı anda yalnızca bir işlemin dokunmasını sağlıyor |
